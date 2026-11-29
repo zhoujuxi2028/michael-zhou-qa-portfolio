@@ -256,7 +256,6 @@ cypress-tests/
 │   │   ├── commands.js                   Custom commands
 │   │   └── e2e.js                        Configuration
 │   └── videos/                           Test recordings
-├── archive/old_tests/                    Archived tests (15 files)
 ├── docs/                                 Documentation
 ├── cypress.config.js                     Cypress config
 ├── CSRF_TOKEN_EXPLAINED.md              ⭐ CSRF details
@@ -410,15 +409,6 @@ if (!credentials.username || !credentials.password) {
 
 - **Cypress**: ^15.9.0
 - **Node.js**: >= 14.x (recommended v25.2.1)
-
----
-
-## 🗂️ Archive
-
-Development test files moved to `archive/old_tests/`:
-- Page analysis tests
-- Frame structure exploration
-- Various login and navigation attempts
 
 ---
 
