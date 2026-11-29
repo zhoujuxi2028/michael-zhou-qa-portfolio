@@ -7,6 +7,32 @@ from dataclasses import dataclass, field
 
 from .context_builder import Context
 
+# 句子切分：英文标点 + 空白，或中文句末标点（DEF-AI-008）
+_SENTENCE_SPLIT = re.compile(r"[.!?]\s+|[。！？]")
+_CJK_RUN = re.compile(r"[一-鿿]+")
+_LATIN_WORD = re.compile(r"[^\W_]+")
+# 不参与幻觉 / 忠实度判定的虚词（DEF-AI-007）
+STOP_WORDS = frozenset(
+    "a an the is are was were be been of to in on at for and or it its this that with as by from".split()
+)
+
+
+def tokenize(text: str) -> list[str]:
+    """英文按词（小写）；连续中文按二元组切分，单字保留。"""
+    text = text.lower()
+    tokens = _LATIN_WORD.findall(_CJK_RUN.sub(" ", text))
+    for run in _CJK_RUN.findall(text):
+        tokens.extend([run] if len(run) == 1 else [run[i : i + 2] for i in range(len(run) - 1)])
+    return tokens
+
+
+def _content_tokens(text: str) -> list[str]:
+    return [t for t in tokenize(text) if t not in STOP_WORDS]
+
+
+def _sentences(text: str) -> list[str]:
+    return [s.strip() for s in _SENTENCE_SPLIT.split(text) if s.strip()]
+
 
 @dataclass
 class GeneratedAnswer:
@@ -19,26 +45,25 @@ class GeneratedAnswer:
 
 class AnswerGenerator:
     def generate(self, query: str, context: Context, answer: str | None = None) -> GeneratedAnswer:
+        sentences = _sentences(context.text)
         if answer is None:
-            sentences = [s for s in re.split(r"[.!?]\s+", context.text) if s.strip()]
             if not sentences:
                 return GeneratedAnswer("", 0.0, 0.0, False, {"sentence_count": 0})
-            answer = sentences[0].strip()
+            answer = sentences[0]
 
-        context_words = {w.lower() for w in re.findall(r"\w+", context.text)}
-        answer_words = re.findall(r"\w+", answer.lower())
-        query_words = {w.lower() for w in re.findall(r"\w+", query)}
+        context_tokens = set(_content_tokens(context.text))
+        answer_tokens = _content_tokens(answer)
+        query_tokens = set(_content_tokens(query))
 
-        in_context = sum(1 for w in answer_words if w in context_words)
-        faithfulness = in_context / max(1, len(answer_words))
-        overlap = sum(1 for w in answer_words if w in query_words)
-        relevance = overlap / max(1, len(query_words))
-        has_hallucination = any(w not in context_words for w in answer_words)
+        in_context = sum(1 for t in answer_tokens if t in context_tokens)
+        faithfulness = in_context / max(1, len(answer_tokens))
+        relevance = len(query_tokens & set(answer_tokens)) / max(1, len(query_tokens))
+        has_hallucination = any(t not in context_tokens for t in answer_tokens)
 
         return GeneratedAnswer(
             answer=answer,
             faithfulness_score=round(faithfulness, 4),
             relevance_score=round(relevance, 4),
             has_hallucination=has_hallucination,
-            metadata={"sentence_count": len(re.split(r"[.!?]\s+", context.text))},
+            metadata={"sentence_count": len(sentences)},
         )

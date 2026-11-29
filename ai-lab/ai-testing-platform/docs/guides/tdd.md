@@ -103,3 +103,28 @@ set -a; source .env; set +a; pytest <1 个 LLM 测试>   1 passed（显式加载
 pytest tests/test_llm_evaluator/test_security_patterns.py tests/test_llm_evaluator/test_security.py
 23 passed
 ```
+
+## DEF-AI-006 / 007 / 008：RAG 答案指标（#962）
+
+同一文件 `src/rag_tester/answer_generator.py`，测试按缺陷分别 Red/Green，合并为一次提交（避免中间提交含失败测试）。
+
+| ID | 根因 | 修复 | 测试 |
+|----|------|------|------|
+| DEF-AI-006 | 分子按答案词重复计数 | 相关性 = 去重查询词中出现在答案里的比例 | TC-RAG-ANS-008 |
+| DEF-AI-007 | 停用词也参与幻觉判定 | `STOP_WORDS` 不参与忠实度 / 幻觉 / 相关性 | TC-RAG-ANS-009 |
+| DEF-AI-008 | `\w+` 把连续中文当一个词；只按英文标点切句 | `tokenize()`：英文按词，连续中文按二元组；切句支持 `。！？` | TC-RAG-ANS-010 ~ 012 |
+
+```text
+# Red
+FAILED test_relevance_bounded_with_repeated_words   assert 3.0 == 1.0
+FAILED test_stop_words_not_hallucination            assert True is False
+FAILED test_chinese_relevance                       assert 0.0 == 1.0
+FAILED test_chinese_sentence_split                  assert '密码至少8位。用户名最长256字符。' == '密码至少8位'
+4 failed, 8 passed
+
+# Green（DEF-AI-006 后 3 failed；007/008 后）
+pytest tests/test_rag_tester -q
+52 passed
+```
+
+说明：TC-RAG-ANS-011（中文矛盾回答判幻觉）修复前偶然通过（整句被当作一个词），保留为回归守卫。

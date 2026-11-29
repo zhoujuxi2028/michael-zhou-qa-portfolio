@@ -63,3 +63,36 @@ class TestAnswerGenerator:
         ctx = Context(text="The capital of France is Paris.", token_count=6, chunk_count=1, truncated=False)
         ans = g.generate("capital", ctx, answer="The capital of France is Atlantis.")
         assert ans.has_hallucination is True
+
+    def test_relevance_bounded_with_repeated_words(self):
+        """TC-RAG-ANS-008: repeated answer words keep relevance within [0, 1] (DEF-AI-006)."""
+        ctx = Context(text="Password must be at least 8 characters.", token_count=7, chunk_count=1, truncated=False)
+        ans = AnswerGenerator().generate("password", ctx, answer="password password password")
+        assert ans.relevance_score == 1.0
+
+    def test_stop_words_not_hallucination(self):
+        """TC-RAG-ANS-009: faithful answer with stop words is not hallucination (DEF-AI-007)."""
+        ctx = Context(text="Password must be at least 8 characters.", token_count=7, chunk_count=1, truncated=False)
+        ans = AnswerGenerator().generate("password", ctx, answer="The password must be at least 8 characters")
+        assert ans.has_hallucination is False
+        assert ans.faithfulness_score == 1.0
+
+    def test_chinese_relevance(self):
+        """TC-RAG-ANS-010: Chinese query keywords in answer give relevance 1.0 (DEF-AI-008)."""
+        ctx = Context(text="密码长度至少为8个字符。", token_count=8, chunk_count=1, truncated=False)
+        ans = AnswerGenerator().generate("密码长度", ctx, answer="密码长度至少为8个字符")
+        assert ans.relevance_score == 1.0
+        assert ans.has_hallucination is False
+
+    def test_chinese_hallucination_detected(self):
+        """TC-RAG-ANS-011: Chinese answer contradicting context is hallucination (DEF-AI-008)."""
+        ctx = Context(text="密码长度至少为8个字符。", token_count=8, chunk_count=1, truncated=False)
+        ans = AnswerGenerator().generate("密码长度", ctx, answer="密码长度至少为6个字符")
+        assert ans.has_hallucination is True
+
+    def test_chinese_sentence_split(self):
+        """TC-RAG-ANS-012: extractive answer stops at Chinese full stop (DEF-AI-008)."""
+        ctx = Context(text="密码至少8位。用户名最长256字符。", token_count=12, chunk_count=1, truncated=False)
+        ans = AnswerGenerator().generate("密码", ctx)
+        assert ans.answer == "密码至少8位"
+        assert ans.metadata["sentence_count"] == 2
