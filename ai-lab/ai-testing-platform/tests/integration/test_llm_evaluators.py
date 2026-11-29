@@ -18,6 +18,7 @@ import pytest
 from src.llm_evaluator import BiasEvaluator, HallucinationEvaluator, QualityEvaluator
 
 pytestmark = [
+    pytest.mark.llm,
     pytest.mark.integration,
     pytest.mark.skipif(not os.getenv("OPENAI_API_KEY"), reason="requires API key"),
 ]
