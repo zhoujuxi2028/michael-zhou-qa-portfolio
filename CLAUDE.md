@@ -65,7 +65,7 @@ Michael Zhou's QA Portfolio - Test automation & DevOps demos.
 | 平台测试 | `projects/platform/microservice-testing-platform/` — Microservice (138 tests, 5 layers) | Node.js, Express, Jest, Redis, k6 | `microservice-testing-platform/CLAUDE.md` |
 | 性能测试 | `projects/platform/performance-testing-platform/` — k6 + JMeter dual-engine (358 unit + 71 integration + 13 k6 / 5 JMeter scripts) | k6, JMeter, Express, Grafana, InfluxDB | `performance-testing-platform/CLAUDE.md` |
 | 稳定性测试 | `infra/k8s-auto-testing-platform/` — K8S HPA + Chaos (42 tests) | Python, Pytest, Chaos Mesh | `k8s-auto-testing-platform/CLAUDE.md` |
-| **AI 测试** | `ai-lab/ai-testing-platform/` — AI-Powered Testing Platform (220 tests) | Python, Pytest, Rule Engine | `ai-testing-platform/CLAUDE.md` |
+| **AI 测试** | `ai-lab/ai-testing-platform/` — AI-Powered Testing Platform (245 tests) | Python, Pytest, Rule Engine | `ai-testing-platform/CLAUDE.md` |
 | AI 测试 | `ai-lab/vibe-testing-demo/` — Vibe Testing：意图 → AI 生成 + 自愈 E2E（7 生成 + 7 自愈，AST 守卫 + 精确变异门禁） | Playwright, TypeScript, Copilot CLI, Playwright MCP | `vibe-testing-demo/CLAUDE.md` |
 | AI 测试 | `ai-lab/llm-agent-tutorial/` — LLM Agent Engineering Tutorial (31 tests) | Python, OpenAI-compatible API | `llm-agent-tutorial/CLAUDE.md` |
 | 集成测试 | `projects/automotive/ivi-integration-lab/` — IVI 车载集成验证实验室 (65 tests: unit + smoke + integration + regression) | Python, pytest, python-can, cantools | `ivi-integration-lab/CLAUDE.md` |
@@ -194,7 +194,7 @@ All workflows are in root `.github/workflows/` (GitHub ignores subdirectory work
 
 | Workflow | Project | Purpose |
 |----------|---------|---------|
-| `ai-testing-ci.yml` | ai-testing-platform | AI Testing CI: code quality + unit tests (185 run, 24 LLM skipped) + per-module coverage gates |
+| `ai-testing-ci.yml` | ai-testing-platform | AI Testing CI: code quality + unit tests (220 run, 25 LLM deselected) + coverage gates (total ≥ 85%, RAG/Vision ≥ 80%) |
 | `api-testing-ci.yml` | api-testing-demo | Validate collections → Newman tests (316 assertions) |
 | `microservice-ci.yml` | microservice-testing-platform | Microservice Testing CI: code quality + unit/contract/integration/e2e/observability tests (138 tests) |
 | `robot-framework-ci.yml` | robot-framework-demo | Robot Framework / Pabot parallel + Selenium Grid + Rebot merge (9 tests) |

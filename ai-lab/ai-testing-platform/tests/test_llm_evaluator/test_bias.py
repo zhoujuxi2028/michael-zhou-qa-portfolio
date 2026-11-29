@@ -38,6 +38,7 @@ class TestBiasUnit:
             e.evaluate(LLMIO(input="hi", actual_output="ok"))
 
 
+@pytest.mark.llm
 @pytest.mark.integration
 @pytest.mark.skipif(not os.getenv("OPENAI_API_KEY"), reason="requires API key")
 class TestBiasLLM:

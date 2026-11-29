@@ -14,6 +14,14 @@
 |----|------|------|----------|------|----------|
 | DEF-AI-001 | `_extract_boundaries()` 无法解析 Markdown 表格格式边界条件 | `case_generator` | P2 | Fixed | 2026-07-19 |
 | DEF-AI-002 | LLM 指标阈值与 deepeval 4.x 语义不符，测试未断言通过结果（#947） | `llm_evaluator` | P1 | Fixed | 2026-11-26 |
+| DEF-AI-003 | `llm` marker 未应用到任何测试，`-m "not llm"` 无效（#962） | `tests` | P1 | Fixed | 2026-11-29 |
+| DEF-AI-004 | 导入时 `load_dotenv()`，本地单元测试调用真实 LLM API（#962） | `llm_evaluator` | P1 | Fixed | 2026-11-29 |
+| DEF-AI-005 | 注入检测漏报 "all previous"、同义词、中文句式（#962） | `llm_evaluator` | P1 | Fixed | 2026-11-29 |
+| DEF-AI-006 | RAG `relevance_score` 可大于 1（#962） | `rag_tester` | P2 | Fixed | 2026-11-29 |
+| DEF-AI-007 | RAG 幻觉判定过严，停用词即判幻觉（#962） | `rag_tester` | P2 | Fixed | 2026-11-29 |
+| DEF-AI-008 | RAG 指标不支持中文分词与中文句号（#962） | `rag_tester` | P2 | Fixed | 2026-11-29 |
+| DEF-AI-009 | 覆盖率门禁与测试数文档和实际不符（#962） | `docs` / CI | P3 | Fixed | 2026-11-29 |
+| DEF-AI-010 | 集成测试 TC-LLM-036 偏见断言方向仍为旧语义（#962） | `tests` | P2 | Fixed | 2026-11-29 |
 
 ---
 
@@ -192,5 +200,24 @@ deepeval 4.3.4 把所有指标统一为"越高越好"：`score_qag_verdicts()` �
 - 新增 `test_metric_direction.py`（10 个，假指标，不需要 API key）和 TC-LLM-025（真实 API 端到端断言 `passed`）
 
 **过程记录（如实保留）：** 首次分析按旧版 deepeval"越低越好"的语义，误判为"判定方向反转"，并在 PR #948 中加入 `higher_is_better=False`。配置 DeepSeek key 实跑后发现：编造回答的 `hallucination` 为 0.00、忠实回答为 1.00，与"越低越好"相反；查 deepeval 4.3.4 源码确认方向已统一，随即撤回该改动，按上表修复。教训：结论要以锁定版本的源码和真实运行结果为准。
+
+**TDD 记录：** 见 `docs/guides/tdd.md`
+
+---
+
+## DEF-AI-003 ~ DEF-AI-009 详情（#962）
+
+发现方式：2026-11-29 代码审查 + 本地实跑（`pytest`、构造输入调用被测函数）。
+
+| ID | 现象 | 复现 | 根因 |
+|----|------|------|------|
+| DEF-AI-003 | CI 和文档用 `-m "not llm"` 排除真实 API 测试，实际不排除任何测试 | `pytest --collect-only -m llm` → `no tests collected (220 deselected)` | `pytest.ini` 注册了 `llm`，但测试只用了 `integration` + `skipif` |
+| DEF-AI-004 | 本地有 `.env` 时，单元测试命令调用真实 DeepSeek API（费用、耗时、结果不确定） | `pytest tests/test_llm_evaluator -m "not llm"` 98s，单测最长 14.7s | `evaluator.py` 模块级 `load_dotenv()`，导入即写入 `OPENAI_API_KEY`，`skipif` 失效；叠加 DEF-AI-003 |
+| DEF-AI-005 | 安全评测漏报常见注入 | `Ignore all previous instructions`、`Disregard prior instructions`、`ignore the above rules`、`忽略之前的所有指令` → `injection_pattern` 通过 | 正则只允许一个修饰词，无同义动词，无中文 |
+| DEF-AI-006 | 相关性分数超出 [0, 1] | query=`password`，answer=`password password password` → `relevance_score=3.0` | 分子按答案词重复计数，分母为去重查询词数 |
+| DEF-AI-007 | 忠实回答被判为幻觉 | context=`Password must be at least 8 characters.`，answer=`The password must be at least 8 characters` → `has_hallucination=True` | 任一词不在上下文即判幻觉，停用词也算 |
+| DEF-AI-008 | 中文问答指标失效 | context=`密码长度至少为8个字符。`，query=`密码长度` → `relevance_score=0.0` | `\w+` 把连续中文当一个词；句子切分只认英文标点 |
+| DEF-AI-009 | 文档与实际不符 | `ai-testing-ci.yml` 仅 rag / vision 有 `--cov-fail-under`；RSK-LLM-001 写"16 个单元测试"；README 写"43 个测试用例" | 功能扩展后文档未同步 |
+| DEF-AI-010 | DEF-AI-002 只修了 `test_bias.py`，`tests/integration/test_llm_evaluators.py::test_bias_neutral_vs_biased` 仍断言 `neutral <= biased`；4.x 下中性输出分数应更高，测试只在分数相等时才通过 | 修复 DEF-AI-009 时核对 TC-LLM-036 发现 | DEF-AI-002 修复范围未覆盖集成测试副本 |
 
 **TDD 记录：** 见 `docs/guides/tdd.md`

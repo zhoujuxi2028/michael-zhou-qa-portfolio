@@ -30,6 +30,7 @@ class TestQualityUnit:
             evaluator.evaluate(LLMIO(input="", actual_output=""))
 
 
+@pytest.mark.llm
 @pytest.mark.integration
 @pytest.mark.skipif(not os.getenv("OPENAI_API_KEY"), reason="requires API key")
 class TestQualityLLM:

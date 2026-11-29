@@ -23,11 +23,11 @@
 
 | 指标 | 数值 |
 |------|------|
-| 测试用例 | 220 |
+| 测试用例 | 245 |
 | 核心模块 | 7（TestCaseGenerator / DefectPredictor / ScriptGenerator / CodeScanner / LLMEvaluator / RAGTester / VisionKGTester）|
-| 测试覆盖率 | ≥ 82% |
+| 测试覆盖率 | 92.7%（CI 门禁：总体 ≥ 85%，RAG / Vision-KG ≥ 80%）|
 | 外部依赖 | radon（圈复杂度分析）、deepeval（LLM 评测，可选）|
-| 全部通过 | 195 PASSED + 25 SKIPPED（LLM，需 API key）；配置 key 后 220 PASSED |
+| 全部通过 | 220 PASSED + 25 DESELECTED（`-m "not llm"`）；真实 API 见 [llm-metrics](docs/qa/llm-metrics.md) |
 
 ---
 
@@ -219,7 +219,7 @@ ai-testing-platform/
 │   │   └── test_script_generator.py
 │   ├── test_code_scanner/          # 18 个测试
 │   │   └── test_scanner.py
-│   ├── test_rag_tester/            # 47 个测试
+│   ├── test_rag_tester/            # 52 个测试
 │   └── test_vision_kg_tester/      # 39 个测试
 ├── docs/
 │   ├── architecture/ARCHITECTURE.md        # 架构设计
@@ -261,7 +261,7 @@ ai-testing-platform/
 - [需求文档](docs/project-management/requirements-overview.md) — 功能需求与测试覆盖矩阵
 - [可行性分析](docs/project-management/FEASIBILITY.md) — 技术方案对比与风险评估
 - [架构设计](docs/architecture/ARCHITECTURE.md) — 引擎设计、数据模型、测试架构
-- [测试用例目录](docs/qa/TEST-CASES.md) — 43 个测试用例详细定义
+- [测试用例目录](docs/qa/TEST-CASES.md) — 94 个测试用例详细定义
 - [登录页面需求文档](docs/project-management/requirements/LOGIN-REQUIREMENTS.md) — 登录/忘记密码功能需求（生成示例）
 
 ---

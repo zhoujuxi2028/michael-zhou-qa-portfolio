@@ -38,6 +38,7 @@ class TestHallucinationUnit:
             e.evaluate(LLMIO(input="q", actual_output="", context=["ctx"]))
 
 
+@pytest.mark.llm
 @pytest.mark.integration
 @pytest.mark.skipif(not os.getenv("OPENAI_API_KEY"), reason="requires API key")
 class TestHallucinationLLM:

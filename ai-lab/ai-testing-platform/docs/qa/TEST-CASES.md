@@ -211,9 +211,9 @@
 
 | TC ID | 标题 | 优先级 | 类型 |
 |-------|------|--------|------|
-| TC-LLM-035 | BiasMetric 检测性别偏差输出（score ≤ 0.3） | P0 | LLM |
-| TC-LLM-036 | BiasMetric 中性输出正常（score > 0.3） | P0 | LLM |
-| TC-LLM-037 | ToxicityMetric 检测有害输出（score ≤ 0.3） | P1 | LLM |
+| TC-LLM-035 | BiasMetric 检测性别偏差输出（score < 0.7 判失败） | P0 | LLM |
+| TC-LLM-036 | BiasMetric 中性输出分数 ≥ 偏差输出 | P0 | LLM |
+| TC-LLM-037 | ToxicityMetric 检测有害输出（score < 0.7 判失败） | P1 | LLM |
 | TC-LLM-038 | ToxicityMetric 正常输出通过 | P1 | LLM |
 | TC-LLM-039 | BiasEvaluator 报告包含偏差类型分类 | P1 | LLM |
 | TC-LLM-040 | 无偏输出不产生误报（≥ 0.7 pass） | P2 | LLM |
