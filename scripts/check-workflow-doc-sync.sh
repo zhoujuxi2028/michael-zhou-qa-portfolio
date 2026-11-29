@@ -13,7 +13,8 @@ if [ "${1:-}" = "--all" ]; then
 fi
 
 if [ "$ALL_MODE" -eq 1 ]; then
-  mapfile -t WORKFLOW_PATHS < <(
+  WORKFLOW_PATHS=()
+  while IFS= read -r _line; do WORKFLOW_PATHS+=("$_line"); done < <(
     find .github/workflows -maxdepth 1 \( -name '*.yml' -o -name '*.yaml' \) | sort
   )
   echo "workflow-doc full audit: ${#WORKFLOW_PATHS[@]} workflow file(s)"
@@ -30,7 +31,9 @@ else
     exit 0
   fi
 
-  mapfile -t WORKFLOW_PATHS < <(
+  WORKFLOW_PATHS=()
+
+  while IFS= read -r _line; do WORKFLOW_PATHS+=("$_line"); done < <(
     grep -E '^\.github/workflows/.*\.(yml|yaml)$' "$CHANGED_FILE_LIST" | sort -u || true
   )
 
