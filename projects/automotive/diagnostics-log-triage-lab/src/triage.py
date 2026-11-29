@@ -30,6 +30,8 @@ def _escalates(rule: dict, bus: str, signature: str, ts: list[float], safety: se
         return bus in safety
     if when == "burst":
         return _max_in_window(ts, rule["window_s"]) >= rule["count"]
+    if when == "signature_burst":
+        return rule["value"] in signature and _max_in_window(ts, rule["window_s"]) >= rule["count"]
     if when == "signature_contains":
         return rule["value"] in signature
     raise ValueError(f"unknown escalation: {when}")

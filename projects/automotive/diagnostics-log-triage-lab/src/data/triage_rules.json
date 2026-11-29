@@ -16,6 +16,7 @@
     {"kind": "CAN_CYCLE_LOSS", "when": "safety_id"},
     {"kind": "CAN_SIGNAL_OUT_OF_RANGE", "when": "safety_id"},
     {"kind": "CAN_ERROR_FRAME", "when": "burst", "count": 3, "window_s": 1.0},
+    {"kind": "CAN_ERROR_FRAME", "when": "signature_burst", "value": "class=0x040", "count": 2, "window_s": 1.0},
     {"kind": "UDS_SECURITY_FAIL", "when": "signature_contains", "value": "nrc=0x36"}
   ],
   "regression_candidate": {"min_count": 2, "always_if_priority": "P1"}
