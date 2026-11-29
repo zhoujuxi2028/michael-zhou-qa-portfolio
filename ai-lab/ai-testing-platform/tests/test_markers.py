@@ -25,6 +25,7 @@ def _collect(*args: str) -> set[str]:
             "no:cacheprovider",
             *args,
         ],
+        check=False,
         cwd=ROOT,
         capture_output=True,
         text=True,

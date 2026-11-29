@@ -15,7 +15,9 @@ def test_import_does_not_load_dotenv(tmp_path):
     env = {k: v for k, v in os.environ.items() if k != "OPENAI_API_KEY"}
     code = "import os, src.llm_evaluator; print(os.getenv('OPENAI_API_KEY'))"
 
-    result = subprocess.run([sys.executable, "-c", code], cwd=tmp_path, env=env, capture_output=True, text=True)
+    result = subprocess.run(
+        [sys.executable, "-c", code], check=False, cwd=tmp_path, env=env, capture_output=True, text=True
+    )
 
     assert result.returncode == 0, result.stderr
     assert result.stdout.strip() == "None"
@@ -31,6 +33,7 @@ def test_pytest_session_does_not_load_dotenv(tmp_path):
 
     result = subprocess.run(
         [sys.executable, "-m", "pytest", "-o", "testpaths=.", "-p", "no:cacheprovider", "test_probe.py"],
+        check=False,
         cwd=tmp_path,
         env=env,
         capture_output=True,

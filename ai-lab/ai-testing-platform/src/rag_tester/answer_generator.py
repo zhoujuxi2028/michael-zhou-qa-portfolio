@@ -13,7 +13,33 @@ _CJK_RUN = re.compile(r"[一-鿿]+")
 _LATIN_WORD = re.compile(r"[^\W_]+")
 # 不参与幻觉 / 忠实度判定的虚词（DEF-AI-007）
 STOP_WORDS = frozenset(
-    "a an the is are was were be been of to in on at for and or it its this that with as by from".split()
+    {
+        "a",
+        "an",
+        "the",
+        "is",
+        "are",
+        "was",
+        "were",
+        "be",
+        "been",
+        "of",
+        "to",
+        "in",
+        "on",
+        "at",
+        "for",
+        "and",
+        "or",
+        "it",
+        "its",
+        "this",
+        "that",
+        "with",
+        "as",
+        "by",
+        "from",
+    }
 )
 
 

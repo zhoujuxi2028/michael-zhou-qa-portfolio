@@ -67,7 +67,7 @@ $ pytest --collect-only -q -m llm
 | 步骤 | 内容 |
 |------|------|
 | 根因 | ① `evaluator.py` 模块级 `load_dotenv()`；② deepeval 4.x `__init__` 调用 `autoload_dotenv()` 读 CWD 的 `.env`，且作为 `pytest11` 插件在 pytest 启动时即被导入 |
-| 修复 | 删除 `load_dotenv()`；`src/llm_evaluator/__init__.py` 在导入 deepeval 前 `setdefault("DEEPEVAL_DISABLE_DOTENV", "1")`；`pytest.ini` 加 `-p no:deepeval` |
+| 修复 | 删除 `load_dotenv()`；`src/llm_evaluator/_env.py`（`__init__.py` 最先导入）在导入 deepeval 前 `setdefault("DEEPEVAL_DISABLE_DOTENV", "1")`；`pytest.ini` 加 `-p no:deepeval` |
 | 测试 | `tests/test_llm_evaluator/test_env_loading.py`（2 个）：临时目录放假 `.env`，分别验证导入和 pytest 会话不读取 |
 | 日期 | 2026-11-29 |
 
