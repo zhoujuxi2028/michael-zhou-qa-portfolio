@@ -445,7 +445,7 @@ trivy-iac ──────────────┘
 
 ### 2.17 Setup Project Labels — `setup-labels.yml`
 
-**用途：** 一次性初始化仓库 Issue/PR 标签，创建或更新 11 个 `proj:xxx` 标签（如 `proj:performance`、`proj:k8s`、`proj:security` 等）。
+**用途：** 一次性初始化仓库 Issue/PR 标签，创建或更新 18 个 `proj:xxx` 标签（如 `proj:performance`、`proj:k8s`、`proj:security` 等）。
 
 **触发条件：**
 

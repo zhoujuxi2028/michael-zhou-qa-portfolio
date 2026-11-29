@@ -18,14 +18,16 @@ if [ "$#" -gt 0 ]; then
     MD_FILES=("$@")
 else
     # 无参数：从 git diff 取变更的 .md 文件
-    mapfile -t MD_FILES < <(
+    MD_FILES=()
+    while IFS= read -r _line; do MD_FILES+=("$_line"); done < <(
         git diff --name-only HEAD 2>/dev/null \
         | grep '\.md$' \
         || true
     )
     # fallback：staged 文件
     if [ "${#MD_FILES[@]}" -eq 0 ]; then
-        mapfile -t MD_FILES < <(
+        MD_FILES=()
+        while IFS= read -r _line; do MD_FILES+=("$_line"); done < <(
             git diff --cached --name-only 2>/dev/null \
             | grep '\.md$' \
             || true

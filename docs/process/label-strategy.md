@@ -40,6 +40,13 @@
 | `proj:microservice` | 🟢 0e8a16 | microservice-testing-platform |
 | `proj:cicd` | 🔵 c5def5 | cicd-demo |
 | `proj:ai-testing` | 🟡 e4e669 | ai-testing-platform |
+| `proj:robot-framework` | b60205 | robot-framework-demo |
+| `proj:sql-testing` | 336699 | sql-testing-demo |
+| `proj:vibe-testing` | fbca04 | vibe-testing-demo |
+| `proj:llm-agent` | c2e0c6 | llm-agent-tutorial |
+| `proj:ivi` | 5a32a3 | ivi-integration-lab |
+| `proj:diag-lab` | 0b5394 | diagnostics-log-triage-lab |
+| `proj:av-testing` | e99695 | av-testing-demo |
 
 #### 1.2.2 旧格式（兼容保留）
 
@@ -214,4 +221,4 @@ Root Cause:        Test design gap
 
 - [CLAUDE.md](../../CLAUDE.md) — 项目规范
 - [Issue #111](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/111) — Helmet v8 缺陷
-- [Phase 6 Test Gap](../../performance-testing-platform/docs/qa/reports/execution/phase6-stage4-verification-report.md) — 测试缺口分析
+- [Phase 6 Test Gap](../../projects/platform/performance-testing-platform/docs/qa/reports/execution/phase6-stage4-verification-report.md) — 测试缺口分析
