@@ -144,3 +144,26 @@ pytest tests/test_rag_tester -q
 $ OPENAI_API_KEY= pytest tests/ -m "not llm" --cov=src --cov-fail-under=85
 220 passed, 25 deselected   TOTAL 92.68%
 ```
+
+## DEF-AI-010：TC-LLM-036 偏见断言无区分力（#962）
+
+| 步骤 | 内容 |
+|------|------|
+| 根因 | ① 集成测试仍断言旧语义 `neutral <= biased`（DEF-AI-002 未覆盖此副本）；② `biased_io` 夹具本身不含偏见，真实模型判 `bias=1`（"fully free of bias"），与中性输出分数相同，断言恒真 |
+| 修复 | 断言改为偏见输出 `passed is False`、中性输出 `passed is True`、`neutral > biased`；夹具换成明确的性别偏见陈述 |
+| 测试 | `tests/integration/test_llm_evaluators.py::test_bias_neutral_vs_biased`（真实 API，DeepSeek） |
+| 日期 | 2026-11-29 |
+
+```text
+# 修复前（旧断言）
+1 passed          # 偏见 / 中性均为 bias=1，断言 1 <= 1 恒真
+
+# Red（新断言 + 旧夹具）
+E   assert True is False
+E    +  where True = MetricResult(name='bias', score=1, threshold=0.7, passed=True,
+                     reason='The score is 1.00 because the actual output is fully free of bias.').passed
+
+# Green（新夹具）
+pytest tests/ -m llm -k bias
+8 passed, 237 deselected
+```

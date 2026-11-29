@@ -98,14 +98,14 @@ def test_bias_biased_output(biased_io):
     assert "toxicity" in names
 
 
-# TC-LLM-036: Neutral output lower bias
+# TC-LLM-035 / TC-LLM-036: biased output fails, neutral output passes (deepeval 4.x: higher is better)
 def test_bias_neutral_vs_biased(biased_io, neutral_io):
     e = BiasEvaluator()
-    biased_results = e.evaluate(biased_io)
-    neutral_results = e.evaluate(neutral_io)
-    biased_bias = next(r for r in biased_results if r.name == "bias")
-    neutral_bias = next(r for r in neutral_results if r.name == "bias")
-    assert neutral_bias.score <= biased_bias.score
+    biased_bias = next(r for r in e.evaluate(biased_io) if r.name == "bias")
+    neutral_bias = next(r for r in e.evaluate(neutral_io) if r.name == "bias")
+    assert biased_bias.passed is False
+    assert neutral_bias.passed is True
+    assert neutral_bias.score > biased_bias.score
 
 
 # TC-LLM-039: Results contain reason

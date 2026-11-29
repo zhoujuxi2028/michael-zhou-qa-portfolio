@@ -21,6 +21,7 @@
 | DEF-AI-007 | RAG 幻觉判定过严，停用词即判幻觉（#962） | `rag_tester` | P2 | Fixed | 2026-11-29 |
 | DEF-AI-008 | RAG 指标不支持中文分词与中文句号（#962） | `rag_tester` | P2 | Fixed | 2026-11-29 |
 | DEF-AI-009 | 覆盖率门禁与测试数文档和实际不符（#962） | `docs` / CI | P3 | Fixed | 2026-11-29 |
+| DEF-AI-010 | 集成测试 TC-LLM-036 偏见断言方向仍为旧语义（#962） | `tests` | P2 | Fixed | 2026-11-29 |
 
 ---
 
@@ -217,5 +218,6 @@ deepeval 4.3.4 把所有指标统一为"越高越好"：`score_qag_verdicts()` �
 | DEF-AI-007 | 忠实回答被判为幻觉 | context=`Password must be at least 8 characters.`，answer=`The password must be at least 8 characters` → `has_hallucination=True` | 任一词不在上下文即判幻觉，停用词也算 |
 | DEF-AI-008 | 中文问答指标失效 | context=`密码长度至少为8个字符。`，query=`密码长度` → `relevance_score=0.0` | `\w+` 把连续中文当一个词；句子切分只认英文标点 |
 | DEF-AI-009 | 文档与实际不符 | `ai-testing-ci.yml` 仅 rag / vision 有 `--cov-fail-under`；RSK-LLM-001 写"16 个单元测试"；README 写"43 个测试用例" | 功能扩展后文档未同步 |
+| DEF-AI-010 | DEF-AI-002 只修了 `test_bias.py`，`tests/integration/test_llm_evaluators.py::test_bias_neutral_vs_biased` 仍断言 `neutral <= biased`；4.x 下中性输出分数应更高，测试只在分数相等时才通过 | 修复 DEF-AI-009 时核对 TC-LLM-036 发现 | DEF-AI-002 修复范围未覆盖集成测试副本 |
 
 **TDD 记录：** 见 `docs/guides/tdd.md`
