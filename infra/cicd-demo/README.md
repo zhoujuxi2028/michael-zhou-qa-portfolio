@@ -185,7 +185,8 @@ cicd-demo/
 ├── docs/                            # 文档
 │   ├── README.md                    #   文档索引
 │   ├── architecture/
-│   │   └── ARCHITECTURE.md          #     技术架构深度解析
+│   │   ├── ARCHITECTURE.md          #     技术架构深度解析
+│   │   └── diagrams/                #     架构图（预留）
 │   ├── guides/
 │   │   ├── QUICKSTART.md            #     5 分钟快速上手
 │   │   ├── FAQ-GUIDE.md             #     35+ 常见问题解答
@@ -196,11 +197,7 @@ cicd-demo/
 │   │   ├── WBS.md                   #     工作分解结构
 │   │   ├── CICD-COMPLETE-ANALYSIS.md#     CI/CD 完整分析
 │   │   └── REGRESSION-TEST-RESULT.md#     回归测试结果
-│   ├── fixes/                       #   Bug 修复记录
-│   │   ├── BUG-LIST.md              #     Bug 清单
-│   │   ├── BUGFIX-SUMMARY.md        #     修复摘要
-│   │   └── BUG-FIX-LOG-2026-02-21.md#    修复日志
-│   ├── diagrams/                    #   架构图（预留）
+│   │   └── fixes/                   #     Bug 修复记录（BUG-LIST / BUGFIX-SUMMARY / BUG-FIX-LOG）
 │   ├── AZURE-VS-GITHUB-ACTIONS.md   #   跨平台 CI/CD 对比
 │   ├── VERIFICATION-GUIDE.md        #   验证指南
 │   └── PHASE-*.md                   #   各阶段完成报告

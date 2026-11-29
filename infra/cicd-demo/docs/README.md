@@ -8,11 +8,13 @@ This directory contains all project documentation organised by purpose.
 docs/
 ├── README.md                        # This file
 ├── architecture/                    # System design and technical specs
+│   └── diagrams/                    # Architecture diagrams
 ├── guides/                          # How-to guides, quickstart, troubleshooting
-├── reference/                       # Conceptual reference and scenario cards
-├── project-management/              # Analysis, WBS, phase completions, issues
-│   └── phases/                      # Per-phase completion reports
-└── fixes/                           # Bug fix logs and audit records
+│   └── reference/                   # Conceptual reference and scenario cards
+└── project-management/              # Analysis, WBS, phase completions, issues
+    ├── phases/                      # Per-phase completion reports
+    ├── fixes/                       # Bug fix logs and audit records
+    └── requirements/                # Requirements
 ```
 
 ## architecture/

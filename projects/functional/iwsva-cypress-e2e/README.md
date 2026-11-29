@@ -332,9 +332,9 @@ Credentials and configuration are stored in `cypress.env.json` (gitignored for s
 ### Quick Links
 
 #### 🚀 Quick Start Guides
-- [Downgrade Quickstart](docs/quickstart/DOWNGRADE_QUICKSTART.md) - Downgrade components for testing
-- [Consolidated Tests Quickstart](docs/quickstart/CONSOLIDATED_TESTS_QUICKSTART.md) - Run consolidated test suites
-- [Migration Guide](docs/quickstart/MIGRATION_GUIDE.md) - Migrate to new test structure
+- [Downgrade Quickstart](docs/guides/quickstart/DOWNGRADE_QUICKSTART.md) - Downgrade components for testing
+- [Consolidated Tests Quickstart](docs/guides/quickstart/CONSOLIDATED_TESTS_QUICKSTART.md) - Run consolidated test suites
+- [Migration Guide](docs/guides/quickstart/MIGRATION_GUIDE.md) - Migrate to new test structure
 
 #### 📖 Developer Guides
 - [IWSVA Test Guide](docs/guides/IWSVA_TEST_GUIDE.md) - ⭐ Comprehensive Cypress testing guide
@@ -346,8 +346,8 @@ Credentials and configuration are stored in `cypress.env.json` (gitignored for s
 
 #### 📊 Reports & Test Plans
 - Test Execution Report - Latest test results
-- [Test Cases](docs/test-cases/UPDATE_TEST_CASES.md) - All 77 test cases documented
-- [Test Plan](docs/test-plans/IWSVA-Update-Test-Plan.md) - Complete test plan
+- [Test Cases](docs/qa/test-cases/UPDATE_TEST_CASES.md) - All 77 test cases documented
+- [Test Plan](docs/qa/test-plans/IWSVA-Update-Test-Plan.md) - Complete test plan
 - Work Breakdown Structure - 11-phase project plan
 
 **Browse all documentation**: [docs/](docs/)

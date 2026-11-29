@@ -16,7 +16,7 @@ def load_requirements(md_path: Path) -> str:
 
 
 def main():
-    req_file = Path(__file__).parent.parent / "docs/requirements/LOGIN-REQUIREMENTS.md"
+    req_file = Path(__file__).parent.parent / "docs/project-management/requirements/LOGIN-REQUIREMENTS.md"
     module = "login"
 
     print(f"需求文件: {req_file.name}")

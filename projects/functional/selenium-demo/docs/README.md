@@ -42,8 +42,8 @@ Welcome to the IWSVA Selenium Tests documentation. This hub provides quick acces
 ## 🎭 Demos & Presentations
 
 **Demonstrations:**
-- [Demo Guide](demos/INTERVIEW_DEMO.md) - Demo walkthrough
-- [Project Stats](demos/PROJECT_STATS.md) - Project statistics and metrics
+- [Demo Guide](guides/demos/INTERVIEW_DEMO.md) - Demo walkthrough
+- [Project Stats](guides/demos/PROJECT_STATS.md) - Project statistics and metrics
 
 ---
 
@@ -53,10 +53,9 @@ Welcome to the IWSVA Selenium Tests documentation. This hub provides quick acces
 docs/
 ├── README.md (this file)       # Documentation hub
 ├── architecture/               # Design and implementation docs
-├── test-documentation/         # Test cases and test plans
-├── guides/                     # How-to guides and best practices
-├── project-management/         # Project tracking and history
-└── demos/                      # Demo and presentation materials
+├── qa/test-cases/              # Test cases
+├── guides/                     # How-to guides, best practices, demos/
+└── project-management/         # Project tracking, history, requirements/
 ```
 
 ## Contributing to Documentation

@@ -125,11 +125,11 @@ This directory contains project planning and management documentation for the IW
 - Test Cases Quick Guide
 
 ### Test Documentation
-- [Complete Test Cases](../test-cases/UPDATE_TEST_CASES.md)
-- [Test Plan](../test-plans/IWSVA-Update-Test-Plan.md)
-- [Test Strategy](../test-plans/Test-Strategy.md)
-- [Test Data Dictionary](../test-cases/test-data-dictionary.md)
-- [Traceability Matrix](../test-cases/traceability-matrix.md)
+- [Complete Test Cases](../qa/test-cases/UPDATE_TEST_CASES.md)
+- [Test Plan](../qa/test-plans/IWSVA-Update-Test-Plan.md)
+- [Test Strategy](../qa/test-plans/Test-Strategy.md)
+- [Test Data Dictionary](../qa/test-cases/test-data-dictionary.md)
+- [Traceability Matrix](../qa/test-cases/traceability-matrix.md)
 
 ### Completed Deliverables
 

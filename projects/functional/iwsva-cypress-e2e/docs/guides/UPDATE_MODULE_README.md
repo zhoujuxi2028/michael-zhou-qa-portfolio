@@ -319,7 +319,7 @@ ls cypress/videos/
 
 ### Adding New Test Cases
 
-1. **Design Test Case**: Document in `docs/test-cases/UPDATE_TEST_CASES.md`
+1. **Design Test Case**: Document in `docs/qa/test-cases/UPDATE_TEST_CASES.md`
 2. **Add Mapping**: Update `test-case-mapping.json`
 3. **Implement Test**: Create spec file in appropriate category folder
 4. **Use Framework**: Leverage Page Objects, Workflows, and Factories

@@ -188,7 +188,7 @@ python scripts/generate_test_cases.py
 
 **自定义需求文档：**
 
-1. 在 `docs/requirements/` 下新建 Markdown 需求文件
+1. 在 `docs/project-management/requirements/` 下新建 Markdown 需求文件
 2. 修改 `scripts/generate_test_cases.py` 中的 `req_file` 和 `module` 变量
 3. 重新运行脚本
 
@@ -222,14 +222,15 @@ ai-testing-platform/
 │   ├── test_rag_tester/            # 47 个测试
 │   └── test_vision_kg_tester/      # 39 个测试
 ├── docs/
-│   ├── REQUIREMENTS.md             # 功能需求
-│   ├── FEASIBILITY.md              # 可行性分析
-│   ├── ARCHITECTURE.md             # 架构设计
-│   ├── TEST-CASES.md               # 测试用例目录
-│   ├── requirements/
-│   │   └── LOGIN-REQUIREMENTS.md  # 登录页面需求文档（示例）
-│   └── qa/
-│       └── generated-login-test-cases.json  # 自动生成的测试用例（示例输出）
+│   ├── architecture/ARCHITECTURE.md        # 架构设计
+│   ├── project-management/
+│   │   ├── requirements-overview.md        # 功能需求
+│   │   ├── FEASIBILITY.md                  # 可行性分析
+│   │   └── requirements/LOGIN-REQUIREMENTS.md  # 登录页面需求文档（示例）
+│   ├── qa/
+│   │   ├── TEST-CASES.md                   # 测试用例目录
+│   │   └── generated-login-test-cases.json # 自动生成的测试用例（示例输出）
+│   └── guides/                             # 学习指南、TDD 记录
 ├── scripts/
 │   ├── integration-test.sh         # LLM 集成测试入口
 │   ├── generate_test_cases.py      # 需求文档 → 测试用例生成脚本
@@ -257,11 +258,11 @@ ai-testing-platform/
 
 ## 文档
 
-- [需求文档](docs/REQUIREMENTS.md) — 功能需求与测试覆盖矩阵
-- [可行性分析](docs/FEASIBILITY.md) — 技术方案对比与风险评估
-- [架构设计](docs/ARCHITECTURE.md) — 引擎设计、数据模型、测试架构
-- [测试用例目录](docs/TEST-CASES.md) — 43 个测试用例详细定义
-- [登录页面需求文档](docs/requirements/LOGIN-REQUIREMENTS.md) — 登录/忘记密码功能需求（生成示例）
+- [需求文档](docs/project-management/requirements-overview.md) — 功能需求与测试覆盖矩阵
+- [可行性分析](docs/project-management/FEASIBILITY.md) — 技术方案对比与风险评估
+- [架构设计](docs/architecture/ARCHITECTURE.md) — 引擎设计、数据模型、测试架构
+- [测试用例目录](docs/qa/TEST-CASES.md) — 43 个测试用例详细定义
+- [登录页面需求文档](docs/project-management/requirements/LOGIN-REQUIREMENTS.md) — 登录/忘记密码功能需求（生成示例）
 
 ---
 

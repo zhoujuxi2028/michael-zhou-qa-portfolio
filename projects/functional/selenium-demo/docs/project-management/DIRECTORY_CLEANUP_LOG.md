@@ -22,7 +22,7 @@ Root directory files reduced from **33 to 9** configuration files.
 - `BUGFIX_LOG.md`
 - `ISSUES.md`
 
-#### Demo & Interview Materials → `docs/demos/`
+#### Demo & Interview Materials → `docs/guides/demos/`
 - `INTERVIEW_DEMO.md`
 - `RUN_DEMO.md`
 - `DEMO_SUMMARY.txt`

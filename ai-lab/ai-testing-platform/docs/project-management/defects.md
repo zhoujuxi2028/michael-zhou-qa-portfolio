@@ -35,7 +35,7 @@
 
 **复现步骤：**
 
-1. 准备含表格边界条件的需求文档（如 `docs/requirements/LOGIN-REQUIREMENTS.md`）
+1. 准备含表格边界条件的需求文档（如 `docs/project-management/requirements/LOGIN-REQUIREMENTS.md`）
 2. 调用 `generator.generate_from_requirement(req_text, module="login")`
 3. 观察输出：边界类测试用例数量为 0
 
@@ -134,7 +134,7 @@ def _extract_boundaries(self, text: str) -> list:
 
 ### 验证结果
 
-**测试用例：** TC-GEN-015、TC-GEN-016（新增，见 `docs/TEST-CASES.md`）
+**测试用例：** TC-GEN-015、TC-GEN-016（新增，见 `docs/qa/TEST-CASES.md`）
 
 **执行结果：**
 
@@ -193,4 +193,4 @@ deepeval 4.3.4 把所有指标统一为"越高越好"：`score_qag_verdicts()` �
 
 **过程记录（如实保留）：** 首次分析按旧版 deepeval"越低越好"的语义，误判为"判定方向反转"，并在 PR #948 中加入 `higher_is_better=False`。配置 DeepSeek key 实跑后发现：编造回答的 `hallucination` 为 0.00、忠实回答为 1.00，与"越低越好"相反；查 deepeval 4.3.4 源码确认方向已统一，随即撤回该改动，按上表修复。教训：结论要以锁定版本的源码和真实运行结果为准。
 
-**TDD 记录：** 见 `docs/tdd.md`
+**TDD 记录：** 见 `docs/guides/tdd.md`

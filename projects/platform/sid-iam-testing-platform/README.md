@@ -143,13 +143,10 @@ sid-iam-testing-platform/
 │       ├── graph_helpers.py           # 图查询构建器
 │       └── assertion_helpers.py       # 自定义断言
 ├── docs/                               # 项目文档
-│   ├── REQUIREMENTS.md                # 需求文档
-│   ├── WBS.md                         # 工作分解结构
-│   ├── ARCHITECTURE.md                # 架构设计
-│   ├── TEST-CASES.md                  # 测试用例目录
-│   ├── DESIGN-DECISIONS.md            # 设计决策
-│   ├── TEST-REPORT.md                 # 测试报告
-│   └── FAQ.md                         # 常见问题
+│   ├── architecture/                  # ARCHITECTURE.md、DESIGN-DECISIONS.md
+│   ├── qa/test-cases/                 # 测试用例目录
+│   ├── project-management/            # REQUIREMENTS.md、WBS.md、REVIEW-PLAN.md
+│   └── guides/FAQ.md                  # 常见问题
 ├── scripts/
 │   └── run-tests.sh                   # 测试运行脚本
 ├── reports/                            # 测试报告输出
