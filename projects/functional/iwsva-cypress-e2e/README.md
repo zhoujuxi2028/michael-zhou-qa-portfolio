@@ -346,7 +346,7 @@ Credentials and configuration are stored in `cypress.env.json` (gitignored for s
 
 #### 📊 Reports & Test Plans
 - Test Execution Report - Latest test results
-- [Test Cases](docs/qa/test-cases/UPDATE_TEST_CASES.md) - All 77 test cases documented
+- [Test Cases](docs/qa/test-cases/UPDATE_TEST_CASES.md) - 77 documented test cases (automation: 116 `it` generated — 9 components × 11, +3 per engine, +8 in `system-updates-verification.cy.js`)
 - [Test Plan](docs/qa/test-plans/IWSVA-Update-Test-Plan.md) - Complete test plan
 - Work Breakdown Structure - 11-phase project plan
 

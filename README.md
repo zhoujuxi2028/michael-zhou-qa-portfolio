@@ -37,7 +37,7 @@ Test automation, performance testing, and DevOps demonstration projects.
 | [playwright-demo](./projects/functional/playwright-demo/) | Cross-Browser E2E Testing (38 tests) | Playwright, TypeScript, axe-core |
 | [selenium-demo](./projects/functional/selenium-demo/) | Browser Automation | Selenium, Python, Allure |
 | [robot-framework-demo](./projects/functional/robot-framework-demo/) | Parallel Testing (9 tests) | Robot Framework, Pabot, Selenium Grid, Rebot |
-| [iwsva-cypress-e2e](./projects/functional/iwsva-cypress-e2e/) | IWSVA E2E Testing (77 tests) | Cypress, JavaScript |
+| [iwsva-cypress-e2e](./projects/functional/iwsva-cypress-e2e/) | IWSVA E2E Testing (116 automated tests; 77 documented cases) | Cypress, JavaScript |
 | [api-testing-demo](./projects/functional/api-testing-demo/) | API Testing (316 assertions) | Newman, Postman, json-server |
 
 ### 系统测试 (System Testing)

@@ -53,7 +53,7 @@ Michael Zhou's QA Portfolio - Test automation & DevOps demos.
 
 | Category | Project | Key Tech | CLAUDE.md |
 |----------|---------|----------|-----------|
-| 功能测试 | `projects/functional/iwsva-cypress-e2e/` — IWSVA E2E (77 tests) | Cypress, Page Objects | `iwsva-cypress-e2e/CLAUDE.md` |
+| 功能测试 | `projects/functional/iwsva-cypress-e2e/` — IWSVA E2E (116 automated tests, generated per component; 77 documented cases) | Cypress, Page Objects | `iwsva-cypress-e2e/CLAUDE.md` |
 | Infra | `infra/cicd-demo/` — DevOps Infrastructure Platform | Terraform, K8S, ArgoCD, Prometheus | `cicd-demo/CLAUDE.md` |
 | 功能测试 | `projects/functional/api-testing-demo/` — API testing (316 assertions) | Newman, Postman, json-server | `api-testing-demo/CLAUDE.md` |
 | 功能测试 | `projects/functional/playwright-demo/` — Cross-browser E2E (38 tests) | Playwright, TypeScript, axe-core | `playwright-demo/CLAUDE.md` |
