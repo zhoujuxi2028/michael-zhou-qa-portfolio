@@ -128,3 +128,19 @@ pytest tests/test_rag_tester -q
 ```
 
 说明：TC-RAG-ANS-011（中文矛盾回答判幻觉）修复前偶然通过（整句被当作一个词），保留为回归守卫。
+
+## DEF-AI-009：覆盖率门禁与测试数文档不符（#962）
+
+文档 / CI 缺陷，无单元测试；以命令输出为验证。
+
+| 不一致 | 修复 |
+|--------|------|
+| 文档称 per-module coverage gates，实际仅 rag / vision 有门禁 | CI 全量步骤加 `--cov-fail-under=85`（当前 92.7%）；文档改为"总体 ≥ 85%，RAG / Vision ≥ 80%" |
+| 测试数：220 / 195 / 185 / 24 / 16 / 43 混用 | 统一为 245 tests，CI 运行 220，25 个 LLM deselected；TEST-CASES 94 个 |
+| TC-LLM-035 ~ 037 仍写旧阈值 0.3 | 按 4.x 越高越好语义改写 |
+| `TestSecurityUnit` 为纯单元测试却标 `integration` | 改为 `llm_security` |
+
+```text
+$ OPENAI_API_KEY= pytest tests/ -m "not llm" --cov=src --cov-fail-under=85
+220 passed, 25 deselected   TOTAL 92.68%
+```

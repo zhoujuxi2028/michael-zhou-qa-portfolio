@@ -20,7 +20,7 @@
 | DEF-AI-006 | RAG `relevance_score` 可大于 1（#962） | `rag_tester` | P2 | Fixed | 2026-11-29 |
 | DEF-AI-007 | RAG 幻觉判定过严，停用词即判幻觉（#962） | `rag_tester` | P2 | Fixed | 2026-11-29 |
 | DEF-AI-008 | RAG 指标不支持中文分词与中文句号（#962） | `rag_tester` | P2 | Fixed | 2026-11-29 |
-| DEF-AI-009 | 覆盖率门禁与测试数文档和实际不符（#962） | `docs` / CI | P3 | Open | 2026-11-29 |
+| DEF-AI-009 | 覆盖率门禁与测试数文档和实际不符（#962） | `docs` / CI | P3 | Fixed | 2026-11-29 |
 
 ---
 
