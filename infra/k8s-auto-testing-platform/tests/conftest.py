@@ -3,10 +3,14 @@ Pytest Configuration and Fixtures for K8S Auto Testing Platform
 """
 
 import logging
+import os
 import time
 
 import pytest
 from kubernetes import client, config
+
+from tools.skip_guard import pytest_sessionfinish  # noqa: F401  (OPT-048 skip budget hook)
+from tools.skip_guard import cluster_required
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
@@ -26,6 +30,8 @@ def k8s_client():
             config.load_incluster_config()
             logger.info("Loaded in-cluster config")
         except Exception:
+            if cluster_required(os.environ.get("K8S_REQUIRE_CLUSTER")):
+                pytest.fail("Kubernetes cluster not available (K8S_REQUIRE_CLUSTER is set)")
             pytest.skip("Kubernetes cluster not available")
 
     return client
