@@ -238,6 +238,11 @@ jobs:
           kubectl get hpa -n k8s-testing
 
       - name: Run integration tests
+        # OPT-048: fail if the cluster is missing or skips exceed the known 6
+        # (chaos 002/003/004/009/010/011: service not reachable from runner)
+        env:
+          K8S_REQUIRE_CLUSTER: "1"
+          K8S_MAX_SKIPS: "6"
         run: |
           pytest tests/ -v \
             --junitxml=reports/integration-results.xml \
