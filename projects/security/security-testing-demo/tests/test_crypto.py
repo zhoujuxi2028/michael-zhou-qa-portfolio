@@ -178,7 +178,7 @@ class TestWeakCryptography:
         set_cookie = response.headers.get("Set-Cookie", "")
         assert set_cookie, "No Set-Cookie header returned from login.php"
         # Intentionally vulnerable target: assert the finding is detected (was xfail)
-        assert not ('secure' in set_cookie.lower()), (
+        assert 'secure' not in set_cookie.lower(), (
             'Expected finding not detected: DVWA does not set Secure flag on cookies (HTTP only)'
         )
 
