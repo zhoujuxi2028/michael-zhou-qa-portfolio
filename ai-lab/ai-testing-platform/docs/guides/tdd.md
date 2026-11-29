@@ -61,3 +61,26 @@ $ pytest tests/test_markers.py -q
 $ pytest --collect-only -q -m llm
 25/222 tests collected (197 deselected)
 ```
+
+## DEF-AI-004：本地单元测试隐式读取 `.env` 调用真实 API（#962）
+
+| 步骤 | 内容 |
+|------|------|
+| 根因 | ① `evaluator.py` 模块级 `load_dotenv()`；② deepeval 4.x `__init__` 调用 `autoload_dotenv()` 读 CWD 的 `.env`，且作为 `pytest11` 插件在 pytest 启动时即被导入 |
+| 修复 | 删除 `load_dotenv()`；`src/llm_evaluator/__init__.py` 在导入 deepeval 前 `setdefault("DEEPEVAL_DISABLE_DOTENV", "1")`；`pytest.ini` 加 `-p no:deepeval` |
+| 测试 | `tests/test_llm_evaluator/test_env_loading.py`（2 个）：临时目录放假 `.env`，分别验证导入和 pytest 会话不读取 |
+| 日期 | 2026-11-29 |
+
+```text
+# Red（只删 load_dotenv 时仍失败 → 发现 deepeval 自动加载）
+FAILED test_import_does_not_load_dotenv - assert 'sk-from-dotenv' == 'None'
+FAILED test_pytest_session_does_not_load_dotenv - assert 'sk-from-dotenv' is None
+2 failed
+
+# Green
+2 passed
+
+# 实测（本地放真实 .env）
+pytest tests/ -m "not llm"   修复前 ~330s 调用真实 API → 修复后 22s，199 passed, 25 deselected
+set -a; source .env; set +a; pytest <1 个 LLM 测试>   1 passed（显式加载仍可用）
+```

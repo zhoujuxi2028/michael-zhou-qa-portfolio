@@ -48,5 +48,7 @@
 
 | 场景 | 命令 | 结果 |
 |------|------|------|
-| CI（无 key） | `pytest tests/ -m "not llm"` | 195 passed, 25 skipped |
-| 本地真实 API | 配置 `.env`（见 `.env.example`）后 `pytest tests/` | 220 passed |
+| CI / 本地单元测试 | `pytest tests/ -m "not llm"` | 25 个 LLM 测试被排除，不调用 API |
+| 本地真实 API | `bash scripts/integration-test.sh`，或 `set -a; source .env; set +a; pytest tests/ -m llm` | 25 个 LLM 测试 |
+
+> 代码导入时不读取 `.env`（DEF-AI-004），需显式加载。
