@@ -20,7 +20,6 @@ usage() {
     echo "  all           Run all tests"
     echo "  ui            Run UI tests only"
     echo "  smoke         Run smoke tests only (-m smoke)"
-    echo "  dev           Run development tests only"
     echo "  collect       Collect tests without running (--collect-only)"
     echo "  report        Run tests and generate HTML report"
     echo "  allure        Generate Allure report"
@@ -51,10 +50,6 @@ case "$1" in
     smoke)
         echo -e "${BLUE}Running smoke tests...${NC}"
         pytest tests/ -m smoke -v
-        ;;
-    dev)
-        echo -e "${BLUE}Running development tests...${NC}"
-        pytest tests/dev/ -v
         ;;
     collect)
         echo -e "${BLUE}Collecting tests...${NC}"
