@@ -81,12 +81,12 @@
 | OPT-043 | 空 `.worktrees/` 残留 — **Done**（本地空目录，未入库，已删除；`.gitignore` 已含 `.worktrees/`） | 仓库根 |
 | OPT-044 | `mapfile` 不兼容 macOS bash 3.2 — **Done**（改 `while read`，bash 3.2 / 5.3 验证） | `scripts/check-markdown-links.sh` |
 | OPT-045 | `proj:` labels 11 个 vs 17 个项目 — **Done**（补到 18 个，与项目表一致） | `setup-labels.yml` |
-| OPT-046 | 标准 `docs/` 模板未对齐 | api / playwright / selenium / sid-iam / iwsva / cicd / k8s / robot / ai / llm-agent |
-| OPT-047 | 缺 CLAUDE.md 与 `docs/` | `av-testing-demo` |
+| OPT-046 | 标准 `docs/` 模板未对齐 — **Done**（9 个项目 `git mv` + 链接重写；llm-agent 随 OPT-050） | api / playwright / selenium / sid-iam / iwsva / cicd / k8s / robot / ai / llm-agent |
+| OPT-047 | 缺 CLAUDE.md 与 `docs/` — **Done** | `av-testing-demo` |
 | OPT-048 | 运行时 `pytest.skip` 过多，可能空跑绿灯 | `k8s-auto-testing-platform/tests/` |
 | OPT-049 | 永不执行的 skip 测试 + 非 strict xfail — **Done**（#937 `xfail_strict = true`；#943 删除不可执行的 SEC-AUTH-002/004 并移入文档） | `security-testing-demo/tests/test_auth.py` |
 | OPT-050 | 无测试 | `llm-agent-tutorial` |
-| OPT-051 | iwsva "77 tests" 为文档用例数，非自动化数（随 OPT-009 一并处理） | `iwsva-cypress-e2e/README.md` |
+| OPT-051 | iwsva "77 tests" 为文档用例数，非自动化数（随 OPT-009 一并处理） — **Done**（自动化 116 / 文档 77） | `iwsva-cypress-e2e/README.md` |
 | OPT-052 | ruff 已配置但未声明依赖 — **Done**（`ruff==0.17.6`） | `security-testing-demo` |
 
 ## 变更日志
