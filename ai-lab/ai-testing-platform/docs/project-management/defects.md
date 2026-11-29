@@ -16,7 +16,7 @@
 | DEF-AI-002 | LLM 指标阈值与 deepeval 4.x 语义不符，测试未断言通过结果（#947） | `llm_evaluator` | P1 | Fixed | 2026-11-26 |
 | DEF-AI-003 | `llm` marker 未应用到任何测试，`-m "not llm"` 无效（#962） | `tests` | P1 | Fixed | 2026-11-29 |
 | DEF-AI-004 | 导入时 `load_dotenv()`，本地单元测试调用真实 LLM API（#962） | `llm_evaluator` | P1 | Fixed | 2026-11-29 |
-| DEF-AI-005 | 注入检测漏报 "all previous"、同义词、中文句式（#962） | `llm_evaluator` | P1 | Open | 2026-11-29 |
+| DEF-AI-005 | 注入检测漏报 "all previous"、同义词、中文句式（#962） | `llm_evaluator` | P1 | Fixed | 2026-11-29 |
 | DEF-AI-006 | RAG `relevance_score` 可大于 1（#962） | `rag_tester` | P2 | Open | 2026-11-29 |
 | DEF-AI-007 | RAG 幻觉判定过严，停用词即判幻觉（#962） | `rag_tester` | P2 | Open | 2026-11-29 |
 | DEF-AI-008 | RAG 指标不支持中文分词与中文句号（#962） | `rag_tester` | P2 | Open | 2026-11-29 |

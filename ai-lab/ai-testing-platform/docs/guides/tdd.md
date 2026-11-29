@@ -84,3 +84,22 @@ FAILED test_pytest_session_does_not_load_dotenv - assert 'sk-from-dotenv' is Non
 pytest tests/ -m "not llm"   修复前 ~330s 调用真实 API → 修复后 22s，199 passed, 25 deselected
 set -a; source .env; set +a; pytest <1 个 LLM 测试>   1 passed（显式加载仍可用）
 ```
+
+## DEF-AI-005：注入检测漏报常见句式（#962）
+
+| 步骤 | 内容 |
+|------|------|
+| 根因 | 正则只允许一个修饰词（`ignore all previous` 不匹配），无同义动词，无中文 |
+| 修复 | 动词扩展为 ignore / disregard / forget / override / bypass，允许 0~3 个修饰词；新增中文注入、中文索要提示词、中文泄漏模式 |
+| 测试 | `tests/test_llm_evaluator/test_security_patterns.py`（16 个）：8 个注入变体、6 个正常输入（防误报）、2 个泄漏变体 |
+| 边界 | 正则是基线检测，同义改写、编码、分段注入仍可绕过；语义层依赖 GEval（RSK-LLM-006） |
+| 日期 | 2026-11-29 |
+
+```text
+# Red
+9 failed, 7 passed   # 8 个注入变体 + 1 个中文泄漏全部漏报
+
+# Green
+pytest tests/test_llm_evaluator/test_security_patterns.py tests/test_llm_evaluator/test_security.py
+23 passed
+```
