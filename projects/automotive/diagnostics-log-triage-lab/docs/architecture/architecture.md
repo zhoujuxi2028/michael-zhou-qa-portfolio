@@ -167,14 +167,14 @@ UDS 故障的 `bus_id` 一律用请求 ID（`0x7E0`）。
 |------|---------|-----------|----------|
 | `CAN_CYCLE_LOSS` | 间隔 > 周期 × 2.5 | P2 | `bus_id` ∈ 安全 ID（0x100、0x200） |
 | `CAN_DLC_MISMATCH` | 数据字节数 ≠ DBC 长度 | P2 | — |
-| `CAN_SIGNAL_OUT_OF_RANGE` | 解码值超出 DBC min/max | P2 | 安全 ID 且 1 s 内 ≥ 3 次 |
-| `CAN_ERROR_FRAME` | `CAN_ERR_FLAG` 置位；`bus_id = "ERR"`，signature `class=0x<错误类>` | P2 | 1 s 内 ≥ 3 次（burst） |
+| `CAN_SIGNAL_OUT_OF_RANGE` | 解码值超出 DBC min/max | P2 | 安全 ID（单次即升级，#891） |
+| `CAN_ERROR_FRAME` | `CAN_ERR_FLAG` 置位；`bus_id = "ERR"`，signature `class=0x<错误类>` | P2 | 1 s 内 ≥ 3 次（burst）；`class=0x040`（bus-off）1 s 内 ≥ 2 次（#891） |
 | `CAN_COUNTER_JUMP` | alive counter ≠ 上一帧 + 1 (mod 16) | P2 | — |
 | `UDS_NRC` | 负响应（0x78、0x35、0x36 除外） | P2 | — |
 | `UDS_P2_TIMEOUT` | §4.3 | P1 | — |
 | `UDS_PENDING_LOOP` | 0x78 连续 > 5 次 | P1 | — |
 | `UDS_SECURITY_FAIL` | 0x27 收到 NRC 0x35 / 0x36 | P2 | NRC 0x36（exceededNumberOfAttempts） |
-| `ISOTP_SEQUENCE_ERROR` | CF 序号不连续 | P2 | — |
+| `ISOTP_SEQUENCE_ERROR` | CF 序号不连续（请求 / 响应双向，#891） | P2 | — |
 
 **回归候选**：`priority == "P1"` 或 `count >= 2`。
 
@@ -192,7 +192,7 @@ UDS 故障的 `bus_id` 一律用请求 ID（`0x7E0`）。
 
 | 优先 | kind | 条件 |
 |------|------|------|
-| 1 | `ISOTP_SEQUENCE_ERROR` | 响应重组失败 |
+| 1 | `ISOTP_SEQUENCE_ERROR` | 请求或响应重组失败（请求侧需已见首帧，#891） |
 | 2 | `UDS_SECURITY_FAIL` | SID 0x27 且 NRC ∈ {0x35, 0x36} |
 | 3 | `UDS_PENDING_LOOP` | 0x78 连续 > 5 次（不论结局） |
 | 4 | `UDS_P2_TIMEOUT` | 无 0x78 时 P2 内无响应；或最后一个 0x78 后 P2* 内无最终响应 |
@@ -332,6 +332,7 @@ def test_reg_c003_0_detected():
 | AD-05 | 分流规则、UDS 时序外置 JSON | 可评审、可单测 |
 | AD-06 | 场景手写 + dev / eval profile 分离 + 对抗样本 | 缓解 RISK-01（Plan Review F04） |
 | AD-08 | 聚类加硬约束：故障身份不同的模板距离 = 1.0 | Stage 3 实测：纯 TF-IDF 下 0x100 与 0x101 周期丢失距离 0.286（< 0.3 会误合并），与 dropout 变体的 0.173 只差 0.11，阈值过脆；代价是 homogeneity 基本由构造保证，completeness 才有信息量 |
+| AD-09 | 安全报文信号越界单次即 P1，dev / eval / 对抗样本标注统一 | 安全优先：安全报文无效值单次即可能影响功能安全；由用户 2026-11-29 决策（#891，RISK-14） |
 | AD-07 | 保留服务端 `fallbacks` | Claude API 现行建议对 `claude-opus-5-5` 默认开启；已有本地回退兜底；评审 F19 建议去掉，未采纳 |
 
 ---
@@ -360,3 +361,11 @@ def test_reg_c003_0_detected():
 | 5 | 故障槽：CAN / ERR 从 1.0 s 起，UDS 从 1.6 s 起，每槽 1 s | 同一总线上的故障互不重叠；UDS 与 CAN 错开，噪声与标签不重叠 |
 | 6 | lint 增加 ruff（行宽 120） | 仓库 pre-commit 钩子对所有 `*.py` 运行 `ruff check` / `ruff format --check` |
 | 7 | 对抗样本阈值放宽，并锁定 3 个已知缺口 | 见 [test-plan](../qa/test-plan.md) TC-INT-04 |
+
+## 12. #891 实现偏差（2026-11-29）
+
+| # | 偏差 | 原因 |
+|---|------|------|
+| 1 | 删除 `safety_id_burst` 升级条件 | DLT-23 后无规则使用，避免死代码 |
+| 2 | 新增 `signature_burst` 升级条件 | DLT-24 只对 bus-off 降阈值，其他错误类保持 3 次 |
+| 3 | 请求侧序号错误生成独立 exchange（`request` 仅含首帧 SID），并关闭未完成的 exchange | DLT-25；与响应侧错误处理一致，防止后续响应误配 |

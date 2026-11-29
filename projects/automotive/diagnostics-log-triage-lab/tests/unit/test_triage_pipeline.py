@@ -6,7 +6,7 @@ from src.clustering import cluster
 from src.generator import generate
 from src.models import KINDS, Event
 from src.pipeline import run
-from src.triage import load_rules, triage
+from src.triage import load_rules, priority_of, triage
 
 
 def ev(i, kind, bus, sig="", ts=None):
@@ -60,8 +60,46 @@ def test_priority_escalation():  # TC-TR-02
         ("UDS_SECURITY_FAIL", "0x7E0", "sid=0x27 nrc=0x35"): "P2",
         ("UDS_SECURITY_FAIL", "0x7E0", "sid=0x27 nrc=0x36"): "P1",
         ("CAN_SIGNAL_OUT_OF_RANGE", "0x200", "signal=ObjDistance"): "P1",
-        ("CAN_SIGNAL_OUT_OF_RANGE", "0x100", "signal=VehicleSpeed"): "P2",
+        ("CAN_SIGNAL_OUT_OF_RANGE", "0x100", "signal=VehicleSpeed"): "P1",  # 安全 ID → P1（DLT-23）
     }
+
+
+def test_safety_signal_single_out_of_range_p1():  # TC-TR-05
+    events = [
+        ev(0, "CAN_SIGNAL_OUT_OF_RANGE", "0x100", "signal=VehicleSpeed", ts=1.0),
+        ev(1, "CAN_SIGNAL_OUT_OF_RANGE", "0x101", "signal=DoorState", ts=2.0),
+    ]
+    got = {k: v.priority for k, v in by_key(incidents(events)).items()}
+    assert got == {
+        ("CAN_SIGNAL_OUT_OF_RANGE", "0x100", "signal=VehicleSpeed"): "P1",
+        ("CAN_SIGNAL_OUT_OF_RANGE", "0x101", "signal=DoorState"): "P2",
+    }
+
+
+def test_bus_off_burst_two_p1():  # TC-TR-06
+    events = [
+        *[ev(k, "CAN_ERROR_FRAME", "ERR", "class=0x040", ts=1.0 + 0.4 * k) for k in range(2)],  # 2 次 / 1 s → P1
+        *[ev(2 + k, "CAN_ERROR_FRAME", "ERR", "class=0x004", ts=3.0 + 0.4 * k) for k in range(2)],  # 非 bus-off → P2
+    ]
+    got = {k: v.priority for k, v in by_key(incidents(events)).items()}
+    assert got == {("CAN_ERROR_FRAME", "ERR", "class=0x040"): "P1", ("CAN_ERROR_FRAME", "ERR", "class=0x004"): "P2"}
+
+
+@pytest.mark.parametrize("gap,prio", [(0.4, "P1"), (1.0, "P2")], ids=["within_1s", "outside_1s"])
+def test_bus_off_window(gap, prio):  # TC-TR-06
+    (inc,) = incidents([ev(k, "CAN_ERROR_FRAME", "ERR", "class=0x040", ts=1.0 + gap * k) for k in range(2)])
+    assert inc.priority == prio
+
+
+def test_bus_off_single_p2():  # TC-TR-06
+    (inc,) = incidents([ev(0, "CAN_ERROR_FRAME", "ERR", "class=0x040")])
+    assert inc.priority == "P2"
+
+
+def test_unknown_escalation_raises():
+    rules = {**load_rules(), "escalate": [{"kind": "UDS_NRC", "when": "nope"}]}
+    with pytest.raises(ValueError, match="unknown escalation"):
+        priority_of("UDS_NRC", "0x7E0", "", [1.0], rules)
 
 
 def test_regression_candidate():  # TC-TR-03

@@ -53,6 +53,15 @@
 | DLT-21 | SOME/IP：服务发现（SD）、请求/响应超时、错误码规则 | P2 | Deferred → Phase 2 |
 | DLT-22 | 标准化 / 聚类 / 分流 / 回归模板扩展支持 DoIP、SOME/IP | P2 | Deferred → Phase 2 |
 
+## 需求清单 — 对抗样本规则缺口（[#891](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/891)）
+
+| ID | 需求描述 | 来源 | 验收标准 | 状态 |
+|----|---------|------|---------|------|
+| DLT-23 | 安全报文（`safety_ids`）信号越界单次即 P1；dev/eval 中「单次越界」标注同步改为 P1 | A02 | 规则单测正/负例；dev/eval 评估阈值不退化 | Done |
+| DLT-24 | bus-off 错误帧（`class=0x040`）1 s 内 2 次即 P1；其他错误类仍需 3 次 | A07 | 规则单测：2 次→P1、1 次→P2、`class=0x004` 2 次→P2 | Done |
+| DLT-25 | tester 侧多帧请求 CF 序号跳变检出为 `ISOTP_SEQUENCE_ERROR`（P2，signature 取首帧 SID） | A12 | `pair_exchanges` 单测；TC-INT-04 召回 100% | Done |
+| DLT-26 | TC-INT-04 改为全量断言（召回 / 分流准确率 = 1.0，误报 0）；同步 README 已知局限、risks.md、test-plan.md | 验收 | `KNOWN_MISSES` / `KNOWN_PRIORITY_GAPS` 清空 | Done |
+
 ---
 
 ## 指标（Issue「可验证指标」，阈值 Stage 2 确定）

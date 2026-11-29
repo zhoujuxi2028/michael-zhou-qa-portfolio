@@ -156,12 +156,22 @@ def pair_exchanges(frames: Iterable[CanFrame], tester_id: int = TESTER_ID, ecu_i
         if f.is_error or f.is_remote or f.is_extended or f.can_id not in (tester_id, ecu_id):
             continue
         if f.can_id == tester_id:
-            if f.data and f.data[0] >> 4 == 1:
-                req_start = (f.ts, f.line_no)
+            pci = f.data[0] >> 4 if f.data else None
+            if pci == 1:
+                req_start = (f.ts, f.line_no, f.data[2:3])  # 首帧第 1 个负载字节 = SID
             res = req_rx.feed(f.data)
-            if res is None or res[0] != "message":
+            if res is None:
                 continue
-            ts, ln = req_start if req_start and f.data[0] >> 4 == 2 else (f.ts, f.line_no)
+            if res[0] == "error":  # 请求侧 CF 序号错误（DLT-25）；无首帧的孤立 CF 忽略
+                if pci == 2 and req_start and req_start[2]:
+                    ts, ln, sid = req_start
+                    span = (ln, f.line_no)
+                    exchanges.append(
+                        UdsExchange(req_ts=ts, req_id=bus_id(tester_id), request=sid, isotp_error=True, line_span=span)
+                    )
+                    open_ex, req_start = None, None
+                continue
+            ts, ln = req_start[:2] if req_start and pci == 2 else (f.ts, f.line_no)
             req_start = None
             open_ex = UdsExchange(req_ts=ts, req_id=bus_id(tester_id), request=res[1], line_span=(ln, f.line_no))
             exchanges.append(open_ex)

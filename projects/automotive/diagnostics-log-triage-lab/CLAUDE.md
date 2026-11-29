@@ -7,11 +7,11 @@
 ## 需求 ID
 
 - Portfolio: PREQ-021 / Issue #838
-- 项目: DLT-01 ~ DLT-15（Phase 1），DLT-20 ~ DLT-22（Phase 2），见 `docs/project-management/requirements.md`
+- 项目: DLT-01 ~ DLT-15（Phase 1），DLT-20 ~ DLT-22（Phase 2），DLT-23 ~ DLT-26（#891 对抗样本缺口），见 `docs/project-management/requirements.md`
 
 ## 当前阶段
 
-Stage 5 — Closing。已知局限 A02/A07/A12 见 README，遗留风险转 [#891](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/891)。设计见 `docs/architecture/architecture.md`，偏差见其 §11。
+[#891](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/891) 对抗样本缺口修补（A02/A07/A12），已完成（PR 合并后关闭）。设计见 `docs/architecture/architecture.md`，偏差见其 §11、§12。
 
 ## 命令
 
