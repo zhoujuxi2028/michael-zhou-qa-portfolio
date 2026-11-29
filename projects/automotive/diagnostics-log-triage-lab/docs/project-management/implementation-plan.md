@@ -297,7 +297,7 @@ def get_backend() -> SummaryBackend:
 | DLT-25 | `src/uds.py::pair_exchanges` | tester 侧 `req_rx.feed` 返回 `error` 且已见首帧时，生成 `UdsExchange(isotp_error=True)`：`req_ts` / 起始行取首帧，`request` 取首帧 SID；`open_ex = None`。无首帧的孤立 CF 仍忽略 |
 | DLT-26 | `tests/integration/test_pipeline.py` | TC-INT-04 删除 `KNOWN_MISSES` / `KNOWN_PRIORITY_GAPS`，断言召回 = 分流准确率 = 1.0、误报 0 |
 
-`safety_id_burst` 分支保留（通用词汇，有单测覆盖），不删。
+`safety_id_burst` 改后无规则使用、也无单测覆盖 → 任务 1 中删除该分支（避免死代码拉低覆盖率）。
 
 ### 任务（TDD 顺序，每项独立 commit）
 
@@ -306,11 +306,26 @@ def get_backend() -> SummaryBackend:
 | 1 | DLT-23 规则 + 场景标注 | TC-TR-05：0x100 单次越界 → P1；0x101 单次 → P2；更新 TC-TR 中原 P2 期望 |
 | 2 | DLT-24 `signature_burst` | TC-TR-06：`class=0x040` 2 次 / 1 s → P1；1 次 → P2；`class=0x004` 2 次 → P2；未知 `when` 仍抛错 |
 | 3 | DLT-25 tester 侧序号错误 | TC-UDS-17：FF + 跳号 CF → 1 个 exchange，`isotp_error`、`sid=0x2E`、`line_span` 覆盖首帧至错误帧；孤立 CF → 无 exchange |
-| 4 | DLT-26 TC-INT-04 + 文档 | 集成测试全量断言；README 已知局限、CLAUDE.md、architecture §4.1、test-plan 缺口表、risks RISK-12/14/15 |
+| 4 | DLT-26 TC-INT-04 + 文档 | 集成测试全量断言；README 已知局限、CLAUDE.md（当前阶段 + 需求 ID 范围）、architecture §4.1/§4.3/§11、test-plan 缺口表与 Stage 结果、risks RISK-12/14/15 |
 
 ### 验证
 
 `make lint`、`pytest -m "not integration"`、`pytest -m integration`（eval seed 1001–1005 阈值不退化，RISK-15）。
+
+### 规范核对（2026-11-29）
+
+| 项 | 结论 |
+|----|------|
+| lint | `make lint`：black / isort / flake8 / ruff，行宽 120 |
+| 覆盖率 | `make test` 门禁 85% |
+| 依赖 | 不新增依赖；ISO-TP 继续自写（AD-03） |
+| 规则外置 | 新升级条件写入 `triage_rules.json`（AD-05） |
+| 用例编号 | 沿用 TC-TR-xx / TC-UDS-xx，代码中 `# TC-xx` 注释 |
+| 确定性 | 默认路径不依赖 LLM（`DLT_LLM=off`） |
+
+### PoC：tester 侧序号错误误报（2026-11-29）
+
+现有 `Reassembler` 逐帧喂入 0x7E0 帧：dev seed 42/1/2/3、eval seed 1001–1005 均 0 个错误 → DLT-25 不会在 dev/eval 引入误报。
 
 ### Plan Review 记录（2026-11-29，自审）
 
@@ -319,3 +334,5 @@ def get_backend() -> SummaryBackend:
 | 1 | A02 改为 `safety_id` 后 0x200 ObjDistance 单次也变 P1 | 符合用户选定方案（安全报文一律单次 P1）；dev/eval 中 0x200 场景已是 P1，无标注冲突 |
 | 2 | tester 侧错误后 ECU 可能仍回 NRC，被配到下一个请求 | `open_ex = None`，与 ECU 侧错误处理一致；`is_response_to` 按 SID 过滤 |
 | 3 | 降阈值可能导致 eval 误报 | 仅限 `class=0x040`；eval 中该类场景 burst = 4，已标 P1 |
+| 4 | 初稿称 `safety_id_burst` 有单测覆盖，经 grep 核实无 | 改为删除该分支 |
+| 5 | 初稿漏改 architecture §4.3（「响应重组失败」）、§9 | §4.3 已改为双向；新增 AD-09 |

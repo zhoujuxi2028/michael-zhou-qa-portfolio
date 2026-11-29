@@ -192,7 +192,7 @@ UDS 故障的 `bus_id` 一律用请求 ID（`0x7E0`）。
 
 | 优先 | kind | 条件 |
 |------|------|------|
-| 1 | `ISOTP_SEQUENCE_ERROR` | 响应重组失败 |
+| 1 | `ISOTP_SEQUENCE_ERROR` | 请求或响应重组失败（请求侧需已见首帧，#891） |
 | 2 | `UDS_SECURITY_FAIL` | SID 0x27 且 NRC ∈ {0x35, 0x36} |
 | 3 | `UDS_PENDING_LOOP` | 0x78 连续 > 5 次（不论结局） |
 | 4 | `UDS_P2_TIMEOUT` | 无 0x78 时 P2 内无响应；或最后一个 0x78 后 P2* 内无最终响应 |
@@ -332,6 +332,7 @@ def test_reg_c003_0_detected():
 | AD-05 | 分流规则、UDS 时序外置 JSON | 可评审、可单测 |
 | AD-06 | 场景手写 + dev / eval profile 分离 + 对抗样本 | 缓解 RISK-01（Plan Review F04） |
 | AD-08 | 聚类加硬约束：故障身份不同的模板距离 = 1.0 | Stage 3 实测：纯 TF-IDF 下 0x100 与 0x101 周期丢失距离 0.286（< 0.3 会误合并），与 dropout 变体的 0.173 只差 0.11，阈值过脆；代价是 homogeneity 基本由构造保证，completeness 才有信息量 |
+| AD-09 | 安全报文信号越界单次即 P1，dev / eval / 对抗样本标注统一 | 安全优先：安全报文无效值单次即可能影响功能安全；由用户 2026-11-29 决策（#891，RISK-14） |
 | AD-07 | 保留服务端 `fallbacks` | Claude API 现行建议对 `claude-opus-5-5` 默认开启；已有本地回退兜底；评审 F19 建议去掉，未采纳 |
 
 ---
