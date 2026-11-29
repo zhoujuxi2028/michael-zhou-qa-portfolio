@@ -57,7 +57,6 @@ def test_pipeline_runtime():  # TC-INT-02
 # 手写对抗样本中已知的规则缺口（发现于 Stage 3，未为迎合样本而调规则）
 KNOWN_MISSES = {"A12"}  # tester 侧 ISO-TP 序号错误：只检查 ECU 响应方向
 KNOWN_PRIORITY_GAPS = {
-    ("CAN_SIGNAL_OUT_OF_RANGE", "0x100", "signal=VehicleSpeed"),  # 安全报文单次越界：规则 P2，判断 P1
     ("CAN_ERROR_FRAME", "ERR", "class=0x040"),  # 1 s 内 2 次 bus-off：规则需 3 次
 }
 

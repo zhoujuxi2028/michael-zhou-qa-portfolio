@@ -60,7 +60,19 @@ def test_priority_escalation():  # TC-TR-02
         ("UDS_SECURITY_FAIL", "0x7E0", "sid=0x27 nrc=0x35"): "P2",
         ("UDS_SECURITY_FAIL", "0x7E0", "sid=0x27 nrc=0x36"): "P1",
         ("CAN_SIGNAL_OUT_OF_RANGE", "0x200", "signal=ObjDistance"): "P1",
-        ("CAN_SIGNAL_OUT_OF_RANGE", "0x100", "signal=VehicleSpeed"): "P2",
+        ("CAN_SIGNAL_OUT_OF_RANGE", "0x100", "signal=VehicleSpeed"): "P1",  # 安全 ID → P1（DLT-23）
+    }
+
+
+def test_safety_signal_single_out_of_range_p1():  # TC-TR-05
+    events = [
+        ev(0, "CAN_SIGNAL_OUT_OF_RANGE", "0x100", "signal=VehicleSpeed", ts=1.0),
+        ev(1, "CAN_SIGNAL_OUT_OF_RANGE", "0x101", "signal=DoorState", ts=2.0),
+    ]
+    got = {k: v.priority for k, v in by_key(incidents(events)).items()}
+    assert got == {
+        ("CAN_SIGNAL_OUT_OF_RANGE", "0x100", "signal=VehicleSpeed"): "P1",
+        ("CAN_SIGNAL_OUT_OF_RANGE", "0x101", "signal=DoorState"): "P2",
     }
 
 

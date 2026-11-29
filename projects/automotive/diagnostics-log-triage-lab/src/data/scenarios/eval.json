@@ -77,8 +77,8 @@
         1,
         6
       ],
-      "expected_priority": "P2",
-      "note": "单次越界"
+      "expected_priority": "P1",
+      "note": "安全报文单次越界（#891 AD-09）"
     },
     {
       "kind": "CAN_SIGNAL_OUT_OF_RANGE",
