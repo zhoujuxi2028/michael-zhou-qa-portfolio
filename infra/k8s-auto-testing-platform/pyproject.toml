@@ -40,24 +40,6 @@ max-line-length = 120
 max-args = 10
 max-attributes = 10
 
-[tool.pytest.ini_options]
-testpaths = ["tests"]
-python_files = ["test_*.py"]
-python_classes = ["Test*"]
-python_functions = ["test_*"]
-addopts = "-v --tb=short --strict-markers"
-markers = [
-    "unit: Unit tests",
-    "integration: Integration tests",
-    "hpa: HPA related tests",
-    "deployment: Deployment related tests",
-    "service: Service related tests",
-    "chaos: Chaos engineering tests",
-    "network: Network chaos tests",
-    "slow: Tests that take a long time to run",
-    "smoke: Quick smoke tests",
-]
-
 [tool.ruff]
 line-length = 120
 target-version = "py311"
