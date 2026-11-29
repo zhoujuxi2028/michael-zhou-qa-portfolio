@@ -22,7 +22,6 @@ Welcome to the IWSVA Selenium Tests documentation. This hub provides quick acces
 - [Phase 2 Implementation](architecture/PHASE_2_IMPLEMENTATION.md) - Phase 2 details
 - [Phase 2 Quick Start](architecture/PHASE_2_QUICK_START.md) - Getting started with Phase 2
 - [Phase 3 Implementation](architecture/PHASE_3_IMPLEMENTATION.md) - Phase 3 details
-- [File Locations](architecture/FILE_LOCATIONS.md) - Where to find key files
 
 ## 📖 Guides
 
@@ -44,7 +43,6 @@ Welcome to the IWSVA Selenium Tests documentation. This hub provides quick acces
 
 **Demonstrations:**
 - [Demo Guide](demos/INTERVIEW_DEMO.md) - Demo walkthrough
-- [Run Demo](demos/RUN_DEMO.md) - How to run demonstrations
 - [Project Stats](demos/PROJECT_STATS.md) - Project statistics and metrics
 
 ---
