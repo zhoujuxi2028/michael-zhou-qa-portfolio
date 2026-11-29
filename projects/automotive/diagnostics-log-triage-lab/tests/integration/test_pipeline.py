@@ -55,7 +55,7 @@ def test_pipeline_runtime():  # TC-INT-02
 
 
 # 手写对抗样本中已知的规则缺口（发现于 Stage 3，未为迎合样本而调规则）
-KNOWN_MISSES = {"A12"}  # tester 侧 ISO-TP 序号错误：只检查 ECU 响应方向
+KNOWN_MISSES: set[str] = set()
 KNOWN_PRIORITY_GAPS: set[tuple[str, str, str]] = set()
 
 

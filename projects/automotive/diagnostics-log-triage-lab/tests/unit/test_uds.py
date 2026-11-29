@@ -135,3 +135,29 @@ def test_pair_exchanges_isotp_error():
 def test_response_without_request_ignored():
     frames = [(1.0, "7E8", segment(bytes.fromhex("7E00"))[0])]
     assert pair_exchanges(parse_candump(_lines(frames)).frames) == []
+
+
+def test_pair_exchanges_request_isotp_error():  # TC-UDS-17
+    req = segment(bytes.fromhex("2EF19A0102030405060708090A0B"))
+    bad_cf = bytes([0x22]) + req[1][1:]  # 序号 1 → 2
+    frames = [(1.0, "7E0", req[0]), (1.001, "7E8", flow_control()), (1.002, "7E0", bad_cf)]
+    parsed = parse_candump(_lines(frames))
+    (ex,) = pair_exchanges(parsed.frames)
+    assert ex.isotp_error and ex.sid == 0x2E and ex.req_id == "0x7E0" and ex.responses == []
+    assert ex.req_ts == 1.0 and ex.line_span == (parsed.frames[0].line_no, parsed.frames[2].line_no)
+
+
+def test_pair_exchanges_orphan_request_cf_ignored():  # TC-UDS-17
+    frames = [(1.0, "7E0", bytes([0x21]) + bytes(7))]
+    assert pair_exchanges(parse_candump(_lines(frames)).frames) == []
+
+
+def test_pair_exchanges_request_error_not_paired_with_response():  # TC-UDS-17
+    req = segment(bytes.fromhex("2EF19A0102030405060708090A0B"))
+    frames = [
+        (1.0, "7E0", req[0]),
+        (1.002, "7E0", bytes([0x22]) + req[1][1:]),
+        (1.01, "7E8", segment(bytes.fromhex("7F2E13"))[0]),
+    ]
+    (ex,) = pair_exchanges(parse_candump(_lines(frames)).frames)
+    assert ex.isotp_error and ex.responses == []
