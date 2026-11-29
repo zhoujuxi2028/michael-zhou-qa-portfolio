@@ -29,6 +29,13 @@ jobs:
               { name: 'proj:microservice', color: '0e8a16', description: 'Microservice Testing Platform (5-layer)' },
               { name: 'proj:cicd',         color: 'c5def5', description: 'CICD DevOps Infrastructure Demo' },
               { name: 'proj:ai-testing',   color: 'e4e669', description: 'AI-Powered Testing Platform' },
+              { name: 'proj:robot-framework', color: 'b60205', description: 'Robot Framework + Pabot + Selenium Grid Demo' },
+              { name: 'proj:sql-testing', color: '336699', description: 'SQL & PL/pgSQL Testing Demo' },
+              { name: 'proj:vibe-testing', color: 'fbca04', description: 'Vibe Testing (AI-generated + self-healing E2E)' },
+              { name: 'proj:llm-agent', color: 'c2e0c6', description: 'LLM Agent Engineering Tutorial' },
+              { name: 'proj:ivi', color: '5a32a3', description: 'IVI Integration Lab (automotive)' },
+              { name: 'proj:diag-lab', color: '0b5394', description: 'Diagnostics Log Triage Lab (automotive)' },
+              { name: 'proj:av-testing', color: 'e99695', description: 'AV Testing Demo (ffmpeg + PSNR/SSIM)' },
             ];
 
             let created = 0, updated = 0, failed = 0;

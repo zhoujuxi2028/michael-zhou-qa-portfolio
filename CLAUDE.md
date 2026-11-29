@@ -217,7 +217,7 @@ All workflows are in root `.github/workflows/` (GitHub ignores subdirectory work
 | `security-scan.yml` | cicd-demo | Security / Scan: Trivy fs + Docker + IaC + npm audit → SARIF |
 | `repo-meta-ci.yml` | repository root | PR 级轻量 lint（docs / workflow / JSON / shell / Markdown links）+ actionlint 语义检查 |
 | `commit-guard.yml` | repository | Conventional Commits 格式校验 + secret scan CI 兜底（绕过 pre-push hook 时的安全网） |
-| `setup-labels.yml` | repository | 手动触发：一键创建/更新 11 个 `proj:xxx` labels |
+| `setup-labels.yml` | repository | 手动触发：一键创建/更新 18 个 `proj:xxx` labels |
 | `copilot-setup-steps.yml` | repository | 预热 Node.js/Python 依赖缓存供 Copilot 使用 |
 
 ### CI Job Naming Convention
