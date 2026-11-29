@@ -74,10 +74,10 @@
 | OPT-036 | Obsidian 个人文件误提交 — **Done** | `.obsidian/*.json`、`未命名.canvas`、`2026-11-19.md`（commit `8a9fac73`）；已移除并加入 `.gitignore` |
 | OPT-037 | 运行产物已提交 — **Done**（本 PR 删除根目录 `logs-stage4/*.log`；security `zap_*.html` 已于 #934 删除；k8s `hpa-stress/` 24 KB 为 README/WBS 引用的样例数据，保留，Won't fix） | k8s `reports/hpa-stress/`、security `reports/zap_*.html`、`docs/qa/reports/logs-stage4/*.log` |
 | OPT-038 | `.gitignore` 缺口 + 过期路径 — **Done**（本 PR 补 `.env`/`.coverage`/`htmlcov/`/`allure-*`；`.obsidian/`/`*.canvas` 已于 #944 加入；旧 `.claude/` 路径改为 `**/.claude/settings.local.json`） | 缺 `.obsidian/`、`*.canvas`、`.env`、`htmlcov/`、`allure-results/` 等；`security-testing-demo/.claude/` 旧路径 |
-| OPT-039 | `pytest.ini` 与 `[tool.pytest.ini_options]` 并存，后者被忽略 | k8s、sid-iam、selenium |
-| OPT-040 | 18 个废弃 Cypress 文件 | `iwsva-cypress-e2e/archive/` |
-| OPT-041 | 双 `conftest.py` | `av-testing-demo/` 根 + `tests/` |
-| OPT-042 | dev 草稿测试已提交 | `selenium-demo/tests/dev/` |
+| OPT-039 | `pytest.ini` 与 `[tool.pytest.ini_options]` 并存，后者被忽略 — **Done**（删除被忽略的 pyproject 段，收集数不变） | k8s、sid-iam、selenium |
+| OPT-040 | 18 个废弃 Cypress 文件 — **Done**（删除 `archive/`） | `iwsva-cypress-e2e/archive/` |
+| OPT-041 | 双 `conftest.py` — **Done**（根 conftest → `pytest.ini` `pythonpath`） | `av-testing-demo/` 根 + `tests/` |
+| OPT-042 | dev 草稿测试已提交 — **Done**（删除 `tests/dev/` 及脚本引用） | `selenium-demo/tests/dev/` |
 | OPT-043 | 空 `.worktrees/` 残留 — **Done**（本地空目录，未入库，已删除；`.gitignore` 已含 `.worktrees/`） | 仓库根 |
 | OPT-044 | `mapfile` 不兼容 macOS bash 3.2 | `scripts/check-markdown-links.sh` |
 | OPT-045 | `proj:` labels 11 个 vs 17 个项目 | `setup-labels.yml` |

@@ -389,7 +389,6 @@ const password = Cypress.env('password')
 
 3. **Test files**
    - `verify_kernel_version.cy.js` - Main test (simplified)
-   - Various archived tests in `archive/old_tests/`
 
 ---
 

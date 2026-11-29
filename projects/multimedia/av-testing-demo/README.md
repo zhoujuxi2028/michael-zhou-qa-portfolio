@@ -55,7 +55,7 @@ av-testing-demo/
 ├── tests/
 │   ├── conftest.py         # 会话级 fixture：原片/相同副本/低码率/降质音频
 │   └── test_media.py       # 规格断言 + 音频质量 + 多编码 + 帧 diff（19 例）
-├── conftest.py             # 让 pytest 能 import src
+├── pytest.ini              # testpaths + pythonpath（让 pytest 能 import src）
 └── requirements.txt
 ```
 
