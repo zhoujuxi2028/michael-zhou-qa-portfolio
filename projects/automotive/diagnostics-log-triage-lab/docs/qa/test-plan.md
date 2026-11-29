@@ -98,6 +98,7 @@
 | TC-UDS-14 | test_security_lockout_after_3_attempts | 第 3 次错误 key → 0x36 |
 | TC-UDS-15 | test_write_requires_unlock | 未解锁 2E → 0x33；默认会话 2E → 0x22 |
 | TC-UDS-16 | test_3e_suppress_no_response | `3E 80` → 无响应 |
+| TC-UDS-17 | test_pair_exchanges_request_isotp_error | tester 侧 FF + 跳号 CF → `isotp_error` exchange（SID 取首帧）；孤立 CF → 忽略（DLT-25） |
 
 ### UDS 规则（DLT-05）
 
@@ -127,6 +128,8 @@
 | TC-CL-03 | test_tfidf_merges_optional_field_variants | 有无 `dropout=` 的两个模板 → 同一簇；不同 ID 不合并 |
 | TC-TR-01 | test_priority_base_rules | 各 kind 基础优先级符合规则表 |
 | TC-TR-02 | test_priority_escalation | 安全 ID 周期丢失、error frame burst、NRC 0x36 → P1；非安全 ID、单次 error frame → P2 |
+| TC-TR-05 | test_safety_signal_single_out_of_range_p1 | 0x100 单次越界 → P1；0x101 单次 → P2（DLT-23） |
+| TC-TR-06 | test_bus_off_burst_two_p1 | `class=0x040` 1 s 内 2 次 → P1；1 次 → P2；`class=0x004` 2 次 → P2（DLT-24） |
 | TC-TR-03 | test_regression_candidate | P1 或 count ≥ 2 → 候选；单次 P2 → 非候选 |
 | TC-TR-04 | test_pipeline_smoke_seed42 | dev profile 跑 `pipeline.run` 无异常，每种 kind 至少 1 个 Incident |
 
@@ -196,6 +199,10 @@
 | DLT-13 | TC-API-* |
 | DLT-14 | TC-CLI-01、TC-INT-03 |
 | DLT-15 | CI workflow 绿灯 |
+| DLT-23 | TC-TR-05、TC-INT-04 |
+| DLT-24 | TC-TR-06、TC-INT-04 |
+| DLT-25 | TC-UDS-17、TC-INT-04 |
+| DLT-26 | TC-INT-04 |
 
 ---
 

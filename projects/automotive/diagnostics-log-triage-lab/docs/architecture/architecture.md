@@ -167,14 +167,14 @@ UDS 故障的 `bus_id` 一律用请求 ID（`0x7E0`）。
 |------|---------|-----------|----------|
 | `CAN_CYCLE_LOSS` | 间隔 > 周期 × 2.5 | P2 | `bus_id` ∈ 安全 ID（0x100、0x200） |
 | `CAN_DLC_MISMATCH` | 数据字节数 ≠ DBC 长度 | P2 | — |
-| `CAN_SIGNAL_OUT_OF_RANGE` | 解码值超出 DBC min/max | P2 | 安全 ID 且 1 s 内 ≥ 3 次 |
-| `CAN_ERROR_FRAME` | `CAN_ERR_FLAG` 置位；`bus_id = "ERR"`，signature `class=0x<错误类>` | P2 | 1 s 内 ≥ 3 次（burst） |
+| `CAN_SIGNAL_OUT_OF_RANGE` | 解码值超出 DBC min/max | P2 | 安全 ID（单次即升级，#891） |
+| `CAN_ERROR_FRAME` | `CAN_ERR_FLAG` 置位；`bus_id = "ERR"`，signature `class=0x<错误类>` | P2 | 1 s 内 ≥ 3 次（burst）；`class=0x040`（bus-off）1 s 内 ≥ 2 次（#891） |
 | `CAN_COUNTER_JUMP` | alive counter ≠ 上一帧 + 1 (mod 16) | P2 | — |
 | `UDS_NRC` | 负响应（0x78、0x35、0x36 除外） | P2 | — |
 | `UDS_P2_TIMEOUT` | §4.3 | P1 | — |
 | `UDS_PENDING_LOOP` | 0x78 连续 > 5 次 | P1 | — |
 | `UDS_SECURITY_FAIL` | 0x27 收到 NRC 0x35 / 0x36 | P2 | NRC 0x36（exceededNumberOfAttempts） |
-| `ISOTP_SEQUENCE_ERROR` | CF 序号不连续 | P2 | — |
+| `ISOTP_SEQUENCE_ERROR` | CF 序号不连续（请求 / 响应双向，#891） | P2 | — |
 
 **回归候选**：`priority == "P1"` 或 `count >= 2`。
 
