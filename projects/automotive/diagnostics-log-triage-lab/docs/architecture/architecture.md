@@ -361,3 +361,11 @@ def test_reg_c003_0_detected():
 | 5 | 故障槽：CAN / ERR 从 1.0 s 起，UDS 从 1.6 s 起，每槽 1 s | 同一总线上的故障互不重叠；UDS 与 CAN 错开，噪声与标签不重叠 |
 | 6 | lint 增加 ruff（行宽 120） | 仓库 pre-commit 钩子对所有 `*.py` 运行 `ruff check` / `ruff format --check` |
 | 7 | 对抗样本阈值放宽，并锁定 3 个已知缺口 | 见 [test-plan](../qa/test-plan.md) TC-INT-04 |
+
+## 12. #891 实现偏差（2026-11-29）
+
+| # | 偏差 | 原因 |
+|---|------|------|
+| 1 | 删除 `safety_id_burst` 升级条件 | DLT-23 后无规则使用，避免死代码 |
+| 2 | 新增 `signature_burst` 升级条件 | DLT-24 只对 bus-off 降阈值，其他错误类保持 3 次 |
+| 3 | 请求侧序号错误生成独立 exchange（`request` 仅含首帧 SID），并关闭未完成的 exchange | DLT-25；与响应侧错误处理一致，防止后续响应误配 |

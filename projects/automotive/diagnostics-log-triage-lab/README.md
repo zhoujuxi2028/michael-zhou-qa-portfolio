@@ -32,15 +32,9 @@ make demo    # 生成 seed 42 数据 → 分流 → 报告 out/report.md → 运
 
 ## 已知局限
 
-手写对抗样本（`tests/fixtures/adversarial/`）独立于规则编写，暴露 3 个缺口；为保持其评估独立性未调规则，由 TC-INT-04 精确锁定（召回 91.7%、分流准确率 81.8%、误报 0）。
+手写对抗样本（`tests/fixtures/adversarial/`）独立于规则编写，Stage 3 暴露 3 个缺口（A02 / A07 / A12），已在 [#891](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/891) 修补：TC-INT-04 现为召回 100%、分流准确率 100%、误报 0。其中 A02 同步修改了 dev / eval 标注（安全报文单次越界 → P1，AD-09），因此对抗样本已不再是完全独立的评估集。
 
-| ID | 场景 | 当前行为 | 期望 |
-|----|------|---------|------|
-| A02 | 安全报文 0x100 车速单次越界 | P2（升级需 1 s 内 3 次） | P1 |
-| A07 | 1 s 内 2 次 bus-off 错误帧 | P2（burst 需 3 次） | P1 |
-| A12 | tester 侧多帧请求 CF 序号跳变 | 未检出（仅检查 ECU 响应方向） | `ISOTP_SEQUENCE_ERROR` / P2 |
-
-另：生成数据上指标为 100%，因场景与规则出自同一理解，不代表泛化能力；以对抗样本结果为准。详见 [测试计划](docs/qa/test-plan.md#对抗样本已知缺口tc-int-04-锁定)，修补跟踪于 [#891](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/891)。
+另：生成数据上指标为 100%，因场景与规则出自同一理解，不代表泛化能力。详见 [测试计划](docs/qa/test-plan.md#对抗样本缺口tc-int-04)。
 
 ## 能力映射（汽车集成与验证）
 

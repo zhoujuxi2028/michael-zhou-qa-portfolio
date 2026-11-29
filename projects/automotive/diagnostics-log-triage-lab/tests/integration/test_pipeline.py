@@ -54,11 +54,6 @@ def test_pipeline_runtime():  # TC-INT-02
     assert res.elapsed_s <= 10.0
 
 
-# 手写对抗样本中已知的规则缺口（发现于 Stage 3，未为迎合样本而调规则）
-KNOWN_MISSES: set[str] = set()
-KNOWN_PRIORITY_GAPS: set[tuple[str, str, str]] = set()
-
-
 def test_adversarial_fixture():  # TC-INT-04
     lines = (FIXTURE / "trace.log").read_text().splitlines()
     labels = json.loads((FIXTURE / "labels.json").read_text())
@@ -67,14 +62,8 @@ def test_adversarial_fixture():  # TC-INT-04
 
     assert m.invalid_lines_exact and m.parse_success_rate == 1.0
     assert m.false_positive_rate == 0.0  # 所有边界负例（2.4×、=max、回绕、3E 80、48 ms、5 次 0x78）均不告警
-    assert m.recall >= 0.90 and m.triage_accuracy >= 0.80
+    assert m.recall == 1.0 and m.triage_accuracy == 1.0  # A02 / A07 / A12 已修补（#891）
 
     detected = {(i.kind, i.bus_id, i.signature): i.priority for i in res.incidents}
-    missed = {f["fault_id"] for f in labels["faults"] if (f["kind"], f["bus_id"], f["signature"]) not in detected}
-    assert missed == KNOWN_MISSES
-    gaps = {
-        (f["kind"], f["bus_id"], f["signature"])
-        for f in labels["faults"]
-        if (key := (f["kind"], f["bus_id"], f["signature"])) in detected and detected[key] != f["expected_priority"]
-    }
-    assert gaps == KNOWN_PRIORITY_GAPS
+    for f in labels["faults"]:
+        assert detected.get((f["kind"], f["bus_id"], f["signature"])) == f["expected_priority"], f["fault_id"]
