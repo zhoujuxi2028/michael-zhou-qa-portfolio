@@ -53,7 +53,7 @@ Michael Zhou's QA Portfolio - Test automation & DevOps demos.
 
 | Category | Project | Key Tech | CLAUDE.md |
 |----------|---------|----------|-----------|
-| 功能测试 | `projects/functional/iwsva-cypress-e2e/` — IWSVA E2E (77 tests) | Cypress, Page Objects | `iwsva-cypress-e2e/CLAUDE.md` |
+| 功能测试 | `projects/functional/iwsva-cypress-e2e/` — IWSVA E2E (116 automated tests, generated per component; 77 documented cases) | Cypress, Page Objects | `iwsva-cypress-e2e/CLAUDE.md` |
 | Infra | `infra/cicd-demo/` — DevOps Infrastructure Platform | Terraform, K8S, ArgoCD, Prometheus | `cicd-demo/CLAUDE.md` |
 | 功能测试 | `projects/functional/api-testing-demo/` — API testing (316 assertions) | Newman, Postman, json-server | `api-testing-demo/CLAUDE.md` |
 | 功能测试 | `projects/functional/playwright-demo/` — Cross-browser E2E (38 tests) | Playwright, TypeScript, axe-core | `playwright-demo/CLAUDE.md` |
@@ -70,7 +70,7 @@ Michael Zhou's QA Portfolio - Test automation & DevOps demos.
 | AI 测试 | `ai-lab/llm-agent-tutorial/` — LLM Agent Engineering Tutorial | Python, Anthropic API | `llm-agent-tutorial/CLAUDE.md` |
 | 集成测试 | `projects/automotive/ivi-integration-lab/` — IVI 车载集成验证实验室 (65 tests: unit + smoke + integration + regression) | Python, pytest, python-can, cantools | `ivi-integration-lab/CLAUDE.md` |
 | 集成测试 | `projects/automotive/diagnostics-log-triage-lab/` — 汽车诊断与 AI 日志分流实验室 (167 tests: 163 unit + 4 integration) | Python, pytest, scikit-learn, FastAPI | `diagnostics-log-triage-lab/CLAUDE.md` |
-| **多媒体测试** | `projects/multimedia/av-testing-demo/` — 音视频规格断言 + 音频ASDR + PSNR/SSIM + 多编码对比 + 帧diff可视化 (19 tests) | Python, pytest, ffmpeg (imageio-ffmpeg) | — |
+| **多媒体测试** | `projects/multimedia/av-testing-demo/` — 音视频规格断言 + 音频ASDR + PSNR/SSIM + 多编码对比 + 帧diff可视化 (19 tests) | Python, pytest, ffmpeg (imageio-ffmpeg) | `av-testing-demo/CLAUDE.md` |
 
 > **Quick Commands**: 各项目的安装、运行、测试命令详见对应子项目 `CLAUDE.md`。
 

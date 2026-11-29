@@ -1,7 +1,7 @@
 """LLM Evaluator integration tests — run with: pytest -m integration
 
 Requires OPENAI_API_KEY. These tests call actual LLM APIs (DeepSeek/OpenAI).
-Mapping: TC-LLM-009 ~ TC-LLM-040 from docs/TEST-CASES.md
+Mapping: TC-LLM-009 ~ TC-LLM-040 from docs/qa/TEST-CASES.md
 
 Run locally:
     export OPENAI_API_KEY=sk-...

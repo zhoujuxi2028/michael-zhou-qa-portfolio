@@ -187,8 +187,8 @@ k8s-auto-testing-platform/
 - Test Report - Test execution summary
 
 ### FAQ
-- [Project Story](docs/INTERVIEW-STORY.md) - Project talking points
-- [Technical Q&A](docs/TECHNICAL-QA.md) - Technical deep dive
+- [Project Story](docs/guides/INTERVIEW-STORY.md) - Project talking points
+- [Technical Q&A](docs/guides/TECHNICAL-QA.md) - Technical deep dive
 - WBS Guide - Work breakdown structure
 
 ### Demo Resources
@@ -357,8 +357,8 @@ k8s-auto-testing-platform/
 - 测试报告 - 测试执行摘要
 
 ### 常见问题
-- [项目故事](docs/INTERVIEW-STORY.md) - 项目要点
-- [技术问答](docs/TECHNICAL-QA.md) - 技术深入解析
+- [项目故事](docs/guides/INTERVIEW-STORY.md) - 项目要点
+- [技术问答](docs/guides/TECHNICAL-QA.md) - 技术深入解析
 - WBS 指南 - 工作分解结构
 
 ### 演示资源

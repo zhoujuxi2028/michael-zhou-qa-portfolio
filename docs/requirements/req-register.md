@@ -75,17 +75,17 @@
 
 | 项目 | 需求文档位置 | 当前活跃数 | 关联 RTM | 最近更新 |
 |------|------------|-----------|---------|---------|
-| cicd-demo | [REQUIREMENTS.md](../../infra/cicd-demo/docs/requirements/REQUIREMENTS.md) | — | — | 2026-07-17 |
+| cicd-demo | [REQUIREMENTS.md](../../infra/cicd-demo/docs/project-management/requirements/REQUIREMENTS.md) | — | — | 2026-07-17 |
 | performance-testing-platform | [requirements.md](../../projects/platform/performance-testing-platform/docs/project-management/requirements.md) | — | — | 2026-07-17 |
 | api-testing-demo | [REQUIREMENTS.md](../../projects/functional/api-testing-demo/docs/project-management/REQUIREMENTS.md) | — | — | 2026-07-17 |
-| k8s-auto-testing-platform | [REQUIREMENTS.md](../../infra/k8s-auto-testing-platform/docs/requirements/REQUIREMENTS.md) | — | — | 2026-07-17 |
+| k8s-auto-testing-platform | [REQUIREMENTS.md](../../infra/k8s-auto-testing-platform/docs/project-management/requirements/REQUIREMENTS.md) | — | — | 2026-07-17 |
 | security-testing-demo | [REQUIREMENTS.md](../../projects/security/security-testing-demo/docs/requirements/REQUIREMENTS.md) | — | — | 2026-07-17 |
 | sid-iam-testing-platform | [REQUIREMENTS.md](../../projects/platform/sid-iam-testing-platform/docs/project-management/REQUIREMENTS.md) | — | — | 2026-07-17 |
 | microservice-testing-platform | [requirements.md](../../projects/platform/microservice-testing-platform/docs/project-management/requirements.md) | — | — | 2026-07-17 |
 | ai-testing-platform | [requirements-backlog.md](../../ai-lab/ai-testing-platform/docs/project-management/requirements-backlog.md) | 1 (REQ-AI-003) | — | 2026-07-23 |
-| playwright-demo | [REQUIREMENTS.md](../../projects/functional/playwright-demo/docs/requirements/REQUIREMENTS.md) | — | — | 2026-07-17 |
-| selenium-demo | [REQUIREMENTS.md](../../projects/functional/selenium-demo/docs/requirements/REQUIREMENTS.md) | — | — | 2026-07-17 |
-| robot-framework-demo | [REQUIREMENTS.md](../../projects/functional/robot-framework-demo/docs/requirements/REQUIREMENTS.md) | — | — | 2026-07-17 |
+| playwright-demo | [REQUIREMENTS.md](../../projects/functional/playwright-demo/docs/project-management/requirements/REQUIREMENTS.md) | — | — | 2026-07-17 |
+| selenium-demo | [REQUIREMENTS.md](../../projects/functional/selenium-demo/docs/project-management/requirements/REQUIREMENTS.md) | — | — | 2026-07-17 |
+| robot-framework-demo | [REQUIREMENTS.md](../../projects/functional/robot-framework-demo/docs/project-management/requirements/REQUIREMENTS.md) | — | — | 2026-07-17 |
 | sql-testing-demo | [requirements.md](../../projects/database/sql-testing-demo/docs/project-management/requirements.md) | 10 (SQL-01~10) | — | 2026-11-03 |
 | ivi-integration-lab | [requirements.md](../../projects/automotive/ivi-integration-lab/docs/project-management/requirements.md) | — (IVI-01~12) | — | 2026-11-18 |
 | diagnostics-log-triage-lab | [requirements.md](../../projects/automotive/diagnostics-log-triage-lab/docs/project-management/requirements.md) | 15 (DLT-01~15) + 3 Phase 2 | — | 2026-11-18 |

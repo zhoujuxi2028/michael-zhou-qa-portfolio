@@ -18,7 +18,7 @@
 ## 2. 被测对象与输入
 
 - 引擎：`src/case_generator/generator.py` → `TestCaseGenerator.generate_from_requirement`
-- 输入：`docs/requirements/LOGIN-REQUIREMENTS.md`（固定用例，保证可复现）
+- 输入：`docs/project-management/requirements/LOGIN-REQUIREMENTS.md`（固定用例，保证可复现）
 - 产出：每次 8 条结构化用例（正向 1 / 负向 2 / 安全 2 / 边界 3），覆盖率评分 71.2
 
 ## 3. 测量方法

@@ -2,7 +2,7 @@
 """Reproducible benchmark for AI test-case generation.
 
 Measures the *pure* engine time of TestCaseGenerator.generate_from_requirement
-on a fixed input (docs/requirements/LOGIN-REQUIREMENTS.md) over many iterations,
+on a fixed input (docs/project-management/requirements/LOGIN-REQUIREMENTS.md) over many iterations,
 and reports summary statistics. Output is written to docs/qa/ for traceability.
 
 Usage:
@@ -21,7 +21,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from src.case_generator.generator import TestCaseGenerator
 
-REQ_FILE = Path(__file__).parent.parent / "docs/requirements/LOGIN-REQUIREMENTS.md"
+REQ_FILE = Path(__file__).parent.parent / "docs/project-management/requirements/LOGIN-REQUIREMENTS.md"
 OUT_FILE = Path(__file__).parent.parent / "docs/qa/case-generation-benchmark.json"
 
 

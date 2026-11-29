@@ -51,7 +51,7 @@ Enhanced `security/README.md` with config file usage guides and npm scripts refe
 ## Related Documentation
 
 - Security details: [security/README.md](../../../security/README.md)
-- Error classification: [ERROR-CLASSIFICATION.md](../../reference/ERROR-CLASSIFICATION.md)
+- Error classification: [ERROR-CLASSIFICATION.md](../../guides/reference/ERROR-CLASSIFICATION.md)
 
 ---
 

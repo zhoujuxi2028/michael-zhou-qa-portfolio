@@ -394,4 +394,4 @@ pytest tests/ -n auto
 | 4 | 读 `tests/test_*/*.py` 各 3 个典型测试用例 | 20 min |
 | 5 | 改参数重跑测试，观察输出变化 | 15 min |
 | 6 | 选一个引擎，在 REPL 中多试几种输入组合 | 20 min |
-| 7 | 读 `docs/ARCHITECTURE.md` + `docs/REQUIREMENTS.md` | 15 min |
+| 7 | 读 `docs/architecture/ARCHITECTURE.md` + `docs/project-management/requirements-overview.md` | 15 min |

@@ -5,12 +5,12 @@ Complete documentation for the IWSVA Cypress Test Automation project.
 ## 📚 Documentation Structure
 
 ### 🚀 Quick Start Guides
-**Location:** `docs/quickstart/`
+**Location:** `docs/guides/quickstart/`
 
 Fast-track guides to get you up and running quickly:
-- [Downgrade Quickstart](quickstart/DOWNGRADE_QUICKSTART.md) - Quick guide for downgrading components
-- [Consolidated Tests Quickstart](quickstart/CONSOLIDATED_TESTS_QUICKSTART.md) - Running consolidated test suites
-- [Migration Guide](quickstart/MIGRATION_GUIDE.md) - Migrating from old to new test structure
+- [Downgrade Quickstart](guides/quickstart/DOWNGRADE_QUICKSTART.md) - Quick guide for downgrading components
+- [Consolidated Tests Quickstart](guides/quickstart/CONSOLIDATED_TESTS_QUICKSTART.md) - Running consolidated test suites
+- [Migration Guide](guides/quickstart/MIGRATION_GUIDE.md) - Migrating from old to new test structure
 
 ### 📖 Developer Guides
 **Location:** `docs/guides/`
@@ -22,7 +22,7 @@ In-depth technical guides and references:
 - [CSRF Token Explained](guides/CSRF_TOKEN_EXPLAINED.md) - Understanding CSRF token handling in IWSVA
 - [Test Cases README](guides/TEST_CASES_README.md) - Quick reference for test cases
 - [Update Module README](guides/UPDATE_MODULE_README.md) - Update module testing overview
-- [Downgrade Guide](DOWNGRADE_GUIDE.md) - Complete component downgrade documentation
+- [Downgrade Guide](guides/DOWNGRADE_GUIDE.md) - Complete component downgrade documentation
 
 ### 📊 Reports & Summaries
 **Location:** `docs/reports/`
@@ -36,12 +36,12 @@ Project reports, refactoring summaries, and execution results:
 - Phase 4 Optimization Summary - Phase 4 optimization details
 
 ### 📝 Test Cases & Plans
-**Location:** `docs/test-cases/` and `docs/test-plans/`
+**Location:** `docs/qa/test-cases/` and `docs/qa/test-plans/`
 
 Formal test documentation:
 - Test Cases - All 77 test cases documented
-- [Test Case Mapping](test-cases/test-case-mapping.json) - Machine-readable test metadata
-- [Traceability Matrix](test-cases/traceability-matrix.md) - Requirements tracking
+- [Test Case Mapping](qa/test-cases/test-case-mapping.json) - Machine-readable test metadata
+- [Traceability Matrix](qa/test-cases/traceability-matrix.md) - Requirements tracking
 - Test Plan - Complete test plan
 - Test Strategy - High-level strategy
 
@@ -53,10 +53,10 @@ Project architecture and planning documents:
 - Project roadmap and phase documentation
 
 ### 🇨🇳 Chinese Documentation
-**Location:** `docs/zh-CN/`
+**Location:** `docs/guides/zh-CN/`
 
 中文文档:
-- [会话恢复指南](zh-CN/会话恢复指南.md) - Session recovery guide
+- [会话恢复指南](guides/zh-CN/会话恢复指南.md) - Session recovery guide
 
 ---
 
@@ -74,7 +74,7 @@ Place here if your document is:
 
 **Examples:** "How to use X", "Y API Reference", "Z Configuration Guide"
 
-### Quick Start (`docs/quickstart/`)
+### Quick Start (`docs/guides/quickstart/`)
 Place here if your document is:
 - A getting started guide
 - Quick setup instructions
@@ -93,14 +93,14 @@ Place here if your document is:
 
 **Examples:** "Q1 Test Report", "Refactoring Summary", "Performance Analysis"
 
-### Test Cases (`docs/test-cases/`)
+### Test Cases (`docs/qa/test-cases/`)
 Place here if your document is:
 - Test case specification
 - Test scenario definition
 - Verification checklist
 - Test data dictionary
 
-### Test Plans (`docs/test-plans/`)
+### Test Plans (`docs/qa/test-plans/`)
 Place here if your document is:
 - Test plan document
 - Test strategy
@@ -113,7 +113,7 @@ Place here if your document is:
 - Architecture decision records (ADR)
 - Project milestone documentation
 
-### Chinese Docs (`docs/zh-CN/`)
+### Chinese Docs (`docs/guides/zh-CN/`)
 Place all Chinese language documentation here.
 
 ---
@@ -124,7 +124,7 @@ Place all Chinese language documentation here.
 1. [IWSVA Test Guide](guides/IWSVA_TEST_GUIDE.md) - Start here for testing
 2. Test Cases - All test cases
 3. WBS - Project phases
-4. [Downgrade Quickstart](quickstart/DOWNGRADE_QUICKSTART.md) - Quick downgrade guide
+4. [Downgrade Quickstart](guides/quickstart/DOWNGRADE_QUICKSTART.md) - Quick downgrade guide
 
 ### For New Contributors
 1. [IWSVA Test Guide](guides/IWSVA_TEST_GUIDE.md) - Understand the test framework
@@ -132,7 +132,7 @@ Place all Chinese language documentation here.
 3. [CSRF Token Explained](guides/CSRF_TOKEN_EXPLAINED.md) - IWSVA-specific considerations
 
 ### For Test Execution
-1. [Consolidated Tests Quickstart](quickstart/CONSOLIDATED_TESTS_QUICKSTART.md) - Run tests quickly
+1. [Consolidated Tests Quickstart](guides/quickstart/CONSOLIDATED_TESTS_QUICKSTART.md) - Run tests quickly
 2. Test Execution Report - Latest results
 3. Test Cases - Test specifications
 

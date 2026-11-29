@@ -449,7 +449,7 @@ ls cypress/videos/
 
 ### Step-by-Step Guide
 
-1. **Document Test Case**: Add to `docs/test-cases/UPDATE_TEST_CASES.md`
+1. **Document Test Case**: Add to `docs/qa/test-cases/UPDATE_TEST_CASES.md`
 2. **Update Mapping**: Add entry to `test-case-mapping.json`
 3. **Update Matrix**: Add to `traceability-matrix.md`
 4. **Implement Test**: Create spec file in appropriate category folder

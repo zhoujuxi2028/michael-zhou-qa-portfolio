@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** 在 `cicd-demo/docs/reference/QA-CICD-SCENARIOS.md` 插入场景 10（性能基线验证），原场景 10/11 顺延为 11/12，并同步更新 MVP 说明文字和反模式引用。
+**Goal:** 在 `cicd-demo/docs/guides/reference/QA-CICD-SCENARIOS.md` 插入场景 10（性能基线验证），原场景 10/11 顺延为 11/12，并同步更新 MVP 说明文字和反模式引用。
 
 **Architecture:** 纯文档修改，无代码变更。所有改动集中在单一 Markdown 文件，按顺序执行 6 项变更，最后运行 markdown link check 验证，提交并开 PR。
 
@@ -13,7 +13,7 @@
 ### Task 1: 插入场景 10，并顺延场景 10/11 编号
 
 **Files:**
-- Modify: `cicd-demo/docs/reference/QA-CICD-SCENARIOS.md`
+- Modify: `cicd-demo/docs/guides/reference/QA-CICD-SCENARIOS.md`
 
 - [ ] **Step 1: 在场景 9 结尾后插入新场景 10**
 
@@ -42,7 +42,7 @@
 - [ ] **Step 4: 验证文件结构**
 
   ```bash
-  grep -n "^## 场景" cicd-demo/docs/reference/QA-CICD-SCENARIOS.md
+  grep -n "^## 场景" cicd-demo/docs/guides/reference/QA-CICD-SCENARIOS.md
   ```
 
   预期输出（12 行，编号连续 1-12）：
@@ -60,7 +60,7 @@
 ### Task 2: 更新反模式引用和 MVP 说明
 
 **Files:**
-- Modify: `cicd-demo/docs/reference/QA-CICD-SCENARIOS.md`
+- Modify: `cicd-demo/docs/guides/reference/QA-CICD-SCENARIOS.md`
 
 - [ ] **Step 1: 更新反模式表中的场景编号引用**
 
@@ -95,8 +95,8 @@
 - [ ] **Step 4: 验证反模式和 MVP**
 
   ```bash
-  grep -n "场景 1[012]" cicd-demo/docs/reference/QA-CICD-SCENARIOS.md
-  grep -n "6 项\|性能基线" cicd-demo/docs/reference/QA-CICD-SCENARIOS.md
+  grep -n "场景 1[012]" cicd-demo/docs/guides/reference/QA-CICD-SCENARIOS.md
+  grep -n "6 项\|性能基线" cicd-demo/docs/guides/reference/QA-CICD-SCENARIOS.md
   ```
 
   预期：
@@ -109,7 +109,7 @@
 ### Task 3: 验证并提交
 
 **Files:**
-- Modify: `cicd-demo/docs/reference/QA-CICD-SCENARIOS.md`
+- Modify: `cicd-demo/docs/guides/reference/QA-CICD-SCENARIOS.md`
 
 - [ ] **Step 1: 运行 markdown link check**
 
@@ -122,7 +122,7 @@
 - [ ] **Step 2: 确认变更**
 
   ```bash
-  git diff cicd-demo/docs/reference/QA-CICD-SCENARIOS.md
+  git diff cicd-demo/docs/guides/reference/QA-CICD-SCENARIOS.md
   ```
 
   确认包含：新场景 10 标题、场景 11/12 标题、`6 项`、MVP 第 6 行、`（场景 11）`。
@@ -130,7 +130,7 @@
 - [ ] **Step 3: 提交**
 
   ```bash
-  git add cicd-demo/docs/reference/QA-CICD-SCENARIOS.md
+  git add cicd-demo/docs/guides/reference/QA-CICD-SCENARIOS.md
   git commit -m "docs(cicd-demo): add scenario 10 perf baseline, renumber 10-11 (#283)"
   ```
 
@@ -168,7 +168,7 @@
 
   ## Test plan
 
-  - [ ] `grep -n "^## 场景" cicd-demo/docs/reference/QA-CICD-SCENARIOS.md` 输出 12 行连续编号
+  - [ ] `grep -n "^## 场景" cicd-demo/docs/guides/reference/QA-CICD-SCENARIOS.md` 输出 12 行连续编号
   - [ ] MVP 表有 6 行，说明文字为"6 项"
   - [ ] 反模式表引用为"场景 11"
   - [ ] `bash scripts/check-markdown-links.sh` 无报错

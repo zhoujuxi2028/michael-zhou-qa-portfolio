@@ -5,7 +5,7 @@
     "platform": "macOS-26.7.1-x86_64-i386-64bit-Mach-O",
     "processor": "i386"
   },
-  "input": "docs/requirements/LOGIN-REQUIREMENTS.md",
+  "input": "docs/project-management/requirements/LOGIN-REQUIREMENTS.md",
   "iterations": 50,
   "cases_per_run": 8,
   "coverage_score": 71.2,

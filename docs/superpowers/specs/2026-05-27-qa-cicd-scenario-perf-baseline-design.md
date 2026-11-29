@@ -2,7 +2,7 @@
 
 **Issue**: #283  
 **Branch**: `docs/qa-cicd-scenario-perf-baseline`  
-**File**: `cicd-demo/docs/reference/QA-CICD-SCENARIOS.md`
+**File**: `cicd-demo/docs/guides/reference/QA-CICD-SCENARIOS.md`
 
 ## Scope
 

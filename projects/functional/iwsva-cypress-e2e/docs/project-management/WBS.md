@@ -63,18 +63,18 @@ This WBS defines the complete implementation plan for the IWSVA Update Module te
 #### Files Created:
 
 **Test Case Documentation (7 files):**
-1. ✅ `docs/test-cases/README.md` - Test case documentation index
-2. ✅ `docs/test-cases/UPDATE_TEST_CASES.md` - Detailed test cases (77 total)
-3. ✅ `docs/test-cases/test-case-mapping.json` - Machine-readable test case metadata
-4. ✅ `docs/test-cases/traceability-matrix.md` - Requirements to test case mapping
-5. ✅ `docs/test-cases/test-data-dictionary.md` - Test data definitions
-6. ✅ `docs/test-cases/verification-checklist.md` - Multi-level verification checklist
-7. ✅ `docs/test-cases/generate-excel.md` - Guide for Excel export
+1. ✅ `docs/qa/test-cases/README.md` - Test case documentation index
+2. ✅ `docs/qa/test-cases/UPDATE_TEST_CASES.md` - Detailed test cases (77 total)
+3. ✅ `docs/qa/test-cases/test-case-mapping.json` - Machine-readable test case metadata
+4. ✅ `docs/qa/test-cases/traceability-matrix.md` - Requirements to test case mapping
+5. ✅ `docs/qa/test-cases/test-data-dictionary.md` - Test data definitions
+6. ✅ `docs/qa/test-cases/verification-checklist.md` - Multi-level verification checklist
+7. ✅ `docs/qa/test-cases/generate-excel.md` - Guide for Excel export
 
 **Test Plans Documentation (3 files):**
-8. ✅ `docs/test-plans/README.md` - Test plans index
-9. ✅ `docs/test-plans/IWSVA-Update-Test-Plan.md` - Complete test plan
-10. ✅ `docs/test-plans/Test-Strategy.md` - High-level test strategy
+8. ✅ `docs/qa/test-plans/README.md` - Test plans index
+9. ✅ `docs/qa/test-plans/IWSVA-Update-Test-Plan.md` - Complete test plan
+10. ✅ `docs/qa/test-plans/Test-Strategy.md` - High-level test strategy
 
 **Root Documentation (2 files):**
 11. ✅ `UPDATE_MODULE_README.md` - Module overview and getting started
@@ -801,11 +801,11 @@ Phase 1 of 11 complete
 ### Internal Documents
 - Update Module README
 - Test Cases Quick Guide
-- [Complete Test Cases](../test-cases/UPDATE_TEST_CASES.md)
-- [Test Plan](../test-plans/IWSVA-Update-Test-Plan.md)
-- [Test Strategy](../test-plans/Test-Strategy.md)
-- [Test Data Dictionary](../test-cases/test-data-dictionary.md)
-- [Traceability Matrix](../test-cases/traceability-matrix.md)
+- [Complete Test Cases](../qa/test-cases/UPDATE_TEST_CASES.md)
+- [Test Plan](../qa/test-plans/IWSVA-Update-Test-Plan.md)
+- [Test Strategy](../qa/test-plans/Test-Strategy.md)
+- [Test Data Dictionary](../qa/test-cases/test-data-dictionary.md)
+- [Traceability Matrix](../qa/test-cases/traceability-matrix.md)
 
 ### External Resources
 - [Cypress Documentation](https://docs.cypress.io)
