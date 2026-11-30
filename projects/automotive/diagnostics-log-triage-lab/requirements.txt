@@ -2,9 +2,9 @@ cantools==45.2.0
 scikit-learn==1.9.1
 fastapi==0.165.0
 uvicorn==0.54.0
-httpx==0.28.1
+httpx==0.29.0
 pydantic==2.14.4
-anthropic==2.12.0
+anthropic==2.14.0
 pytest==9.2.0
 pytest-cov==7.1.0
 black==26.10.1
