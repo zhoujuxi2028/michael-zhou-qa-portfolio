@@ -1,7 +1,7 @@
 # SID IAM Testing Platform
 
 [![Python](https://img.shields.io/badge/Python-3.9+-blue.svg)](https://www.python.org/)
-[![Pytest](https://img.shields.io/badge/Pytest-7.4+-green.svg)](https://pytest.org/)
+[![Pytest](https://img.shields.io/badge/Pytest-9.2+-green.svg)](https://pytest.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-Mock%20Services-009688.svg)](https://fastapi.tiangolo.com/)
 
 ---
@@ -24,15 +24,18 @@
 
 | 指标 | 数值 |
 |-----|------|
-| 测试用例 | 138 |
+| 源码核算 pytest cases | 168（Auth 56 + Data 44 + AI 43 + Contract 25；P0 标记 65） |
 | 测试领域 | 3（认证、数据、AI） |
 | Mock 服务 | 12 |
-| 覆盖率 | 81%（Mock 服务 80-94%） |
-| 全部通过 | 138/138 PASSED |
+| 历史执行报告 | 2026-03-17：138/138 PASSED，覆盖率 81% |
+
+> 当前 168 项按源码测试函数（164）及两处参数化展开（额外 4 项）核算；本次文档更新环境未安装 pytest，未重新执行。历史报告不代表当前通过状态。
 
 ## 测试领域
 
-### 1. 认证安全（54 测试）
+下面各模块表列出初始设计目录的用例数；当前 pytest 收集口径另计后续测试和参数化展开，见上方汇总。
+
+### 1. 认证安全（56 pytest cases）
 
 | 模块 | 用例数 | 关键场景 |
 |------|-------|---------|
@@ -43,7 +46,7 @@
 | 会话 | 8 | 超时、固定、并发限制 |
 | MFA | 6 | TOTP、注册、绕过检测 |
 
-### 2. 数据平台（44 测试）
+### 2. 数据平台（44 pytest cases）
 
 | 模块 | 用例数 | 关键场景 |
 |------|-------|---------|
@@ -53,7 +56,7 @@
 | 标签 | 8 | 标签 CRUD、层级、治理 |
 | 分析 | 8 | 仪表板 API、聚合、导出 |
 
-### 3. AI Agent（40 测试）
+### 3. AI Agent（43 pytest cases）
 
 | 模块 | 用例数 | 关键场景 |
 |------|-------|---------|
@@ -63,18 +66,20 @@
 | 安全 | 8 | Prompt 注入、幻觉、审计 |
 | 集成 | 8 | E2E 跨域、故障级联 |
 
+### 4. API Contract（25 tests）
+
+SSO/OIDC 与 Agent API 的契约验证；由 `pytest tests/ -v` 一并运行，不计入上面的三大业务领域。
+
 ## 快速开始
 
 ```bash
 # 克隆仓库
 git clone https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio.git
-cd michael-zhou-qa-portfolio
+cd michael-zhou-qa-portfolio/projects/platform/sid-iam-testing-platform
 
 # 激活虚拟环境
 python3 -m venv venv
 source venv/bin/activate
-
-cd sid-iam-testing-platform
 
 # 安装依赖
 pip install -r requirements.txt
@@ -83,9 +88,10 @@ pip install -r requirements.txt
 pytest tests/ -v
 
 # 按领域运行
-pytest tests/test_auth/ -v      # 认证 (54)
-pytest tests/test_data/ -v      # 数据 (44)
-pytest tests/test_ai/ -v        # AI Agent (40)
+pytest tests/test_auth/ -v      # 认证 (56 cases)
+pytest tests/test_data/ -v      # 数据 (44 cases)
+pytest tests/test_ai/ -v        # AI Agent (43 cases)
+pytest tests/test_contract/ -v  # API contract (25 cases)
 
 # 覆盖率
 pytest tests/ --cov=src --cov-report=html
@@ -95,9 +101,9 @@ pytest tests/ --cov=src --cov-report=html
 
 ```
 sid-iam-testing-platform/
-├── tests/                              # Pytest 测试套件 (138)
+├── tests/                              # Pytest 收集 168 cases
 │   ├── conftest.py                     # 根级 fixture、markers、配置
-│   ├── test_auth/                      # 认证测试 (54)
+│   ├── test_auth/                      # 认证测试 (56 cases)
 │   │   ├── conftest.py                 # 认证 fixture（mock LDAP/Kerberos）
 │   │   ├── test_sso.py                # SSO 登录流程 (12)
 │   │   ├── test_ldap.py               # LDAP 认证与目录 (10)
@@ -112,13 +118,14 @@ sid-iam-testing-platform/
 │   │   ├── test_warehouse.py          # 数仓查询与 Schema (8)
 │   │   ├── test_tag_platform.py       # 标签管理与治理 (8)
 │   │   └── test_analytics.py          # 分析 API 与聚合 (8)
-│   └── test_ai/                        # AI Agent 测试 (40)
+│   ├── test_ai/                        # AI Agent 测试 (43 cases)
 │       ├── conftest.py                 # AI fixture（mock LLM/Agent）
 │       ├── test_agent_lifecycle.py     # Agent CRUD 与状态 (8)
 │       ├── test_agent_auth.py          # Agent 认证上下文 (8)
 │       ├── test_agent_data_access.py   # Agent 数据检索 (8)
 │       ├── test_agent_safety.py        # 安全护栏 (8)
 │       └── test_integration.py         # 跨域 E2E 集成 (8)
+│   └── test_contract/                  # API contract tests (25)
 ├── src/
 │   ├── config.py                       # 集中配置
 │   ├── mock_services/                  # Mock 后端服务 (12)
@@ -192,9 +199,9 @@ sid-iam-testing-platform/
 - 需求文档 — 功能与非功能需求
 - WBS — 工作分解结构
 - 架构设计 — 分层架构、Mock 服务、Fixture 层级
-- 测试用例目录 — 138 个用例详细定义
+- 测试用例目录 — 初始设计中的 138 个功能用例
 - 设计决策 — 10 个关键设计决策
-- 测试报告 — 138/138 通过，覆盖率 81%
+- 测试报告 — 2026-03-17 历史报告（138/138；不代表当前 168 项状态）
 - FAQ — 常见问题
 
 ---

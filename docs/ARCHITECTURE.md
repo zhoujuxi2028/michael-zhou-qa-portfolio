@@ -18,7 +18,7 @@
 | `docs/reports/` | 实施总结、验证记录、专项报告 | 各文件 | 输出结果，不放流程规范 |
 | `docs/learning/` | 学习模块、阶段报告、学习资产 | 各文件 | 面向学习沉淀；阶段内容在 `phase2/` 子目录 |
 | `docs/design/` | AI 辅助 specs / plans | 各文件 | 按主题或时间戳归档 |
-| `docs/QUALITY-METRICS.md` | KPI 质量度量看板 | `QUALITY-METRICS.md` | 每周更新，数据来源为 defect-register 和 postmortems |
+| `docs/QUALITY-METRICS.md` | KPI 质量度量看板 | `QUALITY-METRICS.md` | 当前保留截至 2026-05-25 的历史快照；更新自动化跟踪于 OPT-056 |
 | `docs/SLA.md` | 服务级别协议（缺陷、文档、CI/CD） | `SLA.md` | 各流程 SLA 的唯一权威来源 |
 | `docs/INCIDENT-ESCALATION.md` | 事故升级矩阵与 On-call 流程 | `INCIDENT-ESCALATION.md` | P0-P3 升级路径的唯一权威来源 |
 | 各项目 `README.md` | 项目级文档入口 | 各项目维护 | 优先于其他项目文档 |

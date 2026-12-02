@@ -2,6 +2,8 @@
 
 # SID IAM Testing Platform — Requirements
 
+> 本文中的 138 项是初始功能用例基线；当前 pytest 源码清点为 168 cases，口径见 [项目 README](../../README.md)。
+
 ## 1. 产品领域分析 / Product Domain Analysis
 
 SID 是高校 IAM 产品（以 SSO 为核心），扩展至数据分析（本体、管道、数仓、标签、分析）并具备 AI Agent 能力。

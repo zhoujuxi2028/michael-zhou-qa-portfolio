@@ -1,7 +1,7 @@
 # Playwright Demo — Test Cases
 
 > **Total**: 38 test cases across 9 spec files, 6 test categories
-> **Cross-browser**: Each test runs on Chromium, Firefox, WebKit (114 total executions)
+> The Playwright config defines 5 projects (Chromium, Firefox, WebKit, mobile-chrome, mobile-safari; 190 configured executions). Current CI runs Chromium only; three-browser results are historical.
 
 ---
 

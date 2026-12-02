@@ -7,8 +7,9 @@
 ## Q: 如何运行测试？
 
 ```bash
+cd projects/platform/sid-iam-testing-platform
+python3 -m venv venv
 source venv/bin/activate
-cd sid-iam-testing-platform
 pip install -r requirements.txt
 pytest tests/ -v
 ```
@@ -54,10 +55,12 @@ GitHub Actions 工作流 `.github/workflows/sid-iam-ci.yml`：
 
 ```
 Code Quality (black/isort/flake8)
-  → Unit Tests (130 tests, coverage)
-    → Integration Tests (8 E2E tests)
-      → All Tests (138, P0/security 验证)
+  → Unit Tests (coverage)
+    → Integration Tests
+      → Priority Gate (P0/security)
 ```
+
+完整测试清单按源码核算为 168 个 pytest case；CI 将测试分为 unit、integration 和 priority gate jobs。
 
 ---
 

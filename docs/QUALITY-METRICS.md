@@ -1,14 +1,16 @@
 # 质量度量看板（Quality Metrics Dashboard）
 
-> **维护周期**: 每周更新（建议每周一）  
+> **数据状态**: 历史快照，数据截至 **2026-05-25**；非当前状态，不保证每周刷新。
 > **数据来源**: [defect-register.md](project-management/defect-tracking/defect-register.md) | [postmortems/](project-management/postmortems/) | CI/CD 运行记录  
 > **权威性**: 本文是 KPI 度量的唯一来源（SSOT）
 
 ---
 
-## 当前状态总览（2026-Q2）
+## 历史状态快照（2026-Q2；截至 2026-05-25）
 
-| 指标 | 目标 | 当前值 | 状态 |
+> 下列指标仅反映该截止日期的快照。后续数据采集与更新自动化另列于 [OPT-056](project-management/optimization-backlog.md)；勿据此推断当前缺陷或 CI 状态。
+
+| 指标 | 目标 | 快照值 | 快照状态 |
 |------|------|--------|------|
 | Portfolio 级 P0/P1 活跃缺陷 | 0 | 0 | 🟢 达标 |
 | Portfolio 级 P2 活跃缺陷 | ≤ 2 | 0 | 🟢 达标 |
@@ -119,7 +121,7 @@
 
 | 日期 | 更新内容 | 操作人 |
 |------|----------|--------|
-| 2026-05-25 | 初始建表，填入 Q2 缺陷和 Postmortem 数据 | QA |
+| 2026-05-25 | 初始建表，填入 Q2 缺陷和 Postmortem 数据（本页当前保留为该日历史快照） | QA |
 
 ---
 

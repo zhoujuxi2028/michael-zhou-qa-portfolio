@@ -10,9 +10,10 @@ A production-ready test automation suite demonstrating Playwright's full capabil
 
 **Key Metrics**:
 - 38 test cases, 9 spec files, 6 test categories
-- 3 browsers (Chromium, Firefox, WebKit) = 114 total executions
-- 100% pass rate
-- Minimal dependencies (3 devDependencies)
+- 5 configured projects (Chromium, Firefox, WebKit, mobile-chrome, mobile-safari) = 190 possible local executions
+- Current CI runs Chromium only; 114/114 across 3 desktop engines is a historical report, not current CI evidence
+- 100% pass rate in the historical 114-execution report only; no current all-project pass claim
+- Minimal dependencies (4 devDependencies)
 
 ---
 
@@ -209,18 +210,9 @@ for (const [device, config] of Object.entries(TEST_DATA.VIEWPORTS)) {
 | mobile-chrome | Blink | Pixel 5 | Mobile emulation (UA, touch, viewport) |
 | mobile-safari | WebKit | iPhone 12 | iOS emulation |
 
-### 5.2 CI Matrix
+### 5.2 Current CI
 
-3 desktop browsers run as parallel GitHub Actions jobs:
-
-```yaml
-strategy:
-  fail-fast: false          # all browsers complete even if one fails
-  matrix:
-    browser: [chromium, firefox, webkit]
-```
-
-Each job installs only its target browser (~150MB vs ~500MB for all), reducing CI time.
+The current `.github/workflows/playwright-ci.yml` type-checks and runs `--project=chromium`; it does not define a browser matrix. Firefox, WebKit, and mobile emulation remain available through local Playwright projects. The 2026-03-15 three-browser results are documented separately as historical results in `docs/qa/test-cases/TEST_REPORT.md`.
 
 ---
 
@@ -382,7 +374,7 @@ import { ApiHelper } from '@helpers/api.helper';
 ## 12. NPM Scripts
 
 ```bash
-npm test                # Run all tests (all browsers)
+npm test                # Run all configured projects (3 desktop engines + 2 mobile projects)
 npm run test:chromium   # Chromium only
 npm run test:firefox    # Firefox only
 npm run test:webkit     # WebKit only
@@ -400,8 +392,9 @@ npm run report          # Open HTML report
 
 | Package | Version | Purpose |
 |---------|---------|---------|
-| `@playwright/test` | ^1.49.1 | Test framework + all browser engines |
-| `@axe-core/playwright` | ^4.10.1 | WCAG accessibility auditing |
-| `typescript` | ^5.7.2 | Type safety and compile-time validation |
+| `@playwright/test` | ^1.65.1 | Test framework + all browser engines |
+| `@axe-core/playwright` | ^4.14.1 | WCAG accessibility auditing |
+| `@types/node` | ^26.6.11 | Node.js type definitions |
+| `typescript` | ^7.0.2 | Type safety and compile-time validation |
 
-3 dependencies total — minimal footprint by design.
+4 devDependencies total — minimal footprint by design.

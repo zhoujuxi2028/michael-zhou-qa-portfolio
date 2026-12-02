@@ -63,7 +63,7 @@
 |----------|----------|
 | 架构/流程变更 | 变更合并后 24h 内更新 ARCHITECTURE.md |
 | 新 SOP 上线 | 上线当天更新 README.md 导航 |
-| 质量指标刷新 | 每周一前更新 QUALITY-METRICS.md |
+| 质量指标更新 | 刷新时在 QUALITY-METRICS.md 标注数据截止日期；自动化另跟踪 [OPT-056](project-management/optimization-backlog.md) |
 | Stage Gate 状态变更 | 变更后 24h 内同步 defect-register |
 
 ---

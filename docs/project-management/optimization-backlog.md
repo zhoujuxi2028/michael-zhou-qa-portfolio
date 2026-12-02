@@ -10,7 +10,7 @@
 |---------|------|------|------|----------|
 | AUDIT-2026-11-24 | 2026-11-24 | 3 路只读审计（CI workflows / 子项目代码 / 文档与卫生） | 约 70 项 | Batch A + D；其余转 Issue |
 
-批次分组：**A** 自动化失效 · **B** CI 加固/提速 · **C** 仓库卫生 · **D** 文档一致性 · **I** 大改动（仅开 Issue）
+批次分组：**A** 自动化失效 · **B** CI 加固/提速 · **C** 仓库卫生 · **D** 文档一致性 · **E** 文档可信度与展示 · **I** 大改动（仅开 Issue）
 
 ## Batch A — 自动化失效（PR #903 `a8080b78` 已合并）
 
@@ -29,7 +29,7 @@
 | OPT-006 | label-strategy / workaround-tracking 路径错误 | `CLAUDE.md` / `README.md` 写 `docs/guides/`，实际 `docs/process/` | 修正路径 | Planned |
 | OPT-007 | sql-testing-demo CLAUDE.md 列为 "—" | 文件实际存在 | 填写链接 | Planned |
 | OPT-008 | `docs/` 下 8 个相对链接断链 | grafana-sqlite plan ×2、learning/phase2 ×4、label-strategy、req-template | 修正或删除 | Planned |
-| OPT-009 | 测试数不一致 | sid-iam 168 vs 138；security / perf unit / diag / av / iwsva 声称值与代码计数不符 | collect-only 实测后统一 | Planned |
+| OPT-009 | [#972](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/972) | Portfolio 测试数声明不一致；本次确认 SID IAM 为 168 个 pytest case（Auth 56 / Data 44 / AI 43 / Contract 25）；security / perf / diag / AV / IWSVA 数字仍需各自 collect-only 核实 | [SID IAM README](../../projects/platform/sid-iam-testing-platform/README.md)、[历史测试报告](../../projects/platform/sid-iam-testing-platform/docs/qa/test-cases/TEST-REPORT.md)、[CI workflow](../../.github/workflows/sid-iam-ci.yml)；未核实项目保留待办 | `pytest --collect-only -q` 在 CI / 项目环境复核 |
 | OPT-010 | 端口表缺 80 / 4444 / 4566；README 副本不全 | compose 文件映射 DVWA / Selenium Grid / LocalStack | 补全并排序，README 改链接 | Planned |
 | OPT-011 | README 表格断裂、重复段、分类不一 | L144 空行；L220 重复 "GitHub Actions"；sql 分类 系统测试 vs 数据库测试 | 修正 | Planned |
 | OPT-012 | CLAUDE.md Python venv/pytest 段重复 3 处 | "Virtual Environment" / "Python Projects" / "Python 项目" | 合并 | Planned |
@@ -89,6 +89,17 @@
 | OPT-051 | iwsva "77 tests" 为文档用例数，非自动化数（随 OPT-009 一并处理） — **Done**（自动化 116 / 文档 77） | `iwsva-cypress-e2e/README.md` |
 | OPT-052 | ruff 已配置但未声明依赖 — **Done**（`ruff==0.17.6`） | `security-testing-demo` |
 
+## Batch E — 文档可信度与展示（Issue #972）
+
+| OPT | 类型 | 问题 | 证据 / 本轮处理 | 后续 / 验证 | 状态 |
+|-----|------|------|-----------------|-------------|------|
+| OPT-053 | 缺陷 | Playwright 文档把三浏览器历史结果描述为当前 CI 结果；workflow 当前仅运行 Chromium | [README](../../projects/functional/playwright-demo/README.md)、[历史报告](../../projects/functional/playwright-demo/docs/qa/test-cases/TEST_REPORT.md)、[workflow](../../.github/workflows/playwright-ci.yml)；更正口径并保留历史来源 | 当前 CI 运行与 artifact 提供最新验证证据 | In progress |
+| OPT-054 | 缺陷 | SID IAM / Playwright 快速开始包含迁移前目录；根 README 使用占位路径 | [根 README](../../README.md)、[SID IAM README](../../projects/platform/sid-iam-testing-platform/README.md)、[Playwright README](../../projects/functional/playwright-demo/README.md) 已改为仓库实际路径和锁文件安装命令 | 复制命令并运行 `bash scripts/check-markdown-links.sh` | In progress |
+| OPT-055 | 缺陷 | QUALITY-METRICS 的 2026-Q2 数据被标成当前状态且宣称每周更新 | [QUALITY-METRICS](../QUALITY-METRICS.md) 标注数据截至 2026-05-25 的历史快照；导航与架构说明已同步 | 指标刷新机制另列 OPT-056 | In progress |
+| OPT-056 | enhancement | 指标采集、截止日期和更新自动化范围待设计 | 本轮仅澄清快照状态，不实现自动化 | 单独设计采集源、更新触发、审计和失败处理 | Planned |
+| OPT-057 | enhancement | 首页缺少统一的重点项目导航 | [根 README](../../README.md) 增加代表项目入口，保留完整分类目录 | 后续可根据 portfolio 目标复核排序 | In progress |
+| OPT-058 | enhancement | 旗舰案例的证据、限制和复现入口不集中 | [根 README 案例](../../README.md#performance-testing-highlights--性能测试亮点) 汇总问题、方法、结果、限制和复现入口 | 测试结果以链接报告和可复现命令为证，不以首页文字代替 | In progress |
+
 ## 变更日志
 
 | 日期 | 变更 |
@@ -96,3 +107,4 @@
 | 2026-11-24 | 创建；登记 AUDIT-2026-11-24 共 52 项（OPT-001 ~ OPT-052）；Batch A 开工 |
 | 2026-11-26 | 状态同步：OPT-020/023/030/031/049 Done（#929/#934/#935/#937/#943）、OPT-016 In progress；Batch C 清理 OPT-035/037/038/043 Done；OPT-019 → #949 |
 | 2026-11-30 | 收口 Batch A：OPT-001 ~ OPT-005 核实修复已随 #903 合并，状态 → Done；PDEF-023 ~ PDEF-026 同步关闭 |
+| 2026-12-01 | Issue #972：更新 OPT-009 测试统计口径，新增 Batch E（OPT-053~058）；文档改动及运行时验证继续由本 Issue / PR 跟踪 |
