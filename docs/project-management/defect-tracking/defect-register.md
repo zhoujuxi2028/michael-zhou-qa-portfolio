@@ -26,10 +26,7 @@
 
 | Defect ID | GitHub Issue | 标题摘要 | 项目 / 范围 | 严重度 | Blocking? | 发现日期 | 状态 | 关联 Waiver | 关联 RCA / Postmortem |
 |-----------|--------------|----------|-------------|--------|-----------|----------|------|-------------|------------------------|
-| PDEF-023 | TBD | Dependabot 20/22 个 `directory:` 指向 #847 目录迁移前旧路径，子项目依赖更新自 2026-11-08 起静默停止；4 个新项目无条目（OPT-001/002） | 仓库级 / 依赖治理 | P2 | No | 2026-11-24 | In progress | — | [optimization-backlog](../optimization-backlog.md) |
-| PDEF-024 | TBD | CODEOWNERS 路径全部过期且缺新项目（OPT-003） | 仓库级 / 评审路由 | P3 | No | 2026-11-24 | In progress | — | [optimization-backlog](../optimization-backlog.md) |
-| PDEF-025 | TBD | `k8s-ci.yml` build-status 不因 unit-tests 失败/取消而失败，存在假绿（OPT-004） | k8s-auto-testing-platform / CI | P2 | No | 2026-11-24 | In progress | — | [optimization-backlog](../optimization-backlog.md) |
-| PDEF-026 | TBD | `setup-node-project` composite `npm ci \|\| npm install` fallback 掩盖 lockfile 漂移（OPT-005） | 仓库级 / CI | P2 | No | 2026-11-24 | In progress | — | [optimization-backlog](../optimization-backlog.md) |
+| _(暂无 Portfolio 级活跃缺陷)_ | | | | | | | | | |
 
 > 已存在的项目级活跃缺陷请见对应项目登记表（见第 6 节"项目级登记入口"）。
 >
@@ -76,6 +73,10 @@
 | PDEF-020 | [#831](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/831) | PR #834 `robot-framework-demo` TC-NAV-002 smoke 测试断言 `example.com` 的 `xpath://h1`，在 Azure CI（westus3）CDN 返回不含 `<h1>` 的响应，导致 5 次 CI run 全部失败；`<title>` 存在（TC-NAV-001 通过）但 `<h1>` 缺失，`readyState == 'complete'` 亦通过，说明是 CDN 内容差异而非加载时机问题 | robot-framework-demo / 测试设计 | P2 | 2026-11-04 | 将 TC-NAV-002 由 `smoke/P0` 降级为 `regression/P1`；确立规范：CI smoke 不得断言第三方外部 URL 的 DOM 内部结构 | PR #834 commit `915e195c` / [RCA](../postmortems/RCA-2026-11-04-PDEF-020-robot-framework-external-url-smoke.md) |
 | PDEF-021 | [#859](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/859) | `CICD Demo / Docker Nightly` 自 2026-09-29 起连续 44 次失败：example.com 改版移除 `<h1>`，`02-ui-tests.cy.js` 6/9 断言超时；nightly 失败 44 天无告警 | cicd-demo / 测试设计 + CI 监控 | P2 | 2026-11-11 | 新增自托管 `test-site`（nginx + healthcheck），UI spec 改用 `Cypress.env('siteUrl')`；后续 #861（nightly 告警）/ #862（robot example.com）/ #863（`wait \|\| true` 假绿） | PR [#860](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/pull/860) `47d1709f` / [RCA](../postmortems/RCA-2026-11-11-PDEF-021-docker-nightly-example-com.md) |
 | PDEF-022 | [#869](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/869) | `codeql-analysis.yml` 自 2026-05-25（#135）起无效：`paths` + `paths-ignore` 同用（#442）、workflow 级 `concurrency` 引用 `matrix`；1244 次运行全部 0 job，从未上传 CodeQL 分析 | 仓库级 / CI + 安全扫描 | P1 | 2026-11-11 | `paths` 取反替代 `paths-ignore`；`concurrency` 移至 job 级；`repo-meta-ci` 新增 actionlint 语义检查；main 首次全量扫描成功：52 条 open 告警（critical 1 / high 18 / medium 33）待分诊 | PR [#870](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/pull/870) `c2f54240` / [RCA](../postmortems/RCA-2026-11-11-PDEF-022-codeql-workflow-invalid.md) |
+| PDEF-023 | N/A | Dependabot 20/22 个 `directory:` 指向 #847 目录迁移前旧路径，子项目依赖更新自 2026-11-08 起静默停止；4 个新项目无条目（OPT-001/002） | 仓库级 / 依赖治理 | P2 | 2026-11-24 | 全部改为新路径并补 sql / ivi / diag / av pip 条目；已验证 26 个 `directory:` 均存在 | PR #903 `a8080b78` |
+| PDEF-024 | N/A | CODEOWNERS 路径全部过期且缺新项目（OPT-003） | 仓库级 / 评审路由 | P3 | 2026-11-24 | 覆盖 13 个 `projects/`、2 个 `infra/`、2 个 `ai-lab/` 项目及 `.github/workflows` / `.github/actions`；已验证所有路径存在 | PR #903 `a8080b78` |
+| PDEF-025 | N/A | `k8s-ci.yml` build-status 不因 unit-tests 失败/取消而失败，存在假绿（OPT-004） | k8s-auto-testing-platform / CI | P2 | 2026-11-24 | 任一 needs 非 success（failure/cancelled/skipped）即 `exit 1` | PR #903 `a8080b78` |
+| PDEF-026 | N/A | `setup-node-project` composite `npm ci \|\| npm install` fallback 掩盖 lockfile 漂移（OPT-005） | 仓库级 / CI | P2 | 2026-11-24 | 移除 fallback，仅执行 `npm ci` | PR #903 `a8080b78` |
 
 ---
 
@@ -117,6 +118,8 @@
 
 | 日期 | 变更内容 | 操作人 |
 |------|----------|--------|
+| 2026-11-30 | 核对 #903 修复并关闭 PDEF-023~026（Dependabot 路径 / CODEOWNERS / k8s-ci 假绿 / npm ci fallback）；Batch A 台账收口 | QA |
+| 2026-11-24 | 新增 PDEF-023~026（AUDIT-2026-11-24 / OPT-001~005）：Dependabot / CODEOWNERS 路径过期、k8s-ci 假绿、npm ci fallback；修复分支 `fix/automation-stale-paths` | QA |
 | 2026-05-28 | 补录并关闭 `PDEF-006`：pre-push hook 缺失 workflow-doc-sync 检查；`dd7f164c`（PR #292）已修复 | QA |
 | 2026-05-28 | PDEF-007 追踪：PR #298 二次 CI 报红（run #26556529998）—— 第一次 `@dependabot rebase` 发生在 PR #334 合并（04:28Z）**之前**，分支未获取 README 修复；已触发第二次 rebase，待分支更新后 CI 重跑 | QA |
 | 2026-05-28 | 登记并关闭 `PDEF-007`：历史遗漏 workflow 文件未登记，Dependabot PR #298 触发 CI lint 报红；系统性修复：`check-workflow-doc-sync.sh` 新增 `--all` 全量审计；`repo-meta-ci.yml` 增加全量扫描步骤；补录 5 个 workflow 文档；附 RCA | QA |
@@ -146,4 +149,3 @@
 | 2026-04-26 | 同步 `performance-testing-platform`：`DEF-009` 已关闭，活跃数调整为 4 | QA |
 | 2026-04-26 | 将 `performance-testing-platform` 入口切换到 `docs/qa/defect-register.md`；同步活跃数至 5（含 `DEF-009`） | QA |
 | 2026-04-25 | 初始建表；Portfolio 级跟踪系统 v1.0 落地；登记 11 个项目级入口 | QA |
-| 2026-11-24 | 新增 PDEF-023~026（AUDIT-2026-11-24 / OPT-001~005）：Dependabot / CODEOWNERS 路径过期、k8s-ci 假绿、npm ci fallback；修复分支 `fix/automation-stale-paths` | QA |
