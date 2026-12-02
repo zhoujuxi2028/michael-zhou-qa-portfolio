@@ -104,7 +104,7 @@ Test automation, performance testing, and DevOps demonstration projects.
 | 方法 | 在 MacBook Pro Intel i5-1038NG7 (4C8T, 16GB) 上进行 28 轮 k6 阶梯/二分测试；清洁数据库后复测，用 0% 写入对照组及 CPU、event-loop 指标交叉判断。 |
 | 结果 | 6000 VUs 测得 p95=490ms、错误率 0%、约 6,796 req/s；6125 VUs 未达 SLA。 |
 | 限制 | 结果仅适用于上述单机、8-worker、SQLite 环境；早期污染轮次已作废，临界区存在波动，不能作为其他硬件或生产环境容量承诺。 |
-| 复现 | `cd projects/platform/performance-testing-platform && npm ci && npm run capacity:test` 可运行当前单轮场景；重做历史 28 轮需逐轮清理数据库并遵循[容量测试报告](./projects/platform/performance-testing-platform/docs/qa/reports/capacity/capacity-report.md)。依赖 k6 和本机可用资源。 |
+| 复现 | `cd projects/platform/performance-testing-platform && npm ci && npm run capacity:test` 可运行当前单轮场景；重做历史 28 轮需逐轮清理数据库并遵循[容量测试报告](./projects/platform/performance-testing-platform/docs/qa/reports/capacity/capacity-report.md)。依赖 k6 和本机可用资源。⚠️ 已知问题 [#977](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/977)：该脚本当前未等待服务器就启动 k6，失败时仍退出 0；修复前该命令结果不可作为复现证据。 |
 
 | 指标 | 值 |
 |------|-----|

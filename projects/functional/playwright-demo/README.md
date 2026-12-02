@@ -109,7 +109,7 @@ npm run report        # Open HTML report
 ## Key Features Demonstrated
 
 ### 1. Cross-Browser Testing
-Tests run on **Chromium, Firefox, and WebKit** from a single codebase. WebKit coverage is a Playwright exclusive — Cypress doesn't support Safari's engine.
+The same codebase is configured for **Chromium, Firefox, and WebKit** (run locally via `npm run test:<browser>`); CI currently runs Chromium only. WebKit coverage is a Playwright exclusive — Cypress doesn't support Safari's engine.
 
 ### 2. API Testing Without Browser
 Playwright's `request` fixture provides a first-class HTTP client. API tests run without launching a browser, making them significantly faster than Cypress's `cy.request()`.

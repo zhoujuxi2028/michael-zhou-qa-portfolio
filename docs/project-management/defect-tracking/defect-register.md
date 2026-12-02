@@ -26,10 +26,7 @@
 
 | Defect ID | GitHub Issue | 标题摘要 | 项目 / 范围 | 严重度 | Blocking? | 发现日期 | 状态 | 关联 Waiver | 关联 RCA / Postmortem |
 |-----------|--------------|----------|-------------|--------|-----------|----------|------|-------------|------------------------|
-| PDEF-027 | [#972](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/972) | SID IAM 测试数在项目 README、portfolio 首页和历史报告间不一致；核算口径为 168 个 pytest case（OPT-009）；其他项目计数仍待单独核实 | SID IAM / 文档与测试计数 | P2 | No | 2026-12-01 | In progress | — | [optimization-backlog](../optimization-backlog.md) |
-| PDEF-028 | [#972](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/972) | Playwright 三浏览器历史结果被描述为当前 CI 结果，当前 workflow 实际只运行 Chromium（OPT-053） | Playwright / CI 文档 | P2 | No | 2026-12-01 | In progress | — | [optimization-backlog](../optimization-backlog.md) |
-| PDEF-029 | [#972](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/972) | SID IAM、Playwright 快速开始路径未反映 `projects/` 目录，根 README 使用占位路径（OPT-054） | 仓库级 / 快速开始文档 | P2 | No | 2026-12-01 | In progress | — | [optimization-backlog](../optimization-backlog.md) |
-| PDEF-030 | [#972](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/972) | QUALITY-METRICS 的历史数据被标记为当前状态，维护频率声明无对应自动化（OPT-055） | 仓库级 / 质量指标文档 | P2 | No | 2026-12-01 | In progress | — | [optimization-backlog](../optimization-backlog.md) |
+| _(暂无 Portfolio 级活跃缺陷)_ | | | | | | | | | |
 
 > 已存在的项目级活跃缺陷请见对应项目登记表（见第 6 节"项目级登记入口"）。
 >
@@ -80,6 +77,10 @@
 | PDEF-024 | N/A | CODEOWNERS 路径全部过期且缺新项目（OPT-003） | 仓库级 / 评审路由 | P3 | 2026-11-24 | 覆盖 13 个 `projects/`、2 个 `infra/`、2 个 `ai-lab/` 项目及 `.github/workflows` / `.github/actions`；已验证所有路径存在 | PR #903 `a8080b78` |
 | PDEF-025 | N/A | `k8s-ci.yml` build-status 不因 unit-tests 失败/取消而失败，存在假绿（OPT-004） | k8s-auto-testing-platform / CI | P2 | 2026-11-24 | 任一 needs 非 success（failure/cancelled/skipped）即 `exit 1` | PR #903 `a8080b78` |
 | PDEF-026 | N/A | `setup-node-project` composite `npm ci \|\| npm install` fallback 掩盖 lockfile 漂移（OPT-005） | 仓库级 / CI | P2 | 2026-11-24 | 移除 fallback，仅执行 `npm ci` | PR #903 `a8080b78` |
+| PDEF-027 | [#972](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/972) | SID IAM 测试数在项目 README、portfolio 首页和历史报告间不一致；核算口径为 168 个 pytest case（OPT-009）；其他项目计数仍待单独核实 | SID IAM / 文档与测试计数 | P2 | 2026-12-01 | SID IAM 统一为 168 个 collected case（Auth 56 / Data 44 / AI 43 / Contract 25；P0 65），138 标为历史快照；本地 `pytest --collect-only` 复核一致 | PR #973 `663c8a24` + Batch E 收口 PR |
+| PDEF-028 | [#972](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/972) | Playwright 三浏览器历史结果被描述为当前 CI 结果，当前 workflow 实际只运行 Chromium（OPT-053） | Playwright / CI 文档 | P2 | 2026-12-01 | README / DESIGN §7.1 / TEST_REPORT 改为「当前 CI 仅 Chromium，三浏览器为 2026-03-15 历史运行」，与 `playwright-ci.yml` 一致 | PR #973 `663c8a24` + Batch E 收口 PR |
+| PDEF-029 | [#972](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/972) | SID IAM、Playwright 快速开始路径未反映 `projects/` 目录，根 README 使用占位路径（OPT-054） | 仓库级 / 快速开始文档 | P2 | 2026-12-01 | 快速开始改为 `projects/` 实际路径与锁文件安装；已核对 `cd` 路径均存在 | PR #973 `663c8a24` + Batch E 收口 PR |
+| PDEF-030 | [#972](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/972) | QUALITY-METRICS 的历史数据被标记为当前状态，维护频率声明无对应自动化（OPT-055） | 仓库级 / 质量指标文档 | P2 | 2026-12-01 | 标注为截至 2026-05-25 的历史快照并撤销每周刷新声明；自动化另列 OPT-056 / #976 | PR #973 `663c8a24` + Batch E 收口 PR |
 
 ---
 
@@ -121,6 +122,7 @@
 
 | 日期 | 变更内容 | 操作人 |
 |------|----------|--------|
+| 2026-12-02 | 核对 #973 修复并关闭 PDEF-027~030；PDEF-028 补改 Playwright README / DESIGN §7.1；Batch E 收口 | QA |
 | 2026-12-01 | 新增 PDEF-027~030（Issue #972 / OPT-009、OPT-053~055）：SID IAM 测试数口径、Playwright 浏览器矩阵描述、快速开始路径、QUALITY-METRICS 快照标注 | QA |
 | 2026-11-30 | 核对 #903 修复并关闭 PDEF-023~026（Dependabot 路径 / CODEOWNERS / k8s-ci 假绿 / npm ci fallback）；Batch A 台账收口 | QA |
 | 2026-11-24 | 新增 PDEF-023~026（AUDIT-2026-11-24 / OPT-001~005）：Dependabot / CODEOWNERS 路径过期、k8s-ci 假绿、npm ci fallback；修复分支 `fix/automation-stale-paths` | QA |

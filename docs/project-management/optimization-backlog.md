@@ -93,12 +93,12 @@
 
 | OPT | 类型 | 问题 | 证据 / 本轮处理 | 后续 / 验证 | 状态 |
 |-----|------|------|-----------------|-------------|------|
-| OPT-053 | 缺陷 | Playwright 文档把三浏览器历史结果描述为当前 CI 结果；workflow 当前仅运行 Chromium | [README](../../projects/functional/playwright-demo/README.md)、[历史报告](../../projects/functional/playwright-demo/docs/qa/test-cases/TEST_REPORT.md)、[workflow](../../.github/workflows/playwright-ci.yml)；更正口径并保留历史来源 | 当前 CI 运行与 artifact 提供最新验证证据 | In progress |
-| OPT-054 | 缺陷 | SID IAM / Playwright 快速开始包含迁移前目录；根 README 使用占位路径 | [根 README](../../README.md)、[SID IAM README](../../projects/platform/sid-iam-testing-platform/README.md)、[Playwright README](../../projects/functional/playwright-demo/README.md) 已改为仓库实际路径和锁文件安装命令 | 复制命令并运行 `bash scripts/check-markdown-links.sh` | In progress |
-| OPT-055 | 缺陷 | QUALITY-METRICS 的 2026-Q2 数据被标成当前状态且宣称每周更新 | [QUALITY-METRICS](../QUALITY-METRICS.md) 标注数据截至 2026-05-25 的历史快照；导航与架构说明已同步 | 指标刷新机制另列 OPT-056 | In progress |
-| OPT-056 | enhancement | 指标采集、截止日期和更新自动化范围待设计 | 本轮仅澄清快照状态，不实现自动化 | 单独设计采集源、更新触发、审计和失败处理 | Planned |
-| OPT-057 | enhancement | 首页缺少统一的重点项目导航 | [根 README](../../README.md) 增加代表项目入口，保留完整分类目录 | 后续可根据 portfolio 目标复核排序 | In progress |
-| OPT-058 | enhancement | 旗舰案例的证据、限制和复现入口不集中 | [根 README 案例](../../README.md#performance-testing-highlights--性能测试亮点) 汇总问题、方法、结果、限制和复现入口 | 测试结果以链接报告和可复现命令为证，不以首页文字代替 | In progress |
+| OPT-053 | 缺陷 | Playwright 文档把三浏览器历史结果描述为当前 CI 结果；workflow 当前仅运行 Chromium | [README](../../projects/functional/playwright-demo/README.md)、[历史报告](../../projects/functional/playwright-demo/docs/qa/test-cases/TEST_REPORT.md)、[workflow](../../.github/workflows/playwright-ci.yml)；更正口径并保留历史来源 | 当前 CI 运行与 artifact 提供最新验证证据 | Done |
+| OPT-054 | 缺陷 | SID IAM / Playwright 快速开始包含迁移前目录；根 README 使用占位路径 | [根 README](../../README.md)、[SID IAM README](../../projects/platform/sid-iam-testing-platform/README.md)、[Playwright README](../../projects/functional/playwright-demo/README.md) 已改为仓库实际路径和锁文件安装命令 | 复制命令并运行 `bash scripts/check-markdown-links.sh` | Done |
+| OPT-055 | 缺陷 | QUALITY-METRICS 的 2026-Q2 数据被标成当前状态且宣称每周更新 | [QUALITY-METRICS](../QUALITY-METRICS.md) 标注数据截至 2026-05-25 的历史快照；导航与架构说明已同步 | 指标刷新机制另列 OPT-056 | Done |
+| OPT-056 | enhancement | 指标采集、截止日期和更新自动化范围待设计 | 本轮仅澄清快照状态，不实现自动化 | 单独设计采集源、更新触发、审计和失败处理 | [#976](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/976) |
+| OPT-057 | enhancement | 首页缺少统一的重点项目导航 | [根 README](../../README.md) 增加代表项目入口，保留完整分类目录 | 后续可根据 portfolio 目标复核排序 | Done |
+| OPT-058 | enhancement | 旗舰案例的证据、限制和复现入口不集中 | [根 README 案例](../../README.md#performance-testing-highlights--性能测试亮点) 汇总问题、方法、结果、限制和复现入口 | 测试结果以链接报告和可复现命令为证，不以首页文字代替 | Blocked（复现命令缺陷 [#977](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/977) / perf DEF-029） |
 
 ## 变更日志
 
@@ -108,3 +108,5 @@
 | 2026-11-26 | 状态同步：OPT-020/023/030/031/049 Done（#929/#934/#935/#937/#943）、OPT-016 In progress；Batch C 清理 OPT-035/037/038/043 Done；OPT-019 → #949 |
 | 2026-11-30 | 收口 Batch A：OPT-001 ~ OPT-005 核实修复已随 #903 合并，状态 → Done；PDEF-023 ~ PDEF-026 同步关闭 |
 | 2026-12-01 | Issue #972：更新 OPT-009 测试统计口径，新增 Batch E（OPT-053~058）；文档改动及运行时验证继续由本 Issue / PR 跟踪 |
+
+| 2026-12-02 | Batch E 收口：OPT-053/054/055/057 → Done（PDEF-027~030 关闭）；OPT-056 → #976；OPT-058 实跑 `capacity:test` 发现 k6 先于服务器运行且退出 0，→ Blocked（#977） |
