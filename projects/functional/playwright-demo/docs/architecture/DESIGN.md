@@ -249,26 +249,20 @@ Update baselines   → npx playwright test tests/visual/ --update-snapshots
 
 ### 7.1 Workflow Design
 
+Current workflow: [`playwright-ci.yml`](../../../../../.github/workflows/playwright-ci.yml) — single Chromium job (Linux visual baselines exist for Chromium only).
+
 ```
-┌──────────────────────────────────────────────────┐
-│  Trigger: push/PR to main (playwright-demo/**)   │
-├──────────────────────────────────────────────────┤
-│                                                  │
-│  ┌──────────┐  ┌──────────┐  ┌──────────┐      │
-│  │ Chromium  │  │ Firefox  │  │  WebKit  │      │
-│  │  Job      │  │  Job     │  │  Job     │      │
-│  │  (48s)    │  │  (54s)   │  │  (78s)   │      │
-│  └────┬─────┘  └────┬─────┘  └────┬─────┘      │
-│       │              │              │             │
-│       ▼              ▼              ▼             │
-│  ┌──────────────────────────────────────────┐    │
-│  │  Artifacts (per browser, 7-day retention) │    │
-│  │  - HTML report (interactive debugging)    │    │
-│  │  - JUnit XML (CI dashboard integration)   │    │
-│  │  - Trace files (on failure only)          │    │
-│  └──────────────────────────────────────────┘    │
-└──────────────────────────────────────────────────┘
+Trigger: push/PR to main (playwright-demo/** or workflow file), manual dispatch
+  │
+  ▼
+Job: Playwright / E2E Tests (Chromium)
+  1. Type check        npx tsc --noEmit -p .
+  2. Install browser   npx playwright install --with-deps chromium
+  3. Run tests         npx playwright test --project=chromium
+  4. Upload artifact   playwright-report (HTML report + test-results, 7-day retention, always)
 ```
+
+> Firefox / WebKit / mobile projects remain configured for local runs (`npm run test:<browser>`). The 3-browser CI result is a [historical run](../qa/test-cases/TEST_REPORT.md) (2026-03-15).
 
 ### 7.2 Configuration Differences (Local vs CI)
 

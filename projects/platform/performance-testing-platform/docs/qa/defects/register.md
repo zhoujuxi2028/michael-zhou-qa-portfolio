@@ -28,6 +28,7 @@
 ## 活跃缺陷登记表（Active Defects）
 
 | Defect ID | GitHub Issue                                                                  | 标题摘要                                                                | 严重度      | Blocking?          | 发现日期   | 状态             | 关联 Waiver | 备注                                                                                                                                                                 |
+| DEF-029   | [#977](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/977)  | `capacity:test` 单个 `&` 使 k6 不等服务器启动即运行，100% 失败仍退出 0 | P1 / High   | ❌ Non-blocking    | 2026-12-02 | 🔴 Open          | —           | 仅登记，待 `fix/` 分支 TDD 修复；阻塞根 README OPT-058 复现入口 |
 | --------- | ----------------------------------------------------------------------------- | ----------------------------------------------------------------------- | ----------- | ------------------ | ---------- | ---------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | DEF-005   | [#202](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/202)  | `k6:smoke` 在 API 未启动时直接 `connection refused`                     | P1 / High   | ⚠️ 条件性 Blocking | 2026-04-25 | 🟡 Fix in review | —           | 本地已实现 wrapper 修复主路径；Issue 仍 open，待合并、关闭并补 RCA / postmortem                                                                                      |
 | DEF-006   | [#203](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/203)  | `profile.js` 使用 `open('../../profiles/...')` 触发 k6 future warning   | P2 / Medium | ❌ Non-blocking    | 2026-04-25 | 🟡 Fix in review | —           | 本地已改为 `import.meta.resolve()`；warning 已消失，但 Issue 尚未关闭                                                                                                |
@@ -95,6 +96,7 @@
 
 | 日期       | 变更内容                                                                                                                                | 操作人 |
 | ---------- | --------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| 2026-12-02 | 登记 `DEF-029`（#977）：`capacity:test` 运算符优先级导致 k6 先于服务器运行、退出码被 `echo` 覆盖（假绿）；仅登记 | QA     |
 | 2026-11-23 | 登记 `DEF-028`（CWE-209）：默认错误处理器泄露堆栈；新增 JSON 404 + 错误处理中间件，UT-ERR-01~09 | QA     |
 | 2026-11-23 | `DEF-026` 补充 Express 5 迁移审计结论；集成测试纳入 `performance-ci.yml`（`Performance Testing / Integration Tests`，进入 Gate） | QA     |
 | 2026-11-22 | 登记 `DEF-026`（Express 5 空请求体，CROSS-INT-03）与 `DEF-027`（TREND-INT-03 硬编码日期 + `appendTrend` 无效日期）；集成测试 69/71 → 71/71 | QA     |
