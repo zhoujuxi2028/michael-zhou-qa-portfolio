@@ -463,13 +463,13 @@ trivy-iac ──────────────┘
 
 ### 2.18 SID IAM CI — `sid-iam-ci.yml`
 
-**用途：** 对 `sid-iam-testing-platform/` 执行完整的身份认证与授权测试：代码质量 → 单元测试 → 集成测试 → P0 关键路径验证（138 个测试，含 60 个 P0 + 安全测试）。
+**用途：** 对 `sid-iam-testing-platform/` 执行身份认证与授权测试：代码质量 → 单元测试 → 集成测试 → P0 关键路径验证。当前源码核算 168 个 pytest case（Auth 56、Data 44、AI 43、Contract 25），其中 65 个带 P0 marker；CI 收集输出为最终执行证据。
 
 **触发条件：**
 
 | 事件 | 分支 / 路径 |
 |---|---|
-| `push` | `main`, `feature/sid-iam-testing`；路径 `sid-iam-testing-platform/**` |
+| `push` | `main`, `feature/sid-iam-testing`；路径 `projects/platform/sid-iam-testing-platform/**` |
 | `pull_request` | `main`；路径同上 |
 | `workflow_dispatch` | — |
 
@@ -477,7 +477,8 @@ trivy-iac ──────────────┘
 
 ```
 code-quality → unit-tests → integration-tests
-                    └──────────────────────────► all-tests
+                    └──────────────┬───────────► verify-priority
+                                   └─────────────►
 ```
 
 | Job | 说明 |
@@ -485,7 +486,7 @@ code-quality → unit-tests → integration-tests
 | `code-quality` | black / isort / flake8 |
 | `unit-tests` | pytest，排除 integration 标记，输出覆盖率 |
 | `integration-tests` | pytest integration 标记 |
-| `all-tests` | 全量 138 测试，验证 P0 Critical（60 个）和安全测试通过率 |
+| `verify-priority` | pytest P0 / security marker 检查 |
 
 ---
 

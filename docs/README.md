@@ -8,7 +8,7 @@
 docs/
 ├── README.md                           # 文档导航与归档规则
 ├── ARCHITECTURE.md                     # 文档治理规范（SSOT）
-├── QUALITY-METRICS.md                  # KPI 质量度量看板（每周更新）
+├── QUALITY-METRICS.md                  # KPI 质量度量看板（截至 2026-05-25 的历史快照）
 ├── SLA.md                              # 服务级别协议（缺陷/文档/CI/CD）
 ├── INCIDENT-ESCALATION.md             # 事故升级矩阵（P0-P3）
 ├── dev-process-checklist.md           # 5 阶段开发流程

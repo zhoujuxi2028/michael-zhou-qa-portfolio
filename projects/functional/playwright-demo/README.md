@@ -1,12 +1,12 @@
 # Playwright Demo — Cross-Browser Test Automation
 
-Part of [Michael Zhou's QA Portfolio](../../../README.md). Demonstrates Playwright test automation with TypeScript across Chromium, Firefox, and WebKit.
+Part of [Michael Zhou's QA Portfolio](../../../README.md). Demonstrates Playwright test automation with TypeScript across Chromium, Firefox, and WebKit, plus mobile device projects. Current CI coverage is Chromium only.
 
 ## Quick Start
 
 ```bash
-cd playwright-demo
-npm install
+cd projects/functional/playwright-demo
+npm ci
 npx playwright install
 npm test
 ```
@@ -24,7 +24,7 @@ npm test
 | **UI — Network** | 4 | 1 | Mock responses, offline simulation, latency injection, request capture |
 | **UI — Responsive** | 9 | 1 | 3 viewports (mobile/tablet/desktop) x 3 assertions |
 | **Visual Regression** | 3 | 1 | Built-in `toHaveScreenshot()` baseline comparison |
-| **Total** | **38** | **9** | **114 executions** across 3 browsers |
+| **Total** | **38** | **9** | **190 configured project executions** (5 projects; not a current CI result) |
 
 ## Project Structure
 
@@ -32,7 +32,7 @@ npm test
 playwright-demo/
 ├── playwright.config.ts        # 5 browser projects, reporters, trace config
 ├── tsconfig.json               # Strict TS with path aliases (@pages, @fixtures, @helpers)
-├── package.json                # 3 devDeps, 10 npm scripts
+├── package.json                # 4 devDeps, 10 npm scripts
 │
 ├── fixtures/
 │   ├── base.fixture.ts         # Custom fixtures — DI for page objects + API context
@@ -55,14 +55,14 @@ playwright-demo/
 └── docs/
     ├── DESIGN.md               # Architecture and design patterns
     ├── TEST_CASES.md           # All 38 test cases with validation details
-    ├── TEST_REPORT.md          # CI execution report (114/114 pass)
+    ├── TEST_REPORT.md          # Historical 3-browser report (2026-03-15)
     └── WBS.md                  # Work Breakdown Structure
 ```
 
 ## Available Scripts
 
 ```bash
-npm test              # Run all tests (all browsers)
+npm test              # Run all configured projects (3 desktop engines + 2 mobile projects)
 npm run test:chromium # Chromium only
 npm run test:firefox  # Firefox only
 npm run test:webkit   # WebKit (Safari) only
@@ -149,22 +149,11 @@ Page load tests enforce a performance budget (`< 5000ms`) using the Navigation T
 
 ## CI/CD Integration
 
-历史设计中曾规划 `playwright-tests.yml` 覆盖 3 浏览器并行执行；当前仓库根目录未保留独立 Playwright workflow：
+The current [Playwright workflow](../../../.github/workflows/playwright-ci.yml) runs on pushes and pull requests that touch this project or the workflow. It type-checks the project, installs and runs **Chromium only**, and uploads the HTML report and test results for 7 days. Firefox, WebKit, and mobile projects are configured for local runs but are not part of current CI.
 
-- **Trigger**: PRs and pushes to `main` branch, filtered to `playwright-demo/**`
-- **Matrix**: Chromium, Firefox, WebKit running as parallel jobs
-- **Artifacts**: HTML report + JUnit XML + trace files per browser (7-day retention)
-- **fail-fast: false**: All browsers complete even if one fails
-- **Retries**: 2 retries in CI, traces captured on first retry
+### Historical Results (2026-03-15)
 
-### Latest CI Results
-
-| Browser | Tests | Result | Duration |
-|---------|-------|--------|----------|
-| Chromium | 38 | PASS | 13.2s |
-| Firefox | 38 | PASS | 17.2s |
-| WebKit | 38 | PASS | 24.5s |
-| **Total** | **114** | **114/114** | |
+[TEST_REPORT.md](docs/qa/test-cases/TEST_REPORT.md) records 38 tests passing on each of Chromium, Firefox, and WebKit (114 total) in an earlier run. It is a historical report, not current CI evidence; its original run link is recorded in that report.
 
 ## Documentation
 
@@ -179,11 +168,12 @@ Page load tests enforce a performance budget (`< 5000ms`) using the Navigation T
 
 | Package | Version | Purpose |
 |---------|---------|---------|
-| `@playwright/test` | ^1.49.1 | Test framework + all browser engines |
-| `@axe-core/playwright` | ^4.10.1 | WCAG accessibility auditing |
-| `typescript` | ^5.7.2 | Type safety and compile-time validation |
+| `@playwright/test` | ^1.65.1 | Test framework + all browser engines |
+| `@axe-core/playwright` | ^4.14.1 | WCAG accessibility auditing |
+| `@types/node` | ^26.6.11 | Node.js type definitions |
+| `typescript` | ^7.0.2 | Type safety and compile-time validation |
 
-3 dependencies — minimal footprint by design.
+4 devDependencies — minimal footprint by design.
 
 ## FAQ
 

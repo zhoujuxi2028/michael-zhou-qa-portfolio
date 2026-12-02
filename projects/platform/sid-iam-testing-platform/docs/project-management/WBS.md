@@ -1,5 +1,7 @@
 # SID IAM Testing Platform — 工作分解结构 (WBS)
 
+> 本 WBS 记录最初 138 个功能用例的计划基线；当前 pytest 源码清点为 168 cases，详见 [项目 README](../../README.md)。
+
 ## 概览
 
 **总计**: 138 测试用例，3 大领域，12 个 Mock 服务

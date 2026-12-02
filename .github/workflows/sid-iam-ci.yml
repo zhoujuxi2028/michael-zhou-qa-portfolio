@@ -90,7 +90,7 @@ jobs:
           cache-dependency-path: projects/platform/sid-iam-testing-platform/requirements.txt
       - name: Verify P0 and security markers
         run: |
-          echo "=== P0 Critical (60 tests) ==="
+          echo "=== P0 Critical (65 marked cases) ==="
           pytest tests/ -v -m P0 --tb=no -q
           echo "=== Security tests ==="
           pytest tests/ -v -m security --tb=no -q

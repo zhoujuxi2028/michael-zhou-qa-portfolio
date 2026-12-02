@@ -4,6 +4,8 @@
 **Last Updated**: 2026-03-15
 **Maintainer**: Michael Zhou
 
+> This issue tracker is a historical snapshot from 2026-03-15. Current CI coverage is Chromium only; see the project README and workflow.
+
 ---
 
 ## 📊 Issues Summary
@@ -127,7 +129,7 @@ Running 190 tests using 6 workers
 - **Open**: 0 (0%)
 - **Average Resolution Time**: < 1 hour
 
-**Project Status**: ✅ **FULLY FUNCTIONAL** — 190/190 tests passing (100% pass rate)
+**Historical project status (2026-03-15)**: 190/190 tests passing was recorded after the fix; it is not a current CI result.
 
 ---
 
@@ -141,7 +143,7 @@ Running 190 tests using 6 workers
 
 ### Running Tests
 ```bash
-cd playwright-demo
+cd projects/functional/playwright-demo
 npm test                    # Run all 190 tests
 npx playwright test --project=mobile-chrome  # Run mobile-chrome only
 npx playwright show-report  # View HTML report

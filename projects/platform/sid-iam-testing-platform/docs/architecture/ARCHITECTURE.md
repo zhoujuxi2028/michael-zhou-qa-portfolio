@@ -12,7 +12,7 @@
 │  ┌──────────────┐     ┌──────────────┐     ┌──────────────┐        │
 │  │   Pytest     │────▶│   Clients    │────▶│    Mock      │        │
 │  │  Test Suite  │     │  (API 封装)   │     │  Services    │        │
-│  │  (138 tests) │     │              │     │  (7 个服务)   │        │
+│  │  (168 cases) │     │              │     │  (7 个服务)   │        │
 │  └──────────────┘     └──────────────┘     └──────────────┘        │
 │         │                                         │                  │
 │         ▼                                         ▼                  │
@@ -30,7 +30,8 @@
 ┌─────────────────────────────────────────────────────────────────┐
 │                    测试层 Test Layer                              │
 │  tests/test_auth/  │  tests/test_data/  │  tests/test_ai/      │
-│    (54 tests)      │    (44 tests)      │    (40 tests)        │
+│    (56 cases)      │    (44 cases)      │    (43 cases)        │
+│                 tests/test_contract/ (25 cases)                │
 ├─────────────────────────────────────────────────────────────────┤
 │                    Fixture 层 Fixture Layer                      │
 │  conftest.py (root)  │  conftest.py (domain-level × 3)         │
@@ -247,9 +248,9 @@ conftest.py (root)
 
 ```
 sid-iam-testing-platform/
-├── tests/                              # 测试套件 (138)
+├── tests/                              # 源码核算 168 pytest cases
 │   ├── conftest.py                     # 根级 fixture + markers
-│   ├── test_auth/                      # 认证测试 (54)
+│   ├── test_auth/                      # 认证测试 (56 cases)
 │   │   ├── conftest.py                 # 认证 fixture
 │   │   ├── test_sso.py               # SSO (12)
 │   │   ├── test_ldap.py              # LDAP (10)
@@ -264,13 +265,14 @@ sid-iam-testing-platform/
 │   │   ├── test_warehouse.py         # 数仓 (8)
 │   │   ├── test_tag_platform.py      # 标签 (8)
 │   │   └── test_analytics.py         # 分析 (8)
-│   └── test_ai/                        # AI Agent 测试 (40)
+│   ├── test_ai/                        # AI Agent 测试 (43 cases)
 │       ├── conftest.py                 # AI fixture
 │       ├── test_agent_lifecycle.py    # 生命周期 (8)
 │       ├── test_agent_auth.py         # 认证上下文 (8)
 │       ├── test_agent_data_access.py  # 数据访问 (8)
 │       ├── test_agent_safety.py       # 安全护栏 (8)
 │       └── test_integration.py        # E2E 集成 (8)
+│   └── test_contract/                  # API contract tests (25)
 ├── src/
 │   ├── config.py                       # 集中配置
 │   ├── mock_services/                  # Mock 后端

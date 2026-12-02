@@ -1,5 +1,7 @@
 # Playwright Demo — Work Breakdown Structure (WBS)
 
+> Historical project plan and verification record. The current CI runs Chromium only; see the project README and workflow for the current execution scope.
+
 ## Overview
 
 **Total**: 20 tasks, ~32 tests, 18 files

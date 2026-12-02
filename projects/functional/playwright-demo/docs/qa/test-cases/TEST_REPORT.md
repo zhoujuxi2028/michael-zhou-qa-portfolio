@@ -1,10 +1,12 @@
-# Playwright Demo — Test Report
+# Playwright Demo — Historical Test Report
 
-> **Run**: GitHub Actions #23112956542
+> **Historical run**: GitHub Actions #23112956542
 > **Branch**: feature/playwright-demo
 > **Trigger**: workflow_dispatch
 > **Date**: 2026-03-15
 > **Result**: PASS (114/114)
+>
+> This report records a historical run from 2026-03-15. It is not evidence of current CI coverage or current test status; the current workflow runs Chromium only. Raw reports/artifacts are not stored in this repository.
 
 ---
 

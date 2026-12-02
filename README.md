@@ -12,6 +12,7 @@ Test automation, performance testing, and DevOps demonstration projects.
 ## Table of Contents | 目录
 
 - [Projects | 项目](#projects--项目)
+- [Featured Projects | 精选项目](#featured-projects--精选项目)
 - [Skills Demonstrated | 技能展示](#skills-demonstrated--技能展示)
 - [CI/CD Workflows | 持续集成](#cicd-workflows--持续集成)
 - [Prerequisites | 运行环境要求](#prerequisites--运行环境要求)
@@ -23,6 +24,16 @@ Test automation, performance testing, and DevOps demonstration projects.
 ---
 
 ## Projects | 项目
+
+### Featured Projects | 精选项目
+
+| 项目 | 展示内容 | 证据与复现 |
+|------|----------|------------|
+| [performance-testing-platform](./projects/platform/performance-testing-platform/) | k6 + JMeter 容量测试、瓶颈定位和观测 | [容量报告](./projects/platform/performance-testing-platform/docs/qa/reports/capacity/capacity-report.md) · `cd projects/platform/performance-testing-platform && npm ci && npm run capacity:test` |
+| [playwright-demo](./projects/functional/playwright-demo/) | 38 个 UI/API/视觉/无障碍测试；配置含 3 个桌面引擎和 2 个移动项目 | [测试报告说明](./projects/functional/playwright-demo/docs/qa/test-cases/TEST_REPORT.md) · [当前 CI](./.github/workflows/playwright-ci.yml) |
+| [diagnostics-log-triage-lab](./projects/automotive/diagnostics-log-triage-lab/) | 汽车诊断日志的异常识别、聚类和分诊 | [项目入口与验证命令](./projects/automotive/diagnostics-log-triage-lab/README.md) |
+
+下方分类表保留完整项目目录；以上摘要不替代各项目报告和限制说明。
 
 ### 性能测试 (Performance Testing)
 
@@ -54,7 +65,7 @@ Test automation, performance testing, and DevOps demonstration projects.
 
 | Project | Description | Tech Stack |
 |---------|-------------|------------|
-| [sid-iam-testing-platform](./projects/platform/sid-iam-testing-platform/) | IAM + Data + AI Agent Testing (138 tests) | Python, Pytest, FastAPI, networkx |
+| [sid-iam-testing-platform](./projects/platform/sid-iam-testing-platform/) | IAM + Data + AI Agent Testing (168 source-counted pytest cases: 143 domain + 25 contract) | Python, Pytest, FastAPI, networkx |
 | [microservice-testing-platform](./projects/platform/microservice-testing-platform/) | Microservice Testing (138 tests, 5 layers) | Node.js, Express, Jest, Redis, k6 |
 
 ### AI 测试 (AI Testing)
@@ -85,7 +96,15 @@ Test automation, performance testing, and DevOps demonstration projects.
 
 > k6 + JMeter 双引擎 | Express Cluster (多核) | Grafana + InfluxDB 可观测
 
-**容量测试 (二分法, 28 轮)** 在 MacBook Pro Intel i5-1038NG7 (4C8T, 16GB) 上完成瓶颈定位：
+**旗舰案例：容量边界与瓶颈定位**
+
+| 要素 | 内容 |
+|------|------|
+| 问题 | 确认本机部署的 API 在给定延迟/错误率 SLA 下的安全并发边界，并区分应用、数据库和硬件瓶颈。 |
+| 方法 | 在 MacBook Pro Intel i5-1038NG7 (4C8T, 16GB) 上进行 28 轮 k6 阶梯/二分测试；清洁数据库后复测，用 0% 写入对照组及 CPU、event-loop 指标交叉判断。 |
+| 结果 | 6000 VUs 测得 p95=490ms、错误率 0%、约 6,796 req/s；6125 VUs 未达 SLA。 |
+| 限制 | 结果仅适用于上述单机、8-worker、SQLite 环境；早期污染轮次已作废，临界区存在波动，不能作为其他硬件或生产环境容量承诺。 |
+| 复现 | `cd projects/platform/performance-testing-platform && npm ci && npm run capacity:test` 可运行当前单轮场景；重做历史 28 轮需逐轮清理数据库并遵循[容量测试报告](./projects/platform/performance-testing-platform/docs/qa/reports/capacity/capacity-report.md)。依赖 k6 和本机可用资源。 |
 
 | 指标 | 值 |
 |------|-----|
@@ -127,7 +146,7 @@ Test automation, performance testing, and DevOps demonstration projects.
 | `security-tests.yml` | security-testing-demo | Push/PR, weekly, manual | DVWA + Juice Shop + ZAP + dependency scan |
 | `k8s-ci.yml` | k8s-auto-testing-platform | Push/PR, manual | Code quality + unit tests + K8S integration |
 | `robot-framework-ci.yml` | robot-framework-demo | Push/PR | Pabot parallel + Selenium Grid + Rebot merge (9 tests) |
-| `sid-iam-ci.yml` | sid-iam-testing-platform | Push/PR, manual | Code quality + unit tests + integration (138 tests) |
+| `sid-iam-ci.yml` | sid-iam-testing-platform | Push/PR, manual | Code quality + unit tests + integration (168 source-counted cases; CI output is runtime evidence) |
 | `performance-ci.yml` | performance-testing-platform | Push/PR | Lint → unit + integration tests → k6 + JMeter smoke gate |
 | `nightly-soak.yml` | performance-testing-platform | Nightly / weekly, manual | Performance / Nightly: soak-short daily + capacity weekly |
 | `ai-testing-ci.yml` | ai-testing-platform | Push/PR, manual | AI Testing CI: code quality + unit tests (220 run, 25 LLM deselected) + coverage gates (total ≥ 85%, RAG/Vision ≥ 80%) |
@@ -195,15 +214,17 @@ Test automation, performance testing, and DevOps demonstration projects.
 
 ```bash
 git clone https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio.git
-cd michael-zhou-qa-portfolio/<node-project>
-npm install
-npm test
+cd michael-zhou-qa-portfolio/projects/functional/playwright-demo
+npm ci
+npx playwright install chromium
+npm test -- --project=chromium
 ```
 
-### Python 子项目
+### SID IAM Python 子项目
+
 ```bash
 git clone https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio.git
-cd michael-zhou-qa-portfolio/<python-project>
+cd michael-zhou-qa-portfolio/projects/platform/sid-iam-testing-platform
 python3 -m venv venv
 source venv/bin/activate
 pip install -r requirements.txt

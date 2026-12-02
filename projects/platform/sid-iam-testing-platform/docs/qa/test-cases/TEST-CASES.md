@@ -2,6 +2,8 @@
 
 # SID IAM Testing Platform — Test Cases
 
+> 138 是初始设计的功能用例目录，不是当前 pytest 收集数量；当前源码清点为 168 cases（含 25 个 contract cases 与参数化展开），详见 [README](../../../README.md)。
+
 ## 编号规则 / Naming Convention
 
 ```

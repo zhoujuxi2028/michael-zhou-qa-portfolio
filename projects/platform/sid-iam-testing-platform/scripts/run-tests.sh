@@ -18,23 +18,23 @@ MODE="${1:-all}"
 
 case "$MODE" in
     all)
-        echo "[RUN] All 138 tests"
+        echo "[RUN] All 168 collected cases (incl. parametrized and contract tests)"
         pytest tests/ -v
         ;;
     auth)
-        echo "[RUN] Auth domain (54 tests)"
+        echo "[RUN] Auth domain (56 collected cases)"
         pytest tests/test_auth/ -v
         ;;
     data)
-        echo "[RUN] Data platform domain (44 tests)"
+        echo "[RUN] Data platform domain (44 collected cases)"
         pytest tests/test_data/ -v
         ;;
     ai)
-        echo "[RUN] AI Agent domain (40 tests)"
+        echo "[RUN] AI Agent domain (43 collected cases)"
         pytest tests/test_ai/ -v
         ;;
     p0)
-        echo "[RUN] P0 critical tests (60 tests)"
+        echo "[RUN] P0 critical tests (65 marked cases)"
         pytest tests/ -v -m P0
         ;;
     security)

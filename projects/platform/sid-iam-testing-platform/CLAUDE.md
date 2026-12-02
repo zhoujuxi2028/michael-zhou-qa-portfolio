@@ -13,6 +13,7 @@ pytest tests/ -v
 pytest tests/test_auth -v
 pytest tests/test_data -v
 pytest tests/test_ai -v
+pytest tests/test_contract -v
 ```
 
 ## 提交前检查
