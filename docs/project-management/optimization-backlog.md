@@ -12,15 +12,15 @@
 
 批次分组：**A** 自动化失效 · **B** CI 加固/提速 · **C** 仓库卫生 · **D** 文档一致性 · **I** 大改动（仅开 Issue）
 
-## Batch A — 自动化失效（PR: `fix/automation-stale-paths`）
+## Batch A — 自动化失效（PR #903 `a8080b78` 已合并）
 
 | OPT | PDEF | 问题 | 证据 | 修复 | 状态 |
 |-----|------|------|------|------|------|
-| OPT-001 | PDEF-023 | Dependabot 20/22 个 `directory:` 指向目录迁移前旧路径 | #847（2026-11-08）迁入 `projects/<cat>/` 后，子项目 Dependabot PR 停在 2026-11-03 | 全部改为新路径 | In progress |
-| OPT-002 | PDEF-023 | 新项目无 Dependabot 条目 | sql / ivi / diag / av 均无 pip 条目 | 新增 4 个 pip 条目 | In progress |
-| OPT-003 | PDEF-024 | CODEOWNERS 路径全部过期，且缺新项目 | `/iwsva-cypress-e2e/` 等根路径不存在 | 改为新结构 + 补全 | In progress |
-| OPT-004 | PDEF-025 | `k8s-ci.yml` build-status 不因 unit-tests 失败/取消而失败 | 仅判断 `code-quality.result == failure` | 任一 needs 非 success 即失败 | In progress |
-| OPT-005 | PDEF-026 | `setup-node-project` 的 `npm ci \|\| npm install` 掩盖 lockfile 漂移 | `action.yml` L32 | 去掉 fallback | In progress |
+| OPT-001 | PDEF-023 | Dependabot 20/22 个 `directory:` 指向目录迁移前旧路径 | #847（2026-11-08）迁入 `projects/<cat>/` 后，子项目 Dependabot PR 停在 2026-11-03 | 全部改为新路径 | Done（#903） |
+| OPT-002 | PDEF-023 | 新项目无 Dependabot 条目 | sql / ivi / diag / av 均无 pip 条目 | 新增 4 个 pip 条目 | Done（#903） |
+| OPT-003 | PDEF-024 | CODEOWNERS 路径全部过期，且缺新项目 | `/iwsva-cypress-e2e/` 等根路径不存在 | 改为新结构 + 补全 | Done（#903） |
+| OPT-004 | PDEF-025 | `k8s-ci.yml` build-status 不因 unit-tests 失败/取消而失败 | 仅判断 `code-quality.result == failure` | 任一 needs 非 success 即失败 | Done（#903） |
+| OPT-005 | PDEF-026 | `setup-node-project` 的 `npm ci \|\| npm install` 掩盖 lockfile 漂移 | `action.yml` L32 | 去掉 fallback | Done（#903） |
 
 ## Batch D — 文档一致性（PR: `docs/consistency-sync`）
 
@@ -95,3 +95,4 @@
 |------|------|
 | 2026-11-24 | 创建；登记 AUDIT-2026-11-24 共 52 项（OPT-001 ~ OPT-052）；Batch A 开工 |
 | 2026-11-26 | 状态同步：OPT-020/023/030/031/049 Done（#929/#934/#935/#937/#943）、OPT-016 In progress；Batch C 清理 OPT-035/037/038/043 Done；OPT-019 → #949 |
+| 2026-11-30 | 收口 Batch A：OPT-001 ~ OPT-005 核实修复已随 #903 合并，状态 → Done；PDEF-023 ~ PDEF-026 同步关闭 |
