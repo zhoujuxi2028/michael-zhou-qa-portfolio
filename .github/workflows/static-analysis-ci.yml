@@ -58,8 +58,8 @@ jobs:
       - name: Coverage (full)
         run: bash scripts/cover.sh full
 
-      - name: Gate (no new findings, coverage threshold)
-        run: bash scripts/gate.sh
+      - name: "Gate (level B: line / branch / MC-DC)"
+        run: bash scripts/gate.sh --level B
 
       # AC-3：partial 用例集必须出现可解释缺口，防止「覆盖率永远是 100%」的自欺
       - name: Coverage gap guard (partial)
@@ -87,6 +87,9 @@ jobs:
           if not (line < 90 and mcdc < 75):
               sys.exit("partial 模式未出现预期缺口，用例集可能被意外补全")
           PY
+
+      - name: Report drift check
+        run: bash scripts/report.sh --check --level B
 
       - name: Upload reports
         if: always()

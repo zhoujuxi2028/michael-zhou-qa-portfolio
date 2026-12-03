@@ -13,6 +13,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 LLVM_MAJOR="${LLVM_MAJOR:-18}"
+LEVEL="${LEVEL:-B}"
 APT_MIRROR="${APT_MIRROR:-http://mirrors.aliyun.com/ubuntu}"
 PROXY="${HTTP_PROXY:-}"
 
@@ -21,7 +22,7 @@ command -v docker > /dev/null || {
   exit 2
 }
 
-DOCKER_ARGS=(--rm -v "$ROOT":/w -w /w -e LLVM_MAJOR="$LLVM_MAJOR" -e APT_MIRROR="$APT_MIRROR")
+DOCKER_ARGS=(--rm -v "$ROOT":/w -w /w -e LLVM_MAJOR="$LLVM_MAJOR" -e APT_MIRROR="$APT_MIRROR" -e LEVEL="$LEVEL")
 if [ -n "$PROXY" ]; then
   DOCKER_ARGS+=(-e HTTP_PROXY="$PROXY" -e HTTPS_PROXY="$PROXY")
   echo "使用代理：$PROXY"
@@ -35,30 +36,30 @@ if [ -n "${HTTP_PROXY:-}" ]; then
   APT_OPTS=(-o Acquire::http::Proxy="$HTTP_PROXY" -o Acquire::https::Proxy="$HTTP_PROXY")
 fi
 
-echo "== 1/6 配置镜像源"
+echo "== 1/7 配置镜像源"
 sed -i "s|http://archive.ubuntu.com/ubuntu|$APT_MIRROR|g; s|http://security.ubuntu.com/ubuntu|$APT_MIRROR|g" \
   /etc/apt/sources.list.d/ubuntu.sources
 
-echo "== 2/6 安装固定版本工具链"
+echo "== 2/7 安装固定版本工具链"
 apt-get "${APT_OPTS[@]}" update -qq
 DEBIAN_FRONTEND=noninteractive apt-get "${APT_OPTS[@]}" install -y -qq --no-install-recommends \
   "clang-$LLVM_MAJOR" "llvm-$LLVM_MAJOR" "libclang-rt-$LLVM_MAJOR-dev" cppcheck
 
 export PATH="/usr/lib/llvm-$LLVM_MAJOR/bin:$PATH"
 
-echo "== 3/6 版本"
+echo "== 3/7 版本"
 clang --version | head -1
 llvm-cov --version | head -1
 cppcheck --version
 
-echo "== 4/6 静态分析"
+echo "== 4/7 静态分析"
 bash scripts/analyze.sh
 
-echo "== 5/6 覆盖率（full）与门禁"
+echo "== 5/7 覆盖率（full）与门禁（等级 ${LEVEL}）"
 bash scripts/cover.sh full
-bash scripts/gate.sh
+bash scripts/gate.sh --level "$LEVEL"
 
-echo "== 6/6 覆盖率缺口守护（partial）"
+echo "== 6/7 覆盖率缺口守护（partial）"
 bash scripts/cover.sh partial > /dev/null
 python3 - <<"PY"
 import json
@@ -81,6 +82,9 @@ print(f"partial: line={line:.2f}% mcdc={mcdc:.2f}%")
 if not (line < 90 and mcdc < 75):
     sys.exit("partial 模式未出现预期缺口，用例集可能被意外补全")
 PY
+
+echo "== 7/7 报告一致性"
+bash scripts/report.sh --check --level "$LEVEL"
 
 echo
 echo "LOCAL LINUX VERIFY: PASS"
