@@ -1,17 +1,15 @@
-# 已评审接受的基线（2026-12-03 首次评审；同日二次评审：平台中立化 + cppcheck 并集）
+# 已评审接受的基线（2026-12-03 首次评审；同日二次评审：平台中立化 + cppcheck 并集 + DEF-004 迁豁免）
 # 演示用注入缺陷：保留以展示「工具能抓到什么」与「门禁只拦新增」。
 # 归一化格式：<文件> :: <规则 ID> :: <消息摘要>
 #
 # 评审记录：
-# - D1 sign-compare / D2 literal-conversion / D4 shift-sign-overflow / D3 unused-variable 由 clang 检出
-# - D3 另被 cppcheck 以 unreadVariable 检出（同一缺陷的第二份证据，非新增缺陷）
-# - D4 另被 cppcheck 以 shiftTooManyBitsSigned 检出（同上）
+# - DEF-001 sign-compare / DEF-002 literal-conversion / DEF-003 unused-variable 由 clang 检出
+# - DEF-003 另被 cppcheck 以 unreadVariable 检出（同一缺陷的第二份证据，非新增缺陷）
+# - DEF-004（左移溢出）不在基线：转入 baseline/waivers.txt 做「风险接受」，带到期日
 # - 本基线是 clang + cppcheck 两套规则的并集；无 cppcheck 的环境（如 macOS 本机）只比对子集，不产生新增
 #
 # 注意：标识含消息文本，升级 clang/cppcheck 主版本后需重新评审并刷新本文件。
 src/gateway_log.c :: -Wliteral-conversion :: implicit conversion from 'double' to 'int' changes value from 100.5 to 100
-src/gateway_log.c :: -Wshift-sign-overflow :: signed shift result (0x80000000) sets the sign bit of the shift expression's type ('int') and becomes negative
 src/gateway_log.c :: -Wsign-compare :: comparison of integers of different signs: 'int' and 'size_t'
 src/gateway_log.c :: -Wunused-variable :: unused variable 'legacy_mode'
-src/gateway_log.c :: shiftTooManyBitsSigned :: Shifting signed 32-bit value by 31 bits is implementation-defined behaviour
 src/gateway_log.c :: unreadVariable :: Variable 'legacy_mode' is assigned a value that is never used.

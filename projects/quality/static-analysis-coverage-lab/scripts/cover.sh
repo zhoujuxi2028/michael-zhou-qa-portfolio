@@ -56,10 +56,13 @@ echo "== 生成报告"
 "$LLVM_PROFDATA" merge -sparse "$OUT/gw.profraw" -o "$OUT/gw.profdata"
 
 "$LLVM_COV" report "$BIN" -instr-profile="$OUT/gw.profdata" \
+  --ignore-filename-regex='tests/' \
   --show-mcdc-summary > "$OUT/coverage-$MODE-summary.txt"
 "$LLVM_COV" show "$BIN" -instr-profile="$OUT/gw.profdata" --show-mcdc \
+  --ignore-filename-regex='tests/' \
   > "$OUT/coverage-$MODE-detail.txt"
 "$LLVM_COV" export "$BIN" -instr-profile="$OUT/gw.profdata" --summary-only \
+  --ignore-filename-regex='tests/' \
   > "$OUT/coverage-$MODE-report.json"
 
 echo
