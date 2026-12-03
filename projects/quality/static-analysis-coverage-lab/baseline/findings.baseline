@@ -1,8 +1,8 @@
-# 已评审接受的基线（2026-12-03 首次静态分析评审）
+# 已评审接受的基线（2026-12-03 首次静态分析评审；2026-12-03 二次评审：抹平平台类型别名）
 # 演示用注入缺陷：保留以展示「工具能抓到什么」与「门禁只拦新增」。
 # 归一化格式：<文件> :: <规则 ID> :: <消息摘要>
-# 注意：标识含消息文本，升级编译器/cppcheck 版本后需重新评审并刷新本文件。
+# 注意：标识含消息文本，升级 clang/cppcheck 主版本后需重新评审并刷新本文件。
 src/gateway_log.c :: -Wliteral-conversion :: implicit conversion from 'double' to 'int' changes value from 100.5 to 100
 src/gateway_log.c :: -Wshift-sign-overflow :: signed shift result (0x80000000) sets the sign bit of the shift expression's type ('int') and becomes negative
-src/gateway_log.c :: -Wsign-compare :: comparison of integers of different signs: 'int' and 'size_t' (aka 'unsigned long')
+src/gateway_log.c :: -Wsign-compare :: comparison of integers of different signs: 'int' and 'size_t'
 src/gateway_log.c :: -Wunused-variable :: unused variable 'legacy_mode'

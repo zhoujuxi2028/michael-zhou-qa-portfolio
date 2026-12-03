@@ -79,7 +79,7 @@
 | QUAL-REQ-002 | 结构覆盖率：语句 / 分支 / MC/DC 可分别量化 | P1 | [#984](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/984) | ✅ 完成 | driver 18 用例 | 阶段 5 待补 | full：行 100% / MC/DC 100%；partial：行 63.64% / MC/DC 0% |
 | QUAL-REQ-003 | 质量门禁：新增问题 = 0 且覆盖率达标 | P1 | [#984](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/984) | ✅ 完成 | gate 通过 + 新增缺陷拦截 + 阈值拦截 | 阶段 5 待补 | 三条路径均实测 |
 | QUAL-REQ-004 | 报告与口径：定级、未覆盖分析、豁免理由、边界声明 | P1 | [#984](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/984) | ✅ 完成 | — | — | 报告含 D1–D5 处置与工具映射 |
-| QUAL-REQ-005 | Linux CI：固定 clang/llvm 版本，跑 analyze + gate | P2 | [#984](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/984) | ❌ 未实现 | — | — | 阶段 5 |
+| QUAL-REQ-005 | Linux CI：固定 clang/llvm 版本，跑 analyze + gate | P2 | [#984](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/984) | ⚠️ 部分 | — | static-analysis-ci.yml（待首跑） | 工作流已提交，待 CI 首跑确认 |
 
 ---
 
@@ -162,7 +162,7 @@
 | FR-TEST | 4 | 4 | 0 | 0 | 100% |
 | FR-INFRA | 4 | 4 | 0 | 0 | 100% |
 | FR-MON | 3 | 2 | 1 | 0 | 67% |
-| FR-QUAL | 5 | 4 | 0 | 1 | 80% |
+| FR-QUAL | 5 | 4 | 1 | 0 | 80% |
 | NFR-SEC | 5 | 5 | 0 | 0 | 100% |
 | NFR-OBS | 3 | 1 | 0 | 2 | 33% |
 | **合计** | **29** | **20** | **2** | **7** | **69%** |

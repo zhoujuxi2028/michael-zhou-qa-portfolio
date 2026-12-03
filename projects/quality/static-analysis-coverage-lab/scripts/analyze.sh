@@ -38,12 +38,18 @@ else
 fi
 
 echo "== 3/3 归一化"
-# 归一化：文件 + 规则 ID + 消息摘要（去掉行号列号，避免行漂移误报）
-# 消息里通常带变量名/类型名，因此同文件同规则的新实例仍会被识别
+# 归一化：文件 + 规则 ID + 消息摘要（去掉行号列号与平台括号说明，避免误报）
+# - 去掉行号/列号：行漂移不误报
+# - 去掉 "aka '...'"：抹平 macOS/Linux 类型别名差异（如 size_t aka unsigned long）
+# - 保留变量名/类型名：同文件同规则的新实例仍可识别
 {
   sed -nE 's#^([^:]+):[0-9]+:[0-9]+: warning: (.*) \[(-W[a-z0-9-]+)\]$#\1 :: \3 :: \2#p' "$OUT/compiler-warnings.txt"
   sed -nE 's#^([^:]+):[0-9]+: \[[a-z]+/([a-zA-Z]+)\] (.*)$#\1 :: \2 :: \3#p' "$OUT/cppcheck-findings.txt"
-} | sed "s#$ROOT/##g" | sort -u > "$OUT/findings.txt"
+} \
+  | sed -E "s/\(aka '[^']*'\)//g" \
+  | sed -E 's/[[:space:]]+/ /g; s/[[:space:]]+$//; s/^ //' \
+  | sed "s#$ROOT/##g" \
+  | sort -u > "$OUT/findings.txt"
 
 echo
 echo "静态问题（归一化后共 $(wc -l < "$OUT/findings.txt" | tr -d ' ') 条）："

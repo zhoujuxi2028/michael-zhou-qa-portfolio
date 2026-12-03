@@ -55,10 +55,10 @@ bash scripts/gate.sh             # 门禁：新增=0 且覆盖率达标
 3. **代码是演示用的**：`src/` 里的缺陷是刻意保留的，不要直接复用。
 4. **不含真实客户与产品信息**，不出现公司名。
 
-## 后续（阶段 5 收尾，未做）
+## 后续（阶段 5 收尾）
 
-- [ ] Linux CI：固定 clang/llvm 版本，跑 analyze + gate
-- [ ] 根 README 与 `CLAUDE.md` 注册项目、新增 `proj:static-analysis` label
+- [x] Linux CI：固定 clang/llvm 18，跑 analyze + gate（`static-analysis-ci.yml`，待 CI 首跑确认）
+- [x] 根 `README.md` 与 `CLAUDE.md` 注册项目、`proj:quality` label
 - [ ] 需求追溯（RTM）与多配置项回归基线
 
 ## 已知限制
