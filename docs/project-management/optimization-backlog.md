@@ -98,7 +98,7 @@
 | OPT-055 | 缺陷 | QUALITY-METRICS 的 2026-Q2 数据被标成当前状态且宣称每周更新 | [QUALITY-METRICS](../QUALITY-METRICS.md) 标注数据截至 2026-05-25 的历史快照；导航与架构说明已同步 | 指标刷新机制另列 OPT-056 | Done |
 | OPT-056 | enhancement | 指标采集、截止日期和更新自动化范围待设计 | 本轮仅澄清快照状态，不实现自动化 | 单独设计采集源、更新触发、审计和失败处理 | [#976](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/976) |
 | OPT-057 | enhancement | 首页缺少统一的重点项目导航 | [根 README](../../README.md) 增加代表项目入口，保留完整分类目录 | 后续可根据 portfolio 目标复核排序 | Done |
-| OPT-058 | enhancement | 旗舰案例的证据、限制和复现入口不集中 | [根 README 案例](../../README.md#performance-testing-highlights--性能测试亮点) 汇总问题、方法、结果、限制和复现入口 | 测试结果以链接报告和可复现命令为证，不以首页文字代替 | Blocked（复现命令缺陷 [#977](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/977) / perf DEF-029） |
+| OPT-058 | enhancement | 旗舰案例的证据、限制和复现入口不集中 | [根 README 案例](../../README.md#performance-testing-highlights--性能测试亮点) 汇总问题、方法、结果、限制和复现入口 | 测试结果以链接报告和可复现命令为证，不以首页文字代替 | In progress（#977 已由 PR #979 修复；待确定复现目标 VUs 后取证） |
 
 ## 变更日志
 
@@ -110,3 +110,4 @@
 | 2026-12-01 | Issue #972：更新 OPT-009 测试统计口径，新增 Batch E（OPT-053~058）；文档改动及运行时验证继续由本 Issue / PR 跟踪 |
 
 | 2026-12-02 | Batch E 收口：OPT-053/054/055/057 → Done（PDEF-027~030 关闭）；OPT-056 → #976；OPT-058 实跑 `capacity:test` 发现 k6 先于服务器运行且退出 0，→ Blocked（#977） |
+| 2026-12-03 | OPT-058：#977 已由 PR #979 修复并本地验证（退出码透传），Blocked → In progress；根 README 移除已知问题提示，补充默认 5000 VUs 超出安全容量说明 |
