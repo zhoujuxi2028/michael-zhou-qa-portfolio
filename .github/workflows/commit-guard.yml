@@ -5,11 +5,11 @@ name: Commit Guard
 # 对应 Gap 分析: G-13 (commit 格式 CI 兜底), G-14 (secret scan CI 兜底)
 
 on:
+  # 不设 paths-ignore：docs-only PR 的标题同样会成为 main 上的 squash commit（PR #980 教训）
+  # edited：修改 PR 标题后重新校验
   pull_request:
     branches: [main]
-    paths-ignore:
-      - '**/*.md'
-      - 'docs/**'
+    types: [opened, synchronize, reopened, edited]
   workflow_dispatch:
 
 concurrency:
@@ -31,45 +31,66 @@ jobs:
           fetch-depth: 0
           ref: ${{ github.event.pull_request.head.sha }}
 
-      - name: Validate all PR commit subjects
+      - name: Validate PR title and commit subjects
         shell: bash
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
         run: |
           set -euo pipefail
-          BASE="${{ github.event.pull_request.base.sha }}"
-          HEAD="${{ github.event.pull_request.head.sha }}"
-          COMMITS=$(git rev-list --no-merges "$BASE..$HEAD")
-          if [ -z "$COMMITS" ]; then
-            echo "No non-merge commits in range."
-            exit 0
-          fi
-
           PATTERN='^(feat|fix|docs|style|refactor|test|chore|ci|perf|build|revert)(\([a-z0-9._/-]+\))?!?: .+'
           FAILED=0
-          for SHA in $COMMITS; do
-            AUTHOR=$(git log -1 --format=%ae "$SHA")
-            # dependabot[bot] commits use auto-generated subjects outside our convention
-            case "$AUTHOR" in
-              *dependabot*) echo "Skip dependabot commit $SHA"; continue ;;
-            esac
-            SUBJECT=$(git log -1 --format=%s "$SHA")
-            LEN=${#SUBJECT}
+
+          # check_subject <label> <subject>
+          check_subject() {
+            local label="$1" subject="$2"
             # 规则 1: 格式
-            if ! printf '%s' "$SUBJECT" | grep -qE "$PATTERN"; then
-              echo "::error::Commit $SHA subject 不符合 Conventional Commits: $SUBJECT"
+            if ! printf '%s' "$subject" | grep -qE "$PATTERN"; then
+              echo "::error::$label 不符合 Conventional Commits: $subject"
               FAILED=1
-              continue
+              return
             fi
             # 规则 2: 长度 ≤ 72
-            if [ "$LEN" -gt 72 ]; then
-              echo "::error::Commit $SHA subject 长度 $LEN > 72: $SUBJECT"
+            if [ "${#subject}" -gt 72 ]; then
+              echo "::error::$label 长度 ${#subject} > 72: $subject"
               FAILED=1
             fi
             # 规则 3: 末尾不带句号
-            case "$SUBJECT" in
-              *.)  echo "::error::Commit $SHA subject 末尾带英文句号: $SUBJECT"; FAILED=1 ;;
-              *。) echo "::error::Commit $SHA subject 末尾带中文句号: $SUBJECT"; FAILED=1 ;;
+            case "$subject" in
+              *.)  echo "::error::$label 末尾带英文句号: $subject"; FAILED=1 ;;
+              *。) echo "::error::$label 末尾带中文句号: $subject"; FAILED=1 ;;
             esac
-          done
+          }
+
+          if [ -z "${BASE:-}" ]; then
+            echo "Not a pull_request event, nothing to validate."
+            exit 0
+          fi
+
+          # 仓库仅允许 squash merge 且 commit title = PR 标题，PR 标题即 main 上的 commit subject
+          case "$HEAD_REF" in
+            dependabot/*) echo "Skip dependabot PR title" ;;
+            *) check_subject "PR title" "$PR_TITLE" ;;
+          esac
+
+          # copilot/*: cloud agent 平台生成的中间 commit（Initial plan 等）不可控，squash 后不进入 main
+          case "$HEAD_REF" in
+            copilot/*)
+              echo "Skip per-commit check for $HEAD_REF (squash-only, PR title validated)"
+              ;;
+            *)
+              for SHA in $(git rev-list --no-merges "$BASE..$HEAD"); do
+                AUTHOR=$(git log -1 --format=%ae "$SHA")
+                # dependabot[bot] commits use auto-generated subjects outside our convention
+                case "$AUTHOR" in
+                  *dependabot*) echo "Skip dependabot commit $SHA"; continue ;;
+                esac
+                check_subject "Commit $SHA subject" "$(git log -1 --format=%s "$SHA")"
+              done
+              ;;
+          esac
 
           if [ "$FAILED" -eq 1 ]; then
             echo ""
@@ -77,7 +98,7 @@ jobs:
             echo "types: feat|fix|docs|style|refactor|test|chore|ci|perf|build|revert"
             exit 1
           fi
-          echo "All commit subjects pass."
+          echo "PR title and commit subjects pass."
 
   secret-scan:
     name: Secret Scan (PR diff)

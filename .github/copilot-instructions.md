@@ -173,6 +173,8 @@ Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
 
 **Prefix types**: `feat:`, `fix:`, `docs:`, `test:`, `refactor:`, `perf:`
 
+**PR title**: the repo is squash-merge only and the squash commit uses the **PR title**, so the PR title MUST be Conventional Commits, ≤ 72 chars, no trailing period, English (e.g. `fix(perf): serialize capacity:test (#977)`). `Commit Guard` fails otherwise.
+
 ### 2. Testing Coverage Requirements
 
 - **Statements**: ≥ 80%
