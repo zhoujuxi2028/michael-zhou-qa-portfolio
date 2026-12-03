@@ -28,7 +28,6 @@
 ## 活跃缺陷登记表（Active Defects）
 
 | Defect ID | GitHub Issue                                                                  | 标题摘要                                                                | 严重度      | Blocking?          | 发现日期   | 状态             | 关联 Waiver | 备注                                                                                                                                                                 |
-| DEF-029   | [#977](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/977)  | `capacity:test` 单个 `&` 使 k6 不等服务器启动即运行，100% 失败仍退出 0 | P1 / High   | ❌ Non-blocking    | 2026-12-02 | 🔴 Open          | —           | 仅登记，待 `fix/` 分支 TDD 修复；阻塞根 README OPT-058 复现入口 |
 | --------- | ----------------------------------------------------------------------------- | ----------------------------------------------------------------------- | ----------- | ------------------ | ---------- | ---------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | DEF-005   | [#202](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/202)  | `k6:smoke` 在 API 未启动时直接 `connection refused`                     | P1 / High   | ⚠️ 条件性 Blocking | 2026-04-25 | 🟡 Fix in review | —           | 本地已实现 wrapper 修复主路径；Issue 仍 open，待合并、关闭并补 RCA / postmortem                                                                                      |
 | DEF-006   | [#203](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/203)  | `profile.js` 使用 `open('../../profiles/...')` 触发 k6 future warning   | P2 / Medium | ❌ Non-blocking    | 2026-04-25 | 🟡 Fix in review | —           | 本地已改为 `import.meta.resolve()`；warning 已消失，但 Issue 尚未关闭                                                                                                |
@@ -49,7 +48,6 @@
 | DEF-026   | [PR #351](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/pull/351)（引入） | Express 5 无请求体时 `req.body` 为 `undefined`：POST 解构抛 TypeError，logout 误报 401、其余 5 个 POST 路由返回 500 | P1 / High | ✅ Blocking | 2026-11-22 | 🟡 Fix in review | — | CROSS-INT-03 暴露：logout 不带 body → 401 `Invalid token`，但 token 已入黑名单（操作成功却报失败）；register/login/refresh/products/orders 无 body → 500。根因：Dependabot #351（2026-06-06）Express 4→5，单测均 `.send({})` 未覆盖；集成测试不在 CI 中，失败未被发现。修复：`src/app.js` 在 `express.json()` 后补默认 `req.body = {}`；新增 UT-AUTH-11 + UT-BODY-01~05。Express 5 迁移审计（2026-11-23）：路由语法、已移除 API、query 解析、尾斜杠/HEAD、Swagger、畸形 JSON、async 异常均无其他不兼容；另发现（非 Express 5 引入）：无自定义错误处理器，非 production 下 4xx/5xx 返回含堆栈与绝对路径的 HTML（CWE-209），见 DEF-028 |
 | DEF-027   | — | TREND-INT-03 硬编码日期 `2026-04-1x` 超出 90 天保留期被过滤，报告为空（时间炸弹）；`appendTrend` 误删无效日期条目 | P2 / Medium | ❌ Non-blocking | 2026-11-22 | 🟡 Fix in review | — | 测试自 2026-07-12 起必然失败（集成测试不在 CI，未被发现）。修复：改用相对日期。排查中另发现 `appendTrend` 注释称保留无效日期，但 `new Date('bad')` 不抛异常，Invalid Date 比较为 false 被删除；修复：`Number.isNaN(getTime())` 判定；新增单测 |
 | DEF-028   | — | API 无自定义错误处理器：4xx/5xx 返回 Express 默认 HTML，非 production（含 `NODE_ENV` 未设置）泄露堆栈与绝对路径（CWE-209） | P2 / Medium | ❌ Non-blocking | 2026-11-23 | 🟡 Fix in review | — | 影响：畸形 JSON 400、413、415 返回含堆栈 HTML；`npm start` 与 CI smoke 均未设 `NODE_ENV`，即实际运行环境全部泄露；production 下仍为 HTML，违反 ERR-INT-05「错误响应统一含 error 字段」。Express 4 同样存在，非 Express 5 引入。修复：新增 `src/middleware/errorHandler.js`（JSON 404 + 错误处理器：5xx 统一 `Internal server error`，详情仅写服务端 stderr；4xx 仅返回状态文本，畸形 JSON 为 `Invalid JSON body`）；新增 UT-ERR-01~09，ERR-INT-01 补断言 |
-| DEF-029   | — | `npm run capacity:test` 先于服务器启动 k6 且退出码恒为 0（假绿）：单个 `&` 把 preflight→restart→collect 整链放后台，k6 并行启动 connection refused（http_req_failed 100%），末尾 `echo` 覆盖 k6 退出码 | P2 / Medium | ❌ Non-blocking | 2026-12-02 | 🟡 Fix in review | — | 修复：新增 `scripts/capacity-test.sh`（串行 preflight → restart:clean → 健康检查 → 后台 collector → k6；`trap` 清理 collector；返回 k6 退出码）；新增 `capacity-test.test.js` 覆盖服务器未启动/k6 失败非 0 退出 |
 
 ---
 
@@ -78,6 +76,7 @@
 | DEF-013   | [#252](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/252) | JMeter 运行时在项目目录创建字面量 `?` 文件夹（user.home 解析异常） | P3 / Low  | 2026-05-24 | 修复：`jmeter-dryrun.sh` JVM_ARGS 默认值追加 `-Duser.home=${HOME}`；删除已生成的 `?` 目录      | `fix/def-013-jmeter-question-mark-dir` |
 | DEF-019   | [#259](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/259) | DEF-016+017 修复组合导致 CI 覆盖率回归：analysis 脚本 0-25% 拖低整体至 68% | P1 / High | 2026-05-25 | 修复：`jest.config.js` 回退 `scripts/analysis/**/*.js`（已 merge 至 main，line 5 验证），同步 `tests/unit/utils/coverage.test.js` CI-COV-02 断言；336/336 PASS，整体 95.77%/90.54%/100%/97.09% | [PR #257](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/pull/257) |
 | DEF-022   | [#260](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/260) | `Conventional Commits (subject rules)` CI 红：3 个 commit subject 不合规（含逗号 scope / >72 字符） | P1 / High | 2026-05-25 | 通过 PR #257 squash-merge 自然消解违规 subjects；本地 Commit Guard 校验全绿；附 PDEF-003 RCA 固化 Cloud Agent 自查规则 | [PR #257](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/pull/257) |
+| DEF-029   | [#977](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/977) | `capacity:test` 单个 `&` 使 k6 先于服务器运行，100% 失败仍退出 0（假绿） | P1 / High | 2026-12-03 | 代码修复：新增 `scripts/capacity-test.sh` 串行执行 + 健康检查 + 透传 k6 退出码；`capacity-test.test.js` 5 例 + 4 个变异全部检出；本机实跑：前置步骤串行通过，5000 VUs 阈值失败时退出 99 | [PR #979](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/pull/979) `1edaa4cc` |
 
 ---
 
@@ -97,6 +96,7 @@
 
 | 日期       | 变更内容                                                                                                                                | 操作人 |
 | ---------- | --------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| 2026-12-03 | 关闭 `DEF-029`（#977 / PR #979）：合并活跃表重复的两行 DEF-029 为一条关闭记录；本地验证通过 | QA     |
 | 2026-12-02 | 登记 `DEF-029`（#977）：`capacity:test` 运算符优先级导致 k6 先于服务器运行、退出码被 `echo` 覆盖（假绿）；仅登记 | QA     |
 | 2026-11-23 | 登记 `DEF-028`（CWE-209）：默认错误处理器泄露堆栈；新增 JSON 404 + 错误处理中间件，UT-ERR-01~09 | QA     |
 | 2026-11-23 | `DEF-026` 补充 Express 5 迁移审计结论；集成测试纳入 `performance-ci.yml`（`Performance Testing / Integration Tests`，进入 Gate） | QA     |
