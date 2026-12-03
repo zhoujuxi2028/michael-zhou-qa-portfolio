@@ -40,6 +40,7 @@
 | PREQ-018 | [#813](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/813) | 为 dependabot.yml 添加 groups 聚合配置，减少每周 PR 数量 | 仓库级 / 依赖管理 | NFR | P2 | 2026-11-02 | Proposed | — |
 | PREQ-019 | [#828](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/828) | 新建 sql-testing-demo：SQL + PL/pgSQL 测试，PostgreSQL + testcontainers | sql-testing-demo | FR | P1 | 2026-11-03 | In Development | — |
 | PREQ-021 | [#838](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/838) | 新建 diagnostics-log-triage-lab：CAN/UDS 诊断日志分析与分流（Phase 1） | diagnostics-log-triage-lab | FR | P2 | 2026-11-18 | Proposed | — |
+| PREQ-022 | [#984](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/984) | 新建 static-analysis-coverage-lab：静态分析闭环与语句/分支/MC-DC 覆盖率（最小骨架） | static-analysis-coverage-lab | DEMO | P2 | 2026-12-03 | In Development | — |
 
 ---
 
@@ -89,6 +90,7 @@
 | sql-testing-demo | [requirements.md](../../projects/database/sql-testing-demo/docs/project-management/requirements.md) | 10 (SQL-01~10) | — | 2026-11-03 |
 | ivi-integration-lab | [requirements.md](../../projects/automotive/ivi-integration-lab/docs/project-management/requirements.md) | — (IVI-01~12) | — | 2026-11-18 |
 | diagnostics-log-triage-lab | [requirements.md](../../projects/automotive/diagnostics-log-triage-lab/docs/project-management/requirements.md) | 15 (DLT-01~15) + 3 Phase 2 | — | 2026-11-18 |
+| static-analysis-coverage-lab | [requirements.md](../../projects/quality/static-analysis-coverage-lab/docs/project-management/requirements.md) | 5 (QUAL-REQ-001~005) | [RTM](RTM.md) | 2026-12-03 |
 
 ---
 
@@ -105,3 +107,4 @@
 | 2026-11-02 | 新增 | 录入 PREQ-018 (#813)：为 dependabot.yml 添加 groups 聚合，减少每周 PR 数量 | Michael Zhou |
 | 2026-11-03 | 新增 | 录入 PREQ-019 (#828)：新建 sql-testing-demo，SQL + PL/pgSQL 测试项目 | Michael Zhou |
 | 2026-11-18 | 新增 | 补登记 PREQ-020 (#837) ivi-integration-lab；录入 PREQ-021 (#838) diagnostics-log-triage-lab；§6 项目入口链接修正为重组后路径 | Michael Zhou |
+| 2026-12-03 | 新增 | 录入 PREQ-022 (#984) static-analysis-coverage-lab（静态分析闭环 + MC/DC 覆盖率，最小骨架）；§6 项目入口新增一行 | Michael Zhou |

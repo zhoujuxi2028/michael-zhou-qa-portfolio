@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+# 静态分析：编译器严格告警 + cppcheck（可选），归一化为可对比的 findings 清单
+#
+# 用法：scripts/analyze.sh [src_dir]
+# 输出：build/findings.txt（稳定标识，供 gate.sh 与 baseline 比对）
+set -uo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+SRC="${1:-$ROOT/src}"
+OUT="$ROOT/build"
+CC="${CC:-clang}"
+mkdir -p "$OUT"
+
+WARN_FLAGS=(
+  -std=c11 -Wall -Wextra -Wpedantic
+  -Wconversion -Wsign-conversion -Wshadow -Wcast-qual
+  -Wshift-sign-overflow -Wstrict-prototypes -Wmissing-prototypes
+  -Wformat=2 -Wundef
+)
+
+echo "== 1/3 编译器严格告警 ($("$CC" --version | head -1))"
+: > "$OUT/compiler.txt"
+while IFS= read -r -d '' f; do
+  "$CC" "${WARN_FLAGS[@]}" -I "$ROOT/src" -fsyntax-only "$f" 2>> "$OUT/compiler.txt" || true
+done < <(find "$SRC" -name '*.c' -print0)
+
+grep -E "warning:" "$OUT/compiler.txt" > "$OUT/compiler-warnings.txt" || true
+
+echo "== 2/3 cppcheck"
+if command -v cppcheck > /dev/null 2>&1; then
+  cppcheck --enable=warning,style,portability --std=c11 --quiet \
+    --template='{file}:{line}: [{severity}/{id}] {message}' \
+    "$SRC" 2> "$OUT/cppcheck.txt" || true
+  grep -E "\[(error|warning|style|portability)/" "$OUT/cppcheck.txt" > "$OUT/cppcheck-findings.txt" || true
+else
+  : > "$OUT/cppcheck-findings.txt"
+  echo "   跳过：未安装 cppcheck（brew install cppcheck 或 CI 镜像预装）"
+fi
+
+echo "== 3/3 归一化"
+# 归一化：文件 + 规则 ID + 消息摘要（去掉行号列号，避免行漂移误报）
+# 消息里通常带变量名/类型名，因此同文件同规则的新实例仍会被识别
+{
+  sed -nE 's#^([^:]+):[0-9]+:[0-9]+: warning: (.*) \[(-W[a-z0-9-]+)\]$#\1 :: \3 :: \2#p' "$OUT/compiler-warnings.txt"
+  sed -nE 's#^([^:]+):[0-9]+: \[[a-z]+/([a-zA-Z]+)\] (.*)$#\1 :: \2 :: \3#p' "$OUT/cppcheck-findings.txt"
+} | sed "s#$ROOT/##g" | sort -u > "$OUT/findings.txt"
+
+echo
+echo "静态问题（归一化后共 $(wc -l < "$OUT/findings.txt" | tr -d ' ') 条）："
+sed 's/^/  - /' "$OUT/findings.txt"
+echo
+echo "明细：build/compiler-warnings.txt / build/cppcheck-findings.txt"

@@ -36,6 +36,7 @@ jobs:
               { name: 'proj:ivi', color: '5a32a3', description: 'IVI Integration Lab (automotive)' },
               { name: 'proj:diag-lab', color: '0b5394', description: 'Diagnostics Log Triage Lab (automotive)' },
               { name: 'proj:av-testing', color: 'e99695', description: 'AV Testing Demo (ffmpeg + PSNR/SSIM)' },
+              { name: 'proj:quality', color: '006b75', description: 'Static Analysis & Coverage Lab (clang + llvm-cov)' },
             ];
 
             let created = 0, updated = 0, failed = 0;
