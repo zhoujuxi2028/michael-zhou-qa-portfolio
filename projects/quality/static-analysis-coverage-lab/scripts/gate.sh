@@ -37,6 +37,9 @@ if [ -z "$LEVEL" ]; then
     "$ROOT/quality-gates.json")" || exit 2
 fi
 
+DIFF_TH="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("diffCoverage", 80))' \
+  "$ROOT/quality-gates.json")" || exit 2
+
 mkdir -p "$ROOT/build"
 
 echo "== 准备：静态分析与覆盖率产物"
@@ -62,17 +65,17 @@ fi
 eval "$FACTS"
 
 if [ "$WAIVER_ERRORS" -gt 0 ]; then
-  echo "== 门禁 0/3：豁免治理"
+  echo "== 门禁 0/4：豁免治理"
   sed 's/^/  ✗ /' "$ROOT/build/waiver-errors.txt"
   echo
   echo "GATE FAIL"
   exit 1
 fi
 
-echo "== 门禁 1/3：豁免治理"
+echo "== 门禁 1/4：豁免治理"
 echo "  ✓ 豁免条目 ${WAIVER_COUNT} 条，格式与期限合法"
 
-echo "== 门禁 2/3：新增静态问题"
+echo "== 门禁 2/4：新增静态问题"
 if [ "$NEW_COUNT" -gt 0 ]; then
   echo "  ✗ 新增 ${NEW_COUNT} 条（基线 ${BASELINE_COUNT} 条，豁免命中 ${WAIVED_COUNT} 条）"
   sed 's/^/    + /' "$ROOT/build/new-findings.txt"
@@ -82,7 +85,7 @@ else
   STATIC_FAIL=0
 fi
 
-echo "== 门禁 3/3：覆盖率（等级 ${LEVEL}：行 ≥ ${TH_LINE}% / 分支 ≥ ${TH_BRANCH}% / MC-DC ≥ ${TH_MCDC}%）"
+echo "== 门禁 3/4：覆盖率（等级 ${LEVEL}：行 ≥ ${TH_LINE}% / 分支 ≥ ${TH_BRANCH}% / MC-DC ≥ ${TH_MCDC}%）"
 COVER_FAIL=0
 for pair in "行:$COVER_LINE:$TH_LINE" "分支:$COVER_BRANCH:$TH_BRANCH" "MC/DC:$COVER_MCDC:$TH_MCDC"; do
   name="${pair%%:*}"
@@ -97,7 +100,17 @@ for pair in "行:$COVER_LINE:$TH_LINE" "分支:$COVER_BRANCH:$TH_BRANCH" "MC/DC:
   fi
 done
 
-if [ "$STATIC_FAIL" -eq 0 ] && [ "$COVER_FAIL" -eq 0 ]; then
+echo "== 门禁 4/4：增量覆盖率（改动行覆盖 ≥ ${DIFF_TH}%）"
+DIFF_FAIL=0
+if [ -n "$COVER_REPORT" ]; then
+  echo "  - 跳过（--coverage-report 模式只校验覆盖率阈值）"
+elif python3 "$ROOT/scripts/diff-cover.py" --threshold "$DIFF_TH"; then
+  :
+else
+  DIFF_FAIL=1
+fi
+
+if [ "$STATIC_FAIL" -eq 0 ] && [ "$COVER_FAIL" -eq 0 ] && [ "$DIFF_FAIL" -eq 0 ]; then
   echo
   echo "GATE PASS（等级 ${LEVEL}）"
   exit 0

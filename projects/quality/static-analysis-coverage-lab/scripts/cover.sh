@@ -64,8 +64,13 @@ echo "== 生成报告"
 "$LLVM_COV" export "$BIN" -instr-profile="$OUT/gw.profdata" --summary-only \
   --ignore-filename-regex='tests/' \
   > "$OUT/coverage-$MODE-report.json"
+# 逐行命中（lcov 格式）：供增量覆盖率（scripts/diff-cover.py）判断新增行是否被覆盖
+"$LLVM_COV" export "$BIN" -instr-profile="$OUT/gw.profdata" -format=lcov \
+  --ignore-filename-regex='tests/' \
+  > "$OUT/coverage-$MODE.lcov"
 
 echo
 cat "$OUT/coverage-$MODE-summary.txt"
 echo
 echo "明细：build/coverage-$MODE-detail.txt（含每条条件/分支的命中情况）"
+echo "逐行命中：build/coverage-$MODE.lcov"
