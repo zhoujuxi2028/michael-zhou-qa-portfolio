@@ -23,6 +23,7 @@ concurrency:
 
 permissions:
   contents: read
+  security-events: write  # SARIF 上传到 Code Scanning
 
 defaults:
   run:
@@ -38,6 +39,9 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
+        with:
+          # 增量覆盖率需要 merge-base，浅克隆拿不到
+          fetch-depth: 0
 
       - name: Install pinned toolchain
         run: |
@@ -58,8 +62,29 @@ jobs:
       - name: Coverage (full)
         run: bash scripts/cover.sh full
 
-      - name: "Gate (level B: line / branch / MC-DC)"
-        run: bash scripts/gate.sh --level B
+      - name: "Gate (level B: line / branch / MC-DC / diff)"
+        env:
+          DIFF_BASE: origin/${{ github.base_ref || 'main' }}
+        run: |
+          git rev-parse --verify --quiet "${DIFF_BASE}^{commit}" \
+            || git fetch --no-tags origin "+refs/heads/${DIFF_BASE#origin/}:refs/remotes/${DIFF_BASE}"
+          bash scripts/gate.sh --level B
+
+      # 用例集有效性：注入小错误，看用例集能不能抓住（等价变异体已人工判定）
+      - name: Mutation testing
+        run: python3 scripts/mutate.py
+
+      # 静态结果导出为 SARIF，供 Code Scanning 在 PR 里内联标注
+      - name: SARIF export
+        run: python3 scripts/sarif.py
+
+      - name: Upload SARIF
+        if: always()
+        continue-on-error: true
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: projects/quality/static-analysis-coverage-lab/build/findings.sarif
+          category: static-analysis-coverage-lab
 
       # AC-3：partial 用例集必须出现可解释缺口，防止「覆盖率永远是 100%」的自欺
       - name: Coverage gap guard (partial)
@@ -99,5 +124,7 @@ jobs:
           path: |
             projects/quality/static-analysis-coverage-lab/build/*.txt
             projects/quality/static-analysis-coverage-lab/build/*.json
+            projects/quality/static-analysis-coverage-lab/build/*.sarif
+            projects/quality/static-analysis-coverage-lab/build/*.md
           retention-days: 14
           if-no-files-found: warn
