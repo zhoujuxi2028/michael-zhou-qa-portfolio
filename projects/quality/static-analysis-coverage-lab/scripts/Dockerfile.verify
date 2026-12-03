@@ -31,3 +31,9 @@ RUN set -eux; \
     rm -rf /var/lib/apt/lists/*
 
 ENV PATH=/usr/lib/llvm-${LLVM_MAJOR}/bin:$PATH
+
+# git：增量覆盖率需要 `git diff`；容器内挂载仓库属主不同，统一放开 safe.directory
+RUN apt-get update -qq \
+    && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends git \
+    && rm -rf /var/lib/apt/lists/* \
+    && git config --system --add safe.directory '*'

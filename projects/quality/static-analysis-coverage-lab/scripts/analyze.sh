@@ -37,7 +37,13 @@ else
   echo "   跳过：未安装 cppcheck（brew install cppcheck 或 CI 镜像预装）"
 fi
 
-echo "== 3/3 归一化"
+echo "== 3/3 归一化 + 带行号清单"
+# 带行号清单：供 SARIF 导出（归一化后的 findings.txt 主动去掉行号，不适合定位）
+{
+  sed -nE 's#^([^:]+):([0-9]+):([0-9]+): warning: (.*) \[(-W[a-z0-9-]+)\]$#\1\t\2\t\3\t\5\t\4#p' "$OUT/compiler-warnings.txt"
+  sed -nE 's#^([^:]+):([0-9]+): \[([a-z]+)/([a-zA-Z]+)\] (.*)$#\1\t\2\t1\t\4\t\5#p' "$OUT/cppcheck-findings.txt"
+} | sed "s#$ROOT/##g" | sort -u > "$OUT/findings-located.tsv"
+
 # 归一化：文件 + 规则 ID + 消息摘要（去掉行号列号与平台括号说明，避免误报）
 # - 去掉行号/列号：行漂移不误报
 # - 去掉 "aka '...'"：抹平 macOS/Linux 类型别名差异（如 size_t aka unsigned long）
@@ -56,3 +62,4 @@ echo "静态问题（归一化后共 $(wc -l < "$OUT/findings.txt" | tr -d ' ') 
 sed 's/^/  - /' "$OUT/findings.txt"
 echo
 echo "明细：build/compiler-warnings.txt / build/cppcheck-findings.txt"
+echo "带行号清单：build/findings-located.tsv（供 scripts/sarif.py 导出 SARIF）"

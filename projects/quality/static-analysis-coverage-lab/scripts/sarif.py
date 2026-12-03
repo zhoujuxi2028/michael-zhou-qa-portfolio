@@ -1,0 +1,159 @@
+#!/usr/bin/env python3
+"""把带行号的静态分析结果导出为 SARIF 2.1.0，供 GitHub Code Scanning / SonarQube 等消费。
+
+为什么需要它：归一化后的 findings.txt 去掉了行号（为了基线稳定），但 SARIF 必须
+能定位到行列；因此 analyze.sh 额外产出 build/findings-located.tsv，本脚本负责转换。
+
+用法：
+  python3 scripts/sarif.py                       # 默认读 build/findings-located.tsv
+  python3 scripts/sarif.py --input <tsv> --output <sarif>
+
+产出：build/findings.sarif
+退出码：0 成功（无问题时也输出合法 SARIF）；2 输入缺失或格式错误
+"""
+
+import argparse
+import json
+import pathlib
+import subprocess
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+TOOL_NAME = "static-analysis-coverage-lab"
+TOOL_INFO = "https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio"
+SARIF_SCHEMA = "https://json.schemastore.org/sarif-2.1.0.json"
+
+
+def repo_root():
+    try:
+        out = subprocess.run(
+            ["git", "rev-parse", "--show-toplevel"],
+            cwd=ROOT,
+            text=True,
+            capture_output=True,
+            check=True,
+        )
+        return pathlib.Path(out.stdout.strip())
+    except (subprocess.CalledProcessError, FileNotFoundError):
+        return ROOT
+
+
+def level_for(rule):
+    """cppcheck 的 style/portability 归为 note，其余按 warning；此处规则 ID 已归一。"""
+    return "note" if rule.lower().startswith("-wunused") else "warning"
+
+
+def parse_tsv(path):
+    entries = []
+    for idx, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        if not line.strip():
+            continue
+        parts = line.split("\t")
+        if len(parts) != 5:
+            raise ValueError(f"第 {idx} 行不是 5 列（文件/行/列/规则/消息）：{line}")
+        path_str, line_no, col_no, rule, message = parts
+        entries.append(
+            {
+                "file": path_str,
+                "line": int(line_no),
+                "column": int(col_no),
+                "rule": rule,
+                "message": message,
+            }
+        )
+    return entries
+
+
+def build_sarif(entries, root):
+    rules = {}
+    results = []
+    for entry in entries:
+        rule_id = entry["rule"]
+        rules.setdefault(
+            rule_id,
+            {
+                "id": rule_id,
+                "name": rule_id.lstrip("-"),
+                "shortDescription": {"text": f"静态分析规则 {rule_id}"},
+                "helpUri": f"{TOOL_INFO}#规则集",
+            },
+        )
+        uri = entry["file"]
+        absolute = pathlib.Path(root) / uri
+        if absolute.exists():
+            try:
+                uri = str(absolute.relative_to(root))
+            except ValueError:
+                pass
+        results.append(
+            {
+                "ruleId": rule_id,
+                "level": level_for(rule_id),
+                "message": {"text": entry["message"]},
+                "locations": [
+                    {
+                        "physicalLocation": {
+                            "artifactLocation": {"uri": uri},
+                            "region": {
+                                "startLine": entry["line"],
+                                "startColumn": entry["column"],
+                            },
+                        }
+                    }
+                ],
+            }
+        )
+    return {
+        "$schema": SARIF_SCHEMA,
+        "version": "2.1.0",
+        "runs": [
+            {
+                "tool": {
+                    "driver": {
+                        "name": TOOL_NAME,
+                        "informationUri": TOOL_INFO,
+                        "rules": list(rules.values()),
+                    }
+                },
+                "results": results,
+            }
+        ],
+    }
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--input", default="build/findings-located.tsv")
+    parser.add_argument("--output", default="build/findings.sarif")
+    args = parser.parse_args()
+
+    src = ROOT / args.input
+    if not src.exists():
+        print(f"缺少输入 {args.input}，先跑 scripts/analyze.sh", file=sys.stderr)
+        return 2
+    try:
+        entries = parse_tsv(src)
+    except ValueError as exc:
+        print(f"解析失败：{exc}", file=sys.stderr)
+        return 2
+
+    sarif = build_sarif(entries, repo_root())
+    out = ROOT / args.output
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(
+        json.dumps(sarif, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+
+    # 自检：必须能被重新解析，且 results 数量与输入一致
+    reloaded = json.loads(out.read_text(encoding="utf-8"))
+    assert reloaded["version"] == "2.1.0"
+    assert len(reloaded["runs"][0]["results"]) == len(entries)
+
+    rules = reloaded["runs"][0]["tool"]["driver"]["rules"]
+    print(f"SARIF 导出：{len(entries)} 条问题 / {len(rules)} 条规则 → {args.output}")
+    print(f"schema: {SARIF_SCHEMA}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

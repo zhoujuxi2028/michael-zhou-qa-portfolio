@@ -24,6 +24,9 @@ bash scripts/gate.sh --level A             # 按 A 级判定（100% / 100% / 100
 bash scripts/report.sh                     # 重写报告事实区块
 bash scripts/report.sh --check             # 校验报告与产物一致（CI 用）
 bash scripts/inject-defect.sh              # 缺陷注入演练：注入 → 拦截 → 恢复
+python3 scripts/diff-cover.py              # 增量覆盖率：只判定本次改动的可执行行
+python3 scripts/mutate.py                  # 变异测试：验证用例集抓不抓得住注入的错误
+python3 scripts/sarif.py                   # 导出 SARIF（Code Scanning / IDE 可消费）
 ```
 
 环境要求：macOS（Xcode Command Line Tools 自带 `llvm-cov`）或 Linux（clang + llvm）。`cppcheck` 可选，缺失时脚本降级并提示。
@@ -42,6 +45,22 @@ HTTP_PROXY=http://<proxy-ip>:7890 bash scripts/verify-linux.sh
 工具链（clang/llvm 18 + cppcheck）装在本地镜像 `static-analysis-coverage-lab:verify-llvm18` 里（见 `scripts/Dockerfile.verify`），**只在首次构建时下载**；改了 Dockerfile、`LLVM_MAJOR` 或 `APT_MIRROR` 后用 `--rebuild` 重建。
 
 不覆盖 GitHub Actions 专有部分（checkout、artifact 上传、paths/concurrency 触发），这些由 CI 首跑验证。
+
+## 三道自证：增量覆盖率 / 变异测试 / SARIF
+
+全局覆盖率可以用"多写无关注释或无脑用例"刷上去，所以这里再加三道只看证据不看表态的关卡。
+
+| 能力 | 脚本 | 回答什么问题 | 产物 |
+|------|------|--------------|------|
+| 增量覆盖率 | `scripts/diff-cover.py` | 本次改动的可执行行，有多少被覆盖？ | `build/diff-coverage.{txt,json}` |
+| 变异测试 | `scripts/mutate.py` | 用例集是"跑过了"还是"真的能抓错"？ | `build/mutation-report.md` |
+| SARIF 导出 | `scripts/sarif.py` | 结果能否被工业工具链（Code Scanning / IDE）消费？ | `build/findings.sarif` |
+
+- **增量覆盖率**接在 `gate.sh` 的第 4 关：`git diff` 取改动行 ∩ lcov 命中行，低于 `quality-gates.json` 的 `diffCoverage`（默认 80%）即失败；无改动时打印"无需判定"。
+- **变异测试**只做三类可解释的变异（关系运算取反、逻辑运算取反、数值 +1），逐个编译并跑 full 用例集。**等价变异体必须人工判定并写明理由**，不计入分母——否则杀伤率会被"改不出差别的变异"稀释。
+- **SARIF** 走标准 2.1.0，CI 里用 `upload-sarif` 推到 Code Scanning，PR 中可直接看到问题行号。
+
+> 现状：变异杀伤率 95.00%（19 killed / 20 有效变异，4 个等价变异体已判定，1 个真实盲区记录在报告里）。
 
 ## 当前结果
 

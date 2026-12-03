@@ -3,6 +3,7 @@
 #
 # 用法：
 #   bash scripts/verify-linux.sh                  # 首次自动构建工具链镜像，之后秒起
+#   bash scripts/verify-linux.sh --with-mutation  # 额外跑变异测试（约 +25s）
 #   bash scripts/verify-linux.sh --rebuild        # 强制重建工具链镜像
 #   HTTP_PROXY=http://192.168.1.104:7890 bash scripts/verify-linux.sh   # 需要代理时
 #
@@ -24,11 +25,13 @@ PROXY="${HTTP_PROXY:-}"
 IMAGE="${VERIFY_IMAGE:-static-analysis-coverage-lab:verify-llvm${LLVM_MAJOR}}"
 
 REBUILD=0
+WITH_MUTATION=0
 for arg in "$@"; do
   case "$arg" in
     --rebuild) REBUILD=1 ;;
-    -h|--help) sed -n '2,18p' "${BASH_SOURCE[0]}"; exit 0 ;;
-    *) echo "未知参数：${arg}（可用：--rebuild）" >&2; exit 2 ;;
+    --with-mutation) WITH_MUTATION=1 ;;
+    -h|--help) sed -n '2,20p' "${BASH_SOURCE[0]}"; exit 0 ;;
+    *) echo "未知参数：${arg}（可用：--rebuild / --with-mutation）" >&2; exit 2 ;;
   esac
 done
 
@@ -49,7 +52,11 @@ else
   echo "== 0/6 命中工具链镜像 ${IMAGE}（重建用 --rebuild）"
 fi
 
-DOCKER_ARGS=(--rm -v "$ROOT":/w -w /w -e LLVM_MAJOR="$LLVM_MAJOR" -e LEVEL="$LEVEL")
+# 挂载仓库根而不是项目目录：增量覆盖率需要 .git（git diff / merge-base）
+REPO_ROOT="$(git -C "$ROOT" rev-parse --show-toplevel 2>/dev/null || echo "$ROOT")"
+WORKDIR="/w/$(python3 -c 'import os,sys; print(os.path.relpath(sys.argv[1], sys.argv[2]))' "$ROOT" "$REPO_ROOT")"
+
+DOCKER_ARGS=(--rm -v "$REPO_ROOT":/w -w "$WORKDIR" -e LLVM_MAJOR="$LLVM_MAJOR" -e LEVEL="$LEVEL" -e WITH_MUTATION="$WITH_MUTATION")
 if [ -n "$PROXY" ]; then
   DOCKER_ARGS+=(-e HTTP_PROXY="$PROXY" -e HTTPS_PROXY="$PROXY")
 fi
@@ -57,19 +64,19 @@ fi
 docker run "${DOCKER_ARGS[@]}" "$IMAGE" bash -c '
 set -euo pipefail
 
-echo "== 1/6 版本"
+echo "== 1/7 版本"
 clang --version | head -1
 llvm-cov --version | head -1
 cppcheck --version
 
-echo "== 2/6 静态分析"
+echo "== 2/7 静态分析"
 bash scripts/analyze.sh
 
-echo "== 3/6 覆盖率（full）与门禁（等级 ${LEVEL}）"
+echo "== 3/7 覆盖率（full）与门禁（等级 ${LEVEL}，含增量覆盖率）"
 bash scripts/cover.sh full
 bash scripts/gate.sh --level "$LEVEL"
 
-echo "== 4/6 覆盖率缺口守护（partial）"
+echo "== 4/7 覆盖率缺口守护（partial）"
 bash scripts/cover.sh partial > /dev/null
 python3 - <<"PY"
 import json
@@ -93,10 +100,20 @@ if not (line < 90 and mcdc < 75):
     sys.exit("partial 模式未出现预期缺口，用例集可能被意外补全")
 PY
 
-echo "== 5/6 报告一致性"
+echo "== 5/7 变异测试（用例集有效性）"
+if [ "${WITH_MUTATION}" = "1" ]; then
+  python3 scripts/mutate.py
+else
+  echo "   跳过（加 --with-mutation 启用；CI 每次都会跑）"
+fi
+
+echo "== 6/7 SARIF 导出"
+python3 scripts/sarif.py
+
+echo "== 7/7 报告一致性"
 bash scripts/report.sh --check --level "$LEVEL"
 
-echo "== 6/6 汇总"
+echo "== 汇总"
 echo
 echo "LOCAL LINUX VERIFY: PASS"
 '

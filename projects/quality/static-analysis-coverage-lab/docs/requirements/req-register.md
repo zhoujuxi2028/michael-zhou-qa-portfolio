@@ -27,6 +27,9 @@
 | QUAL-REQ-005 | [#984](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/984) | Linux CI：固定 clang/llvm 版本，跑 analyze + gate | FR | P2 | 2026-12-03 | Verified | ✅ AC-1 | `.github/workflows/static-analysis-ci.yml`；Ubuntu 24.04 + clang 18.1.3 已实测 GATE PASS |
 | QUAL-REQ-006 | [#984](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/984) | 测评交付物链条：测试计划、用例文档、缺陷台账、项目内 RTM | DEMO | P1 | 2026-12-03 | Verified | ✅ AC-5 / AC-13 | `docs/qa/test-plan.md`、`test-cases/`、`defects/register.md`、`rtm.md` |
 | QUAL-REQ-007 | [#984](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/984) | 分级门禁（A/B/C/D）与豁免治理（格式/期限） | FR | P1 | 2026-12-03 | Verified | ✅ AC-9 / AC-10 | `quality-gates.json`、`gate.sh --level`、`baseline/waivers.txt` |
+| QUAL-REQ-008 | [#984](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/984) | 增量覆盖率：本次改动的可执行行覆盖不足即失败 | FR | P1 | 2026-12-03 | Verified | ✅ AC-14 | `scripts/diff-cover.py`、`gate.sh` 门禁 4/4 |
+| QUAL-REQ-009 | [#984](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/984) | 变异测试：等价变异体人工判定，杀伤率低于阈值即失败 | FR | P2 | 2026-12-03 | Verified | ✅ AC-15 | `scripts/mutate.py`、`build/mutation-report.md` |
+| QUAL-REQ-010 | [#984](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/984) | SARIF 导出：结果可被 Code Scanning / IDE 消费 | FR | P2 | 2026-12-03 | Verified | ✅ AC-16 | `scripts/sarif.py`、`build/findings.sarif` |
 
 **AC 摘要（完整版见 Issue #984）：**
 
@@ -37,6 +40,9 @@ AC-3  partial 用例集：行 < 90%、MC/DC 0%，缺口可逐项解释为「用�
 AC-4  引入新静态缺陷后 gate 报新增并 FAIL；修复后恢复 PASS
 AC-5  报告含定级/处置/未覆盖分析/豁免理由/工具映射/边界声明
 AC-6  README 与报告显式声明「等价工具链演练，非 Testbed/Klocwork 实操」
+AC-14 增量覆盖率：相对 base 的改动可执行行覆盖 ≥ 80%；插入 4 行未调用探针后 gate 判 FAIL
+AC-15 变异杀伤率 ≥ 90%（等价变异体须写明理由且不计入分母）；当前 95.00%
+AC-16 SARIF 2.1.0 可解析，results 数等于 findings-located.tsv 行数；CI 上传 Code Scanning
 ```
 
 ## 3. 延期需求（Deferred）
