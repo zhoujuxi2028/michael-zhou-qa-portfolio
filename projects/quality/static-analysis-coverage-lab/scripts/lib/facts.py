@@ -1,0 +1,144 @@
+#!/usr/bin/env python3
+"""共享事实计算：覆盖率、基线、豁免、新增、用例数。
+
+供 gate.sh 与 report.sh 复用，保证门禁判定与报告数字同源。
+"""
+
+import argparse
+import datetime
+import json
+import pathlib
+import sys
+
+
+def read_entries(path):
+    p = pathlib.Path(path)
+    if not p.exists():
+        return []
+    return [
+        line.strip()
+        for line in p.read_text(encoding="utf-8").splitlines()
+        if line.strip() and not line.strip().startswith("#")
+    ]
+
+
+def load_waivers(path):
+    entries = []
+    errors = []
+    for idx, line in enumerate(read_entries(path), 1):
+        parts = [part.strip() for part in line.split("|")]
+        if len(parts) != 4 or not all(parts):
+            errors.append(f"第 {idx} 条：需要 4 段（规则 | 理由 | 批准人 | 到期日）")
+            continue
+        pattern, reason, approver, expiry = parts
+        try:
+            expiry_date = datetime.date.fromisoformat(expiry)
+        except ValueError:
+            errors.append(f"第 {idx} 条：到期日应为 YYYY-MM-DD")
+            continue
+        if expiry_date < datetime.date.today():
+            errors.append(f"第 {idx} 条：豁免已于 {expiry} 过期")
+            continue
+        entries.append(
+            {
+                "pattern": pattern,
+                "reason": reason,
+                "approver": approver,
+                "expiry": expiry,
+            }
+        )
+    return entries, errors
+
+
+def coverage(path):
+    p = pathlib.Path(path)
+    if not p.exists():
+        return {"line": 0.0, "branch": 0.0, "mcdc": 0.0}
+    data = json.loads(p.read_text(encoding="utf-8"))
+    for entry in data.get("data", []):
+        for item in entry.get("files", []):
+            if item.get("filename", "").endswith("src/gateway_log.c"):
+                summary = item["summary"]
+                return {
+                    "line": summary.get("lines", {}).get("percent", 0.0),
+                    "branch": summary.get("branches", {}).get("percent", 0.0),
+                    "mcdc": summary.get("mcdc", {}).get("percent", 0.0),
+                }
+    return {"line": 0.0, "branch": 0.0, "mcdc": 0.0}
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("root", help="项目根目录")
+    parser.add_argument("--full", default="build/coverage-full-report.json")
+    parser.add_argument("--partial", default="build/coverage-partial-report.json")
+    parser.add_argument(
+        "--level", default="", help="门禁等级 A/B/C/D，默认取 quality-gates.json"
+    )
+    args = parser.parse_args()
+
+    root = pathlib.Path(args.root).resolve()
+    config = json.loads((root / "quality-gates.json").read_text(encoding="utf-8"))
+    level = args.level or config.get("default", "B")
+    if level not in config["levels"]:
+        sys.exit(f"未知门禁等级：{level}（可选 {', '.join(config['levels'])}）")
+    threshold = config["levels"][level]
+
+    findings = read_entries(root / "build" / "findings.txt")
+    baseline = set(read_entries(root / "baseline" / "findings.baseline"))
+    waivers, waiver_errors = load_waivers(root / "baseline" / "waivers.txt")
+
+    def is_waived(finding):
+        return any(w["pattern"] in finding for w in waivers)
+
+    candidates = [f for f in findings if f not in baseline]
+    waived = [f for f in candidates if is_waived(f)]
+    remaining = [f for f in candidates if not is_waived(f)]
+
+    out = root / "build" / "new-findings.txt"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text("\n".join(remaining) + ("\n" if remaining else ""), encoding="utf-8")
+
+    driver = (root / "tests" / "driver.c").read_text(encoding="utf-8")
+    tc_count = driver.count("/* TC-")
+
+    full = coverage(root / args.full)
+    partial = coverage(root / args.partial)
+
+    gate_pass = (
+        not waiver_errors
+        and not remaining
+        and full["line"] >= threshold["line"]
+        and full["branch"] >= threshold["branch"]
+        and full["mcdc"] >= threshold["mcdc"]
+    )
+
+    for error in waiver_errors:
+        print(f"豁免校验失败：{error}", file=sys.stderr)
+
+    values = {
+        "LEVEL": level,
+        "TH_LINE": threshold["line"],
+        "TH_BRANCH": threshold["branch"],
+        "TH_MCDC": threshold["mcdc"],
+        "COVER_LINE": f"{full['line']:.2f}",
+        "COVER_BRANCH": f"{full['branch']:.2f}",
+        "COVER_MCDC": f"{full['mcdc']:.2f}",
+        "PARTIAL_LINE": f"{partial['line']:.2f}",
+        "PARTIAL_BRANCH": f"{partial['branch']:.2f}",
+        "PARTIAL_MCDC": f"{partial['mcdc']:.2f}",
+        "FINDINGS_COUNT": len(findings),
+        "BASELINE_COUNT": len(baseline),
+        "WAIVER_COUNT": len(waivers),
+        "WAIVED_COUNT": len(waived),
+        "WAIVER_ERRORS": len(waiver_errors),
+        "NEW_COUNT": len(remaining),
+        "TC_COUNT": tc_count,
+        "GATE_PASS": 1 if gate_pass else 0,
+    }
+    for key, value in values.items():
+        print(f"{key}={value}")
+
+
+if __name__ == "__main__":
+    main()
