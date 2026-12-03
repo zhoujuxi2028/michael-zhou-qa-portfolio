@@ -1,0 +1,100 @@
+name: Static Analysis & Coverage Lab CI
+
+# 代码级质量验证门禁：严格告警静态分析 + 语句/分支/MC-DC 覆盖率
+# 工具链版本固定在 ubuntu-24.04 的 clang/llvm 18，与 baseline/findings.baseline 绑定；
+# 升级编译器前需重新评审并刷新基线（见 baseline/findings.baseline 头部说明）。
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, "feat/*", "chore/*", "test/*", "feature/*"]
+    paths:
+      - "projects/quality/static-analysis-coverage-lab/**"
+      - ".github/workflows/static-analysis-ci.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "projects/quality/static-analysis-coverage-lab/**"
+      - ".github/workflows/static-analysis-ci.yml"
+
+concurrency:
+  group: static-analysis-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: projects/quality/static-analysis-coverage-lab
+
+env:
+  LLVM_MAJOR: "18"
+
+jobs:
+  static-analysis:
+    name: Static Analysis & Coverage / Gate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install pinned toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            "clang-${LLVM_MAJOR}" "llvm-${LLVM_MAJOR}" "libclang-rt-${LLVM_MAJOR}-dev" cppcheck
+          echo "/usr/lib/llvm-${LLVM_MAJOR}/bin" >> "$GITHUB_PATH"
+
+      - name: Toolchain versions
+        run: |
+          clang --version | head -1
+          llvm-cov --version | head -1
+          cppcheck --version
+
+      - name: Static analysis
+        run: bash scripts/analyze.sh
+
+      - name: Coverage (full)
+        run: bash scripts/cover.sh full
+
+      - name: Gate (no new findings, coverage threshold)
+        run: bash scripts/gate.sh
+
+      # AC-3：partial 用例集必须出现可解释缺口，防止「覆盖率永远是 100%」的自欺
+      - name: Coverage gap guard (partial)
+        run: |
+          bash scripts/cover.sh partial
+          python3 - <<'PY'
+          import json
+          import sys
+
+          with open("build/coverage-partial-report.json", encoding="utf-8") as f:
+              data = json.load(f)
+
+          summary = None
+          for entry in data.get("data", []):
+              for item in entry.get("files", []):
+                  if item.get("filename", "").endswith("src/gateway_log.c"):
+                      summary = item["summary"]
+          if summary is None:
+              sys.exit("未找到 src/gateway_log.c 的覆盖率数据")
+
+          line = summary.get("lines", {}).get("percent", 0.0)
+          mcdc = summary.get("mcdc", {}).get("percent", 0.0)
+          print(f"partial: line={line:.2f}% mcdc={mcdc:.2f}%")
+
+          if not (line < 90 and mcdc < 75):
+              sys.exit("partial 模式未出现预期缺口，用例集可能被意外补全")
+          PY
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: static-analysis-report
+          path: |
+            projects/quality/static-analysis-coverage-lab/build/*.txt
+            projects/quality/static-analysis-coverage-lab/build/*.json
+          retention-days: 14
+          if-no-files-found: warn

@@ -32,6 +32,7 @@ Test automation, performance testing, and DevOps demonstration projects.
 | [performance-testing-platform](./projects/platform/performance-testing-platform/) | k6 + JMeter 容量测试、瓶颈定位和观测 | [容量报告](./projects/platform/performance-testing-platform/docs/qa/reports/capacity/capacity-report.md) · `cd projects/platform/performance-testing-platform && npm ci && npm run capacity:test` |
 | [playwright-demo](./projects/functional/playwright-demo/) | 38 个 UI/API/视觉/无障碍测试；配置含 3 个桌面引擎和 2 个移动项目 | [测试报告说明](./projects/functional/playwright-demo/docs/qa/test-cases/TEST_REPORT.md) · [当前 CI](./.github/workflows/playwright-ci.yml) |
 | [diagnostics-log-triage-lab](./projects/automotive/diagnostics-log-triage-lab/) | 汽车诊断日志的异常识别、聚类和分诊 | [项目入口与验证命令](./projects/automotive/diagnostics-log-triage-lab/README.md) |
+| [static-analysis-coverage-lab](./projects/quality/static-analysis-coverage-lab/) | 静态分析闭环（基线/豁免/增量门禁）+ 语句/分支/MC-DC 覆盖率 | [报告](./projects/quality/static-analysis-coverage-lab/docs/qa/reports/static-coverage-report.md) · `bash scripts/gate.sh` |
 
 下方分类表保留完整项目目录；以上摘要不替代各项目报告和限制说明。
 
@@ -60,6 +61,12 @@ Test automation, performance testing, and DevOps demonstration projects.
 | [sql-testing-demo](./projects/database/sql-testing-demo/) | SQL & PL/pgSQL Testing — FastWare WMS scenario (32 tests: CRUD + queries + constraints + procedures + transactions) | PostgreSQL, psycopg3, testcontainers, pytest |
 | [ivi-integration-lab](./projects/automotive/ivi-integration-lab/) | IVI 车载集成验证实验室 — CAN bus 3节点仿真 + ECU 刷写 + 质量门禁 (65 tests: unit + smoke + integration + regression) | Python, pytest, python-can, cantools |
 | [diagnostics-log-triage-lab](./projects/automotive/diagnostics-log-triage-lab/) | 汽车诊断与 AI 日志分流实验室 — CAN/CAN FD + UDS 合成日志 → 异常识别 → 聚类 → P1/P2 分流 → pytest 回归模板 (167 tests: 163 unit + 4 integration) | Python, pytest, scikit-learn, FastAPI |
+
+### 代码级质量 (Code-level Quality)
+
+| Project | Description | Tech Stack |
+|---------|-------------|------------|
+| [static-analysis-coverage-lab](./projects/quality/static-analysis-coverage-lab/) | 静态分析闭环（规则集 → 基线 → 新增拦截 → 误报豁免）+ 结构覆盖率（语句/分支/MC-DC；18 用例，full 100% / partial 缺口对照） | C, clang, llvm-cov, cppcheck |
 
 ### 平台测试 (Platform Testing)
 
@@ -127,6 +134,8 @@ Test automation, performance testing, and DevOps demonstration projects.
 - **Test Automation | 测试自动化**: Cypress, Playwright, Selenium, Pytest
 - **API Testing | API测试**: Postman, Newman
 - **Security Testing | 安全测试**: OWASP ZAP, Nessus, DAST, OWASP Top 10 2021
+- **Static Analysis | 静态分析**: clang 严格告警, cppcheck, 基线/豁免/增量门禁
+- **Structural Coverage | 结构覆盖率**: 语句 / 分支 / MC-DC（llvm-cov）
 - **Performance Testing | 性能测试**: k6, JMeter, Load/Stress/Spike Testing
 - **CI/CD**: GitHub Actions, Docker
 - **Cloud/K8S | 云原生**: Kubernetes, HPA, Chaos Mesh
@@ -156,6 +165,7 @@ Test automation, performance testing, and DevOps demonstration projects.
 | `ivi-integration-ci.yml` | ivi-integration-lab | Push/PR | IVI Integration Lab CI: lint → unit tests → smoke → integration → regression (65 tests, Python 3.11/3.12 matrix) |
 | `diag-log-triage-ci.yml` | diagnostics-log-triage-lab | Push/PR | Diagnostics Log Triage CI: code quality ∥ unit tests → integration → demo (167 tests, Python 3.11/3.12 matrix) |
 | `av-testing-ci.yml` | av-testing-demo | Push/PR | AV Testing Demo CI: unit tests (19, bundled ffmpeg) |
+| `static-analysis-ci.yml` | static-analysis-coverage-lab | Push/PR | Static Analysis & Coverage CI: 严格告警 + 基线/豁免门禁 + 行/分支/MC-DC 覆盖率（clang/llvm 18 固定版本） |
 | `vibe-testing-ci.yml` | vibe-testing-demo | Push/PR | Vibe Testing CI：基线 + 覆盖率 + 生成用例 v1 (7) + 精确 mutant + 断言守卫 + 自愈 v2 (7)，不调用 AI |
 | `playwright-ci.yml` | playwright-demo | Push/PR | Playwright Demo CI: Chromium E2E/API/visual/a11y (38 tests) |
 | `api-testing-ci.yml` | api-testing-demo | Push/PR | Validate Postman collections → Newman tests (316 assertions) |
@@ -191,6 +201,7 @@ Test automation, performance testing, and DevOps demonstration projects.
 | k8s-auto-testing-platform | kubectl, Kubernetes cluster | docker.com/kubernetes |
 | performance-testing-platform | k6, JMeter | `brew install k6 jmeter` (macOS) |
 | microservice-testing-platform | Redis (Docker) | `docker compose up` 自动拉取 |
+| static-analysis-coverage-lab | clang 18 / llvm-cov / cppcheck（可选） | macOS: `xcode-select --install`；Ubuntu: `apt install clang-18 llvm-18 libclang-rt-18-dev cppcheck` |
 
 ### 端口占用
 
