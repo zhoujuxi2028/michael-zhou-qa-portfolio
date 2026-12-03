@@ -68,3 +68,4 @@ AC-6  README 与报告显式声明「等价工具链演练，非 Testbed/Klocwor
 |------|------|------|--------|
 | 2026-12-03 | 初始化 | 创建 QUAL 台账，录入 QUAL-REQ-001~005，关联 Issue #984 | Michael Zhou |
 | 2026-12-03 | 新增 | 录入 QUAL-REQ-006（交付物链条）、QUAL-REQ-007（分级门禁与豁免治理） | Michael Zhou |
+| 2026-12-03 | 关闭 | PR #985 合并，Issue #984 关闭；7 条需求全部 Verified | Michael Zhou |

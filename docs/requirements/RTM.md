@@ -79,9 +79,9 @@
 | QUAL-REQ-002 | 结构覆盖率：语句 / 分支 / MC/DC 可分别量化 | P1 | [#984](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/984) | ✅ 完成 | driver 18 用例 | 阶段 5 待补 | full：行 100% / MC/DC 100%；partial：行 63.64% / MC/DC 0% |
 | QUAL-REQ-003 | 质量门禁：新增问题 = 0 且覆盖率达标 | P1 | [#984](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/984) | ✅ 完成 | gate 通过 + 新增缺陷拦截 + 阈值拦截 | 阶段 5 待补 | 三条路径均实测 |
 | QUAL-REQ-004 | 报告与口径：定级、未覆盖分析、豁免理由、边界声明 | P1 | [#984](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/984) | ✅ 完成 | — | — | 报告含 D1–D5 处置与工具映射 |
-| QUAL-REQ-005 | Linux CI：固定 clang/llvm 版本，跑 analyze + gate | P2 | [#984](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/984) | ✅ 完成 | — | static-analysis-ci.yml | Ubuntu 24.04 + clang 18.1.3 + cppcheck 2.13 实测通过；GitHub Actions 首跑待 PR |
-| QUAL-REQ-006 | 测评交付物链条：测试计划、用例文档、缺陷台账、项目内 RTM | P1 | [#984](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/984) | ✅ 完成 | TC-001~018 | — | 计划/用例/台账/RTM 四件套互链 |
-| QUAL-REQ-007 | 分级门禁（A/B/C/D）与豁免治理（格式/期限） | P1 | [#984](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/984) | ✅ 完成 | 门禁等级与豁免正反例 | static-analysis-ci.yml | 缺理由/过期均实测拦截 |
+| QUAL-REQ-005 | Linux CI：固定 clang/llvm 版本，跑 analyze + gate | P2 | [#984](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/984) | ✅ 完成 | — | static-analysis-ci.yml | 本地容器 + GitHub Actions（PR #985，20s）均通过 |
+| QUAL-REQ-006 | 测评交付物链条：测试计划、用例文档、缺陷台账、项目内 RTM | P1 | [#984](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/984) | ✅ 完成 | TC-001~018 | — | 四件套互链；PR #985 合入 |
+| QUAL-REQ-007 | 分级门禁（A/B/C/D）与豁免治理（格式/期限） | P1 | [#984](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/984) | ✅ 完成 | 门禁等级与豁免正反例 | static-analysis-ci.yml | 缺理由/过期均实测拦截；PR #985 合入 |
 
 ---
 
@@ -180,6 +180,7 @@
 | v1.2 | 2026-12-03 | 新增 FR-QUAL 5 条需求（Issue #984）；覆盖度汇总由 24 条更新为 29 条 | Michael Zhou |
 | v1.3 | 2026-12-03 | QUAL-REQ-005 转 ✅（Ubuntu 24.04 + clang 18.1.3 实测）；FR-QUAL 覆盖度 100%，合计 72% | Michael Zhou |
 | v1.4 | 2026-12-03 | 新增 QUAL-REQ-006/007（交付物链条、分级门禁与豁免治理）；FR-QUAL 7/7，合计 31 条 74% | Michael Zhou |
+| v1.5 | 2026-12-03 | FR-QUAL 全部 Verified：PR #985 合并，Issue #984 关闭 | Michael Zhou |
 
 ---
 

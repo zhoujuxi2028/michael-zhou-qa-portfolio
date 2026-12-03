@@ -9,7 +9,7 @@
 
 测试能力通常只被看到"功能验证"那一半。军工第三方测评里另一半同样吃重：文档审查、静态分析、代码审查、结构覆盖率、缺陷归零与评审闭环。这个实验室把后半段做成可运行证据——面试时不是"我了解静态分析"，而是"一条命令给你看结论，以及结论怎么来的"。
 
-> 需求登记：Issue [#984](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/984) ｜ 项目台账 [QUAL-REQ](docs/requirements/req-register.md) ｜ Portfolio 台账 PREQ-022
+> 需求登记：Issue [#984](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/984) ｜ 项目台账 [QUAL-REQ](docs/requirements/req-register.md) ｜ Portfolio 台账 PREQ-022 ｜ **PR [#985](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/pull/985) 已合并（2026-12-03）**
 
 ## 快速开始
 
