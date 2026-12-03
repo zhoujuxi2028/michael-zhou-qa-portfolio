@@ -31,12 +31,15 @@ bash scripts/inject-defect.sh              # 缺陷注入演练：注入 → 拦
 ### 本地复现 CI（Linux）
 
 ```bash
-bash scripts/verify-linux.sh
+bash scripts/verify-linux.sh                # 首次自动构建工具链镜像，之后秒起
+bash scripts/verify-linux.sh --rebuild      # 强制重建工具链镜像
 # 网络需要代理时
 HTTP_PROXY=http://<proxy-ip>:7890 bash scripts/verify-linux.sh
 ```
 
-在 Ubuntu 24.04 容器里安装固定版本工具链（clang/llvm 18 + cppcheck），跑完静态分析、full 覆盖率、门禁与 partial 缺口守护，输出 `LOCAL LINUX VERIFY: PASS`。
+在 Ubuntu 24.04 容器里跑静态分析、full 覆盖率、门禁与 partial 缺口守护，输出 `LOCAL LINUX VERIFY: PASS`。
+
+工具链（clang/llvm 18 + cppcheck）装在本地镜像 `static-analysis-coverage-lab:verify-llvm18` 里（见 `scripts/Dockerfile.verify`），**只在首次构建时下载**；改了 Dockerfile、`LLVM_MAJOR` 或 `APT_MIRROR` 后用 `--rebuild` 重建。
 
 不覆盖 GitHub Actions 专有部分（checkout、artifact 上传、paths/concurrency 触发），这些由 CI 首跑验证。
 
