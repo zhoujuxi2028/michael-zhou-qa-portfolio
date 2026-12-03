@@ -28,11 +28,12 @@ bash scripts/gate.sh             # 门禁：新增=0 且覆盖率达标
 
 | 指标 | 结果 |
 |------|------|
-| 静态问题（含 4 处演示注入缺陷） | 4 条，0 误报，0 豁免 |
+| 静态问题（含 4 个演示注入缺陷） | 6 条（clang 4 + cppcheck 2，后者为重复检出），0 误报，0 豁免 |
 | 新增问题（相对已评审基线） | 0 条 |
 | 行覆盖 / 分支覆盖 / MC/DC（full） | 100% / 100% / 100% |
 | 行覆盖 / MC/DC（partial，缺 11 条用例） | 63.64% / 0% |
 | 门禁 | GATE PASS（干净状态）；新增缺陷与阈值不达标均实测可拦截 |
+| 跨平台 | macOS（clang 21）+ Ubuntu 24.04（clang 18.1.3 / cppcheck 2.13）结论一致 |
 
 完整分析见 [静态分析与结构覆盖率报告](docs/qa/reports/static-coverage-report.md)；需求与可行性见 [阶段 1 文档](docs/project-management/requirements.md)。
 
@@ -57,7 +58,7 @@ bash scripts/gate.sh             # 门禁：新增=0 且覆盖率达标
 
 ## 后续（阶段 5 收尾）
 
-- [x] Linux CI：固定 clang/llvm 18，跑 analyze + gate（`static-analysis-ci.yml`，待 CI 首跑确认）
+- [x] Linux CI：固定 clang/llvm 18，跑 analyze + gate（`static-analysis-ci.yml`；Ubuntu 24.04 + clang 18.1.3 已本地实测通过，GitHub Actions 首跑随 PR）
 - [x] 根 `README.md` 与 `CLAUDE.md` 注册项目、`proj:quality` label
 - [ ] 需求追溯（RTM）与多配置项回归基线
 

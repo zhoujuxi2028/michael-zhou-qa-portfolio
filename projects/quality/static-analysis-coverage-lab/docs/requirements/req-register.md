@@ -24,7 +24,7 @@
 | QUAL-REQ-002 | [#984](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/984) | 结构覆盖率可量化：语句 / 分支 / MC/DC | FR | P1 | 2026-12-03 | Verified | ✅ AC-2 / AC-3 | `scripts/cover.sh`、`tests/driver.c`（18 用例） |
 | QUAL-REQ-003 | [#984](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/984) | 质量门禁：新增问题 = 0 且覆盖率达标 | FR | P1 | 2026-12-03 | Verified | ✅ AC-1 / AC-4 | `scripts/gate.sh`（通过 + 两种失败路径实测） |
 | QUAL-REQ-004 | [#984](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/984) | 报告与口径：缺陷定级、未覆盖分析、豁免理由、工具边界 | DEMO | P1 | 2026-12-03 | Verified | ✅ AC-5 / AC-6 | `docs/qa/reports/static-coverage-report.md` |
-| QUAL-REQ-005 | [#984](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/984) | Linux CI：固定 clang/llvm 版本，跑 analyze + gate | FR | P2 | 2026-12-03 | In Development | ✅ AC-1 | `.github/workflows/static-analysis-ci.yml`（待首跑） |
+| QUAL-REQ-005 | [#984](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/984) | Linux CI：固定 clang/llvm 版本，跑 analyze + gate | FR | P2 | 2026-12-03 | Verified | ✅ AC-1 | `.github/workflows/static-analysis-ci.yml`；Ubuntu 24.04 + clang 18.1.3 已实测 GATE PASS |
 
 **AC 摘要（完整版见 Issue #984）：**
 

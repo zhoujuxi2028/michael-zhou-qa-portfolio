@@ -4,9 +4,10 @@
 |----|------|
 | 被测对象 | `src/gateway_log.c`（网关日志解析与判定，演示用） |
 | 版本 | 分支 `feature/static-analysis-coverage-lab`，首次评审 2026-12-03 |
-| 工具链 | Apple clang 21.0.0、llvm-cov 21.0.0、cppcheck（未安装，本次跳过） |
+| 工具链（macOS） | Apple clang 21.0.0、llvm-cov 21.0.0（无 cppcheck） |
+| 工具链（Linux） | Ubuntu 24.04 容器：clang 18.1.3、llvm-cov 18.1.3、cppcheck 2.13.0 |
 | 规则集 | 编译器 12 项严格告警 + cppcheck `warning,style,portability` |
-| 结论 | 静态度量通过（0 条新增）；full 用例集行覆盖 100%、MC/DC 100% |
+| 结论 | 两套环境结论一致：门禁通过（0 条新增）；full 用例集行覆盖 100%、MC/DC 100% |
 
 > **边界声明**：本报告是等价工具链演练（clang/llvm-cov），不是 Testbed（LDRA）或 Klocwork 的实操记录，也不是军工测评交付物。标准条款仅作方法对照，不引用原文。
 
@@ -18,8 +19,8 @@
 |----|------|------|:---:|----------|
 | D1 | 有符号 / 无符号比较（`int` 与 `size_t`） | `gw_parse_severity` 循环条件 | ✅ `-Wsign-compare` | 循环变量改 `size_t` |
 | D2 | 浮点字面量隐式截断（`100.5` → `100`） | `gw_clamp_score` | ✅ `-Wliteral-conversion` | 改为整数常量或显式转换 + 注释 |
-| D3 | 未使用变量 | `gw_risk_score` 的 `legacy_mode` | ✅ `-Wunused-variable` | 删除 |
-| D4 | 有符号左移溢出（`1 << 31`） | `gw_mask_bit` | ✅ `-Wshift-sign-overflow` | 改 `1u << 31` |
+| D3 | 未使用变量 | `gw_risk_score` 的 `legacy_mode` | ✅ clang `-Wunused-variable` + cppcheck `unreadVariable` | 删除 |
+| D4 | 有符号左移溢出（`1 << 31`） | `gw_mask_bit` | ✅ clang `-Wshift-sign-overflow` + cppcheck `shiftTooManyBitsSigned` | 改 `1u << 31` |
 | D5 | `strlen` 前未检查 `NULL` | `gw_parse_severity` 首行 | ❌ 工具均未报 | 增加 `if (line == NULL) return -1;` |
 
 **D5 是本报告最重要的结论**：编译器与 cppcheck 都沉默，问题由人工代码审查发现。静态分析降低漏检概率，但不替代审查——这正对应测评流程里"静态分析"与"代码审查"是两个独立活动的原因。
@@ -40,8 +41,8 @@
 
 | 指标 | 值 |
 |------|-----|
-| 原始告警 | 4 条（3 条来自 `-Wconversion` 族，1 条来自 `-Wunused-variable`） |
-| 归一化后问题 | 4 条 |
+| 原始告警 | 6 条（clang 4 条 + cppcheck 2 条） |
+| 归一化后问题 | 6 条，对应 4 个唯一缺陷（cppcheck 2 条是 D3/D4 的重复检出） |
 | 误报 | 0 条 |
 | 豁免 | 0 条（豁免需理由，见 `baseline/waivers.txt`） |
 | 新增（相对基线） | 0 条 |
@@ -56,6 +57,16 @@
 | 准入 | 只有评审通过的问题才写入 `baseline/findings.baseline` | 基线是"已接受"，不是"已忽略" |
 | 豁免 | `baseline/waivers.txt` 必须写理由、批准人、日期 | 误报与风险接受可追溯 |
 | 门禁 | 新增问题数 = 当前 − 基线 − 豁免，必须为 0 | 增量质量不倒退 |
+
+### 2.4 跨工具一致性（同一缺陷的两份证据）
+
+| 缺陷 | clang 18 / 21 | cppcheck 2.13 | 结论 |
+|------|---------------|---------------|------|
+| D3 未使用变量 | `-Wunused-variable` | `unreadVariable` | 同一行同一变量，重复检出 |
+| D4 左移溢出 | `-Wshift-sign-overflow` | `shiftTooManyBitsSigned` | 同一行，重复检出 |
+| D1 / D2 | 有 | 未检出 | 规则子集差异：编译器类型规则更细 |
+
+两个工具**互补而非互替**：D1/D2 只有编译器报，cppcheck 的强项在可移植性与未使用变量。测评里"工具组合"的意义就在这里，单一工具会漏。
 
 ## 三、结构覆盖率
 
@@ -114,7 +125,7 @@
 
 1. 单模块、单语言，未覆盖多配置项、多版本并行与回归基线管理。
 2. 未验证 Linux CI 上的完整链路（阶段 5 补）。
-3. cppcheck 未安装，本次只有编译器规则；真实项目应叠加编码规范规则包。
+3. cppcheck 已在 Linux 环境执行；macOS 本机无 cppcheck，基线按两套规则的并集维护（见 `baseline/findings.baseline` 头部）。
 4. 覆盖率阈值未按安全关键等级分级，示例值不可直接作为交付标准。
 5. 不含需求追溯（RTM），真实测评需要"需求 → 用例 → 结果"双向可追溯。
 

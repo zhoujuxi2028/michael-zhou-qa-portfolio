@@ -67,6 +67,7 @@
 | 5 | 覆盖率低于阈值被拦截 | ✅ `LINE_MIN=101` 时 GATE FAIL |
 | 6 | 报告含缺陷定级、处置、豁免理由 | ✅ 见 `docs/qa/reports/static-coverage-report.md` |
 | 7 | README 声明工具边界 | ✅ 见 README「口径与边界」 |
+| 8 | 跨平台一致（macOS clang 21 / Linux clang 18） | ✅ 两套环境均 GATE PASS，覆盖率同为 100% |
 
 ## 七、风险与对策
 
