@@ -27,8 +27,10 @@ BACKUP="$(mktemp)"
 cp "$SRC" "$BACKUP"
 
 restore() {
-  cp "$BACKUP" "$SRC"
-  rm -f "$BACKUP"
+  if [ -f "$BACKUP" ]; then
+    cp "$BACKUP" "$SRC"
+    rm -f "$BACKUP"
+  fi
 }
 cleanup() {
   if [ "$KEEP" -eq 0 ]; then
