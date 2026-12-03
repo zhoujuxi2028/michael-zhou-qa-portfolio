@@ -16,10 +16,14 @@
 ```bash
 cd projects/quality/static-analysis-coverage-lab
 
-bash scripts/analyze.sh          # 静态分析 → build/findings.txt
-bash scripts/cover.sh full       # 达标用例集：行 100% / MC/DC 100%
-bash scripts/cover.sh partial    # 缺口用例集：对照未覆盖分析
-bash scripts/gate.sh             # 门禁：新增=0 且覆盖率达标
+bash scripts/analyze.sh                    # 静态分析 → build/findings.txt
+bash scripts/cover.sh full                 # 达标用例集（18 条）：行 100% / MC/DC 100%
+bash scripts/cover.sh partial              # 缺口用例集（7 条）：对照未覆盖分析
+bash scripts/gate.sh                       # 门禁（默认 B 级）
+bash scripts/gate.sh --level A             # 按 A 级判定（100% / 100% / 100%）
+bash scripts/report.sh                     # 重写报告事实区块
+bash scripts/report.sh --check             # 校验报告与产物一致（CI 用）
+bash scripts/inject-defect.sh              # 缺陷注入演练：注入 → 拦截 → 恢复
 ```
 
 环境要求：macOS（Xcode Command Line Tools 自带 `llvm-cov`）或 Linux（clang + llvm）。`cppcheck` 可选，缺失时脚本降级并提示。
@@ -40,26 +44,43 @@ HTTP_PROXY=http://<proxy-ip>:7890 bash scripts/verify-linux.sh
 
 | 指标 | 结果 |
 |------|------|
-| 静态问题（含 4 个演示注入缺陷） | 6 条（clang 4 + cppcheck 2，后者为重复检出），0 误报，0 豁免 |
-| 新增问题（相对已评审基线） | 0 条 |
-| 行覆盖 / 分支覆盖 / MC/DC（full） | 100% / 100% / 100% |
-| 行覆盖 / MC/DC（partial，缺 11 条用例） | 63.64% / 0% |
-| 门禁 | GATE PASS（干净状态）；新增缺陷与阈值不达标均实测可拦截 |
+| 缺陷台账 | DEF-001~005：3 条基线接受、1 条风险接受（豁免至 2027-06-30）、1 条 Open（工具漏报） |
+| 新增问题（基线 + 豁免之外） | 0 条 |
+| 行覆盖 / 分支覆盖 / MC-DC（full） | 100% / 100% / 100% |
+| 行覆盖 / MC-DC（partial，7 条用例） | 63.64% / 0% |
+| 门禁 | 默认 B 级 PASS；A 级 PASS；A 级 + partial 产物实测 FAIL |
+| 报告一致性 | `scripts/report.sh --check` 通过，篡改数字即报红 |
+| 演练 | `scripts/inject-defect.sh` 一条命令完成"注入 → 拦截 → 恢复" |
 | 跨平台 | macOS（clang 21）+ Ubuntu 24.04（clang 18.1.3 / cppcheck 2.13）结论一致 |
 
-完整分析见 [静态分析与结构覆盖率报告](docs/qa/reports/static-coverage-report.md)；需求与可行性见 [阶段 1 文档](docs/project-management/requirements.md)。
+完整分析见 [静态分析与结构覆盖率报告](docs/qa/reports/static-coverage-report.md)；计划与用例见 [测试计划](docs/qa/test-plan.md)、[用例索引](docs/qa/test-cases/README.md)；缺陷与追溯见 [缺陷台账](docs/qa/defects/register.md)、[RTM](docs/qa/rtm.md)。
+
+## 交付物一览
+
+| 交付物 | 位置 | 说明 |
+|--------|------|------|
+| 测试计划 | `docs/qa/test-plan.md` | 范围、环境、进入/退出准则、缺陷处置 |
+| 用例索引 | `docs/qa/test-cases/README.md` | TC-001~018，按功能 / MC-DC / 异常分组 |
+| 缺陷台账 | `docs/qa/defects/register.md` | DEF-001~005，含状态、影响、关闭条件 |
+| 需求追溯 | `docs/qa/rtm.md` | 需求 → 用例 → 证据 |
+| 测试报告 | `docs/qa/reports/static-coverage-report.md` | 数字由 `report.sh` 自动生成 |
+| 门禁配置 | `quality-gates.json` | A/B/C/D 四级阈值 |
 
 ## 目录
 
 | 路径 | 内容 |
 |------|------|
-| `src/` | 被测 C 模块（含演示注入缺陷 D1–D4，人工审查缺陷 D5） |
-| `tests/driver.c` | 用例驱动，`--partial` 模式用于演示覆盖率缺口 |
+| `src/` | 被测 C 模块（含演示缺陷 DEF-001~004，人工审查缺陷 DEF-005） |
+| `tests/driver.c` | 用例驱动（TC-001~018），`--partial` 模式演示覆盖率缺口 |
 | `scripts/analyze.sh` | 编译器严格告警 + cppcheck，归一化为可对比的问题标识 |
-| `scripts/cover.sh` | clang source-based coverage，输出语句/分支/MC/DC |
-| `scripts/gate.sh` | 增量门禁（基线 + 豁免 + 覆盖率阈值） |
-| `baseline/` | 已评审基线、豁免记录（豁免必须写理由） |
-| `docs/` | 需求、报告 |
+| `scripts/cover.sh` | clang source-based coverage，输出语句/分支/MC-DC |
+| `scripts/gate.sh` | 分级门禁（`--level`）+ 基线/豁免治理 |
+| `scripts/report.sh` | 从产物生成报告事实区块，`--check` 防漂移 |
+| `scripts/inject-defect.sh` | 缺陷注入演练 |
+| `scripts/lib/facts.py` | 门禁与报告共用的事实计算 |
+| `quality-gates.json` | A/B/C/D 四级覆盖阈值 |
+| `baseline/` | 已评审基线、豁免记录（必须写理由/批准人/到期日） |
+| `docs/` | 计划、用例、缺陷台账、RTM、报告 |
 
 ## 口径与边界
 
@@ -70,12 +91,15 @@ HTTP_PROXY=http://<proxy-ip>:7890 bash scripts/verify-linux.sh
 
 ## 后续（阶段 5 收尾）
 
-- [x] Linux CI：固定 clang/llvm 18，跑 analyze + gate（`static-analysis-ci.yml`；Ubuntu 24.04 + clang 18.1.3 已本地实测通过，GitHub Actions 首跑随 PR）
+- [x] Linux CI：固定 clang/llvm 18，跑 analyze + gate（`static-analysis-ci.yml`）
 - [x] 根 `README.md` 与 `CLAUDE.md` 注册项目、`proj:quality` label
-- [ ] 需求追溯（RTM）与多配置项回归基线
+- [x] 测试计划、用例索引、缺陷台账、项目内 RTM
+- [x] 分级门禁、豁免治理、报告一致性检查、缺陷注入演练
+- [ ] 多配置项 / 版本化回归基线（P2）
 
 ## 已知限制
 
 - 单模块、单语言；未覆盖多版本并行与回归基线管理
-- 覆盖率阈值 90% / 75% 为示例值，真实项目应按软件安全关键等级上调
+- 覆盖率阈值 A/B/C/D 为示例档位，真实项目应按体系规定选取
 - 基线标识含消息文本，编译器升级后需重新评审刷新
+- DEF-005 仍为 Open：保留"工具漏报、人工审查补位"的案例

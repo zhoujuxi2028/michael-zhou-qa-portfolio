@@ -90,7 +90,7 @@
 | sql-testing-demo | [requirements.md](../../projects/database/sql-testing-demo/docs/project-management/requirements.md) | 10 (SQL-01~10) | — | 2026-11-03 |
 | ivi-integration-lab | [requirements.md](../../projects/automotive/ivi-integration-lab/docs/project-management/requirements.md) | — (IVI-01~12) | — | 2026-11-18 |
 | diagnostics-log-triage-lab | [requirements.md](../../projects/automotive/diagnostics-log-triage-lab/docs/project-management/requirements.md) | 15 (DLT-01~15) + 3 Phase 2 | — | 2026-11-18 |
-| static-analysis-coverage-lab | [requirements.md](../../projects/quality/static-analysis-coverage-lab/docs/project-management/requirements.md) | 5 (QUAL-REQ-001~005) | [RTM](RTM.md) | 2026-12-03 |
+| static-analysis-coverage-lab | [requirements.md](../../projects/quality/static-analysis-coverage-lab/docs/project-management/requirements.md) | 7 (QUAL-REQ-001~007) | [RTM](RTM.md) | 2026-12-03 |
 
 ---
 
@@ -108,3 +108,4 @@
 | 2026-11-03 | 新增 | 录入 PREQ-019 (#828)：新建 sql-testing-demo，SQL + PL/pgSQL 测试项目 | Michael Zhou |
 | 2026-11-18 | 新增 | 补登记 PREQ-020 (#837) ivi-integration-lab；录入 PREQ-021 (#838) diagnostics-log-triage-lab；§6 项目入口链接修正为重组后路径 | Michael Zhou |
 | 2026-12-03 | 新增 | 录入 PREQ-022 (#984) static-analysis-coverage-lab（静态分析闭环 + MC/DC 覆盖率，最小骨架）；§6 项目入口新增一行 | Michael Zhou |
+| 2026-12-03 | 补充 | PREQ-022 扩展为完整测评工件：测试计划/用例/缺陷台账/RTM + 分级门禁与豁免治理（QUAL-REQ-006/007） | Michael Zhou |

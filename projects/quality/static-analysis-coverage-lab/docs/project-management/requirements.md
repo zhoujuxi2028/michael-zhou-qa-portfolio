@@ -30,9 +30,17 @@
 | `tests/` | 1 个用例驱动，支持 `full` / `partial` 两种模式（后者用于演示覆盖率缺口） |
 | `scripts/analyze.sh` | 编译器严格告警 + cppcheck（可选），输出归一化 findings |
 | `scripts/cover.sh` | clang source-based coverage，输出语句 / 分支 / MC/DC 报告 |
-| `scripts/gate.sh` | 新增问题 = 0 且覆盖率达标，非 0 退出 |
-| `baseline/` | 已评审基线 + 豁免记录（豁免必须写理由） |
-| `docs/qa/reports/` | 1 份报告：静态分析结果、覆盖率、未覆盖分析、工具映射、限制 |
+| `scripts/gate.sh` | 分级门禁（`--level A/B/C/D`）+ 基线/豁免治理，非 0 退出 |
+| `scripts/report.sh` | 从产物生成报告事实区块，`--check` 检测报告漂移 |
+| `scripts/inject-defect.sh` | 缺陷注入演练：注入 → 拦截 → 恢复 |
+| `scripts/lib/facts.py` | 门禁与报告共用的事实计算（覆盖率/基线/豁免/新增） |
+| `quality-gates.json` | A/B/C/D 四级阈值定义 |
+| `baseline/` | 已评审基线 + 豁免记录（理由/批准人/到期日，过期即失败） |
+| `docs/qa/test-plan.md` | 测试计划：范围、环境、进入/退出准则、缺陷处置 |
+| `docs/qa/test-cases/README.md` | 用例索引 TC-001~018（功能 / MC-DC / 异常） |
+| `docs/qa/defects/register.md` | 缺陷台账 DEF-001~005（状态、影响、关闭条件） |
+| `docs/qa/rtm.md` | 项目内需求追溯矩阵 |
+| `docs/qa/reports/` | 报告：静态分析结果、覆盖率、未覆盖分析、工具映射、限制 |
 
 ## 四、Out of scope（明确不做）
 
@@ -68,12 +76,19 @@
 | 6 | 报告含缺陷定级、处置、豁免理由 | ✅ 见 `docs/qa/reports/static-coverage-report.md` |
 | 7 | README 声明工具边界 | ✅ 见 README「口径与边界」 |
 | 8 | 跨平台一致（macOS clang 21 / Linux clang 18） | ✅ 两套环境均 GATE PASS，覆盖率同为 100% |
+| 9 | 分级门禁生效 | ✅ `--level A` 在 partial 产物下报行/分支/MC-DC 不达标 |
+| 10 | 豁免治理生效 | ✅ 缺理由或到期日过期时 GATE FAIL |
+| 11 | 报告与产物同源 | ✅ 篡改区块数字后 `report.sh --check` 退出 1 |
+| 12 | 缺陷演练可复现 | ✅ `inject-defect.sh` 输出 INJECTION DRILL: PASS |
+| 13 | 交付物链条完整 | ✅ 计划、用例、台账、RTM、报告齐备并互相引用 |
 
 ## 七、风险与对策
 
 | 风险 | 影响 | 对策 |
 |------|------|------|
 | 基线标识含消息文本，编译器升级后漂移 | 门禁误报 | 基线文件注明"版本变更需重新评审刷新"；CI 固定镜像版本 |
-| cppcheck 本机缺失，与 CI 结论不一致 | 本地通过、CI 报红 | 脚本显式提示跳过；阶段 5 在 CI 中固定安装 |
+| cppcheck 本机缺失，与 CI 结论不一致 | 本地通过、CI 报红 | 基线为并集；CI 固定安装 cppcheck 2.13 |
+| 报告数字手写导致漂移 | 报告与实测不符 | 数字由 `report.sh` 生成，CI 跑 `--check` |
+| 豁免长期不复核 | 风险累积 | 豁免必须写到期日，过期由门禁直接拦截 |
 | 公开仓库涉军工措辞 | 合规风险 | 只写通用流程，不贴标准原文，不出现公司/客户名 |
 | 演示缺陷被误读为"能力不足" | 叙事风险 | 缺陷清单表标注"演示注入"，并给出修复建议 |
