@@ -2,8 +2,13 @@
 # 本地复现 CI 门禁：Ubuntu 24.04 + 固定版本 clang/llvm + cppcheck
 #
 # 用法：
-#   bash scripts/verify-linux.sh
+#   bash scripts/verify-linux.sh                  # 首次自动构建工具链镜像，之后秒起
+#   bash scripts/verify-linux.sh --rebuild        # 强制重建工具链镜像
 #   HTTP_PROXY=http://192.168.1.104:7890 bash scripts/verify-linux.sh   # 需要代理时
+#
+# 缓存策略：
+#   - 工具链装在本地镜像 static-analysis-coverage-lab:verify-llvm<MAJOR> 里，只下载一次
+#   - 变更 Dockerfile.verify、LLVM_MAJOR 或 APT_MIRROR 后需 --rebuild
 #
 # 边界：
 #   - CI（.github/workflows/static-analysis-ci.yml）使用 archive.ubuntu.com
@@ -16,50 +21,55 @@ LLVM_MAJOR="${LLVM_MAJOR:-18}"
 LEVEL="${LEVEL:-B}"
 APT_MIRROR="${APT_MIRROR:-http://mirrors.aliyun.com/ubuntu}"
 PROXY="${HTTP_PROXY:-}"
+IMAGE="${VERIFY_IMAGE:-static-analysis-coverage-lab:verify-llvm${LLVM_MAJOR}}"
+
+REBUILD=0
+for arg in "$@"; do
+  case "$arg" in
+    --rebuild) REBUILD=1 ;;
+    -h|--help) sed -n '2,18p' "${BASH_SOURCE[0]}"; exit 0 ;;
+    *) echo "未知参数：${arg}（可用：--rebuild）" >&2; exit 2 ;;
+  esac
+done
 
 command -v docker > /dev/null || {
   echo "需要 Docker（OrbStack / Docker Desktop）" >&2
   exit 2
 }
 
-DOCKER_ARGS=(--rm -v "$ROOT":/w -w /w -e LLVM_MAJOR="$LLVM_MAJOR" -e APT_MIRROR="$APT_MIRROR" -e LEVEL="$LEVEL")
+if [ "$REBUILD" -eq 1 ] || ! docker image inspect "$IMAGE" > /dev/null 2>&1; then
+  echo "== 0/6 构建工具链镜像 ${IMAGE}（仅首次需要，下载数百 MB）"
+  BUILD_ARGS=(--build-arg "LLVM_MAJOR=$LLVM_MAJOR" --build-arg "APT_MIRROR=$APT_MIRROR")
+  if [ -n "$PROXY" ]; then
+    BUILD_ARGS+=(--build-arg "HTTP_PROXY=$PROXY" --build-arg "HTTPS_PROXY=$PROXY")
+    echo "使用代理：$PROXY"
+  fi
+  docker build -t "$IMAGE" -f "$ROOT/scripts/Dockerfile.verify" "${BUILD_ARGS[@]}" "$ROOT/scripts"
+else
+  echo "== 0/6 命中工具链镜像 ${IMAGE}（重建用 --rebuild）"
+fi
+
+DOCKER_ARGS=(--rm -v "$ROOT":/w -w /w -e LLVM_MAJOR="$LLVM_MAJOR" -e LEVEL="$LEVEL")
 if [ -n "$PROXY" ]; then
   DOCKER_ARGS+=(-e HTTP_PROXY="$PROXY" -e HTTPS_PROXY="$PROXY")
-  echo "使用代理：$PROXY"
 fi
 
-docker run "${DOCKER_ARGS[@]}" ubuntu:24.04 bash -c '
+docker run "${DOCKER_ARGS[@]}" "$IMAGE" bash -c '
 set -euo pipefail
 
-APT_OPTS=()
-if [ -n "${HTTP_PROXY:-}" ]; then
-  APT_OPTS=(-o Acquire::http::Proxy="$HTTP_PROXY" -o Acquire::https::Proxy="$HTTP_PROXY")
-fi
-
-echo "== 1/7 配置镜像源"
-sed -i "s|http://archive.ubuntu.com/ubuntu|$APT_MIRROR|g; s|http://security.ubuntu.com/ubuntu|$APT_MIRROR|g" \
-  /etc/apt/sources.list.d/ubuntu.sources
-
-echo "== 2/7 安装固定版本工具链"
-apt-get "${APT_OPTS[@]}" update -qq
-DEBIAN_FRONTEND=noninteractive apt-get "${APT_OPTS[@]}" install -y -qq --no-install-recommends \
-  "clang-$LLVM_MAJOR" "llvm-$LLVM_MAJOR" "libclang-rt-$LLVM_MAJOR-dev" cppcheck
-
-export PATH="/usr/lib/llvm-$LLVM_MAJOR/bin:$PATH"
-
-echo "== 3/7 版本"
+echo "== 1/6 版本"
 clang --version | head -1
 llvm-cov --version | head -1
 cppcheck --version
 
-echo "== 4/7 静态分析"
+echo "== 2/6 静态分析"
 bash scripts/analyze.sh
 
-echo "== 5/7 覆盖率（full）与门禁（等级 ${LEVEL}）"
+echo "== 3/6 覆盖率（full）与门禁（等级 ${LEVEL}）"
 bash scripts/cover.sh full
 bash scripts/gate.sh --level "$LEVEL"
 
-echo "== 6/7 覆盖率缺口守护（partial）"
+echo "== 4/6 覆盖率缺口守护（partial）"
 bash scripts/cover.sh partial > /dev/null
 python3 - <<"PY"
 import json
@@ -83,9 +93,10 @@ if not (line < 90 and mcdc < 75):
     sys.exit("partial 模式未出现预期缺口，用例集可能被意外补全")
 PY
 
-echo "== 7/7 报告一致性"
+echo "== 5/6 报告一致性"
 bash scripts/report.sh --check --level "$LEVEL"
 
+echo "== 6/6 汇总"
 echo
 echo "LOCAL LINUX VERIFY: PASS"
 '

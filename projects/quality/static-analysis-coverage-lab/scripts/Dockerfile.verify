@@ -1,0 +1,33 @@
+# 本地复现 CI 门禁用的工具链镜像：Ubuntu 24.04 + 固定版本 clang/llvm + cppcheck
+#
+# 目的：把「每次跑 verify-linux.sh 都重新 apt 下载几百 MB」变成「构建一次，之后秒起」。
+# 只在本机使用，不参与 CI；CI 仍在 ubuntu-24.04 runner 上按工作流安装固定版本。
+#
+# 构建由 scripts/verify-linux.sh 自动触发，也可手动：
+#   docker build -t static-analysis-coverage-lab:verify-llvm18 \
+#     --build-arg LLVM_MAJOR=18 \
+#     --build-arg APT_MIRROR=http://mirrors.aliyun.com/ubuntu \
+#     -f scripts/Dockerfile.verify scripts
+
+FROM ubuntu:24.04
+
+ARG LLVM_MAJOR=18
+ARG APT_MIRROR=http://mirrors.aliyun.com/ubuntu
+# 构建期间如需代理：--build-arg HTTP_PROXY=http://host:port
+ARG HTTP_PROXY=""
+ARG HTTPS_PROXY=""
+
+RUN set -eux; \
+    if [ -n "$HTTP_PROXY" ]; then \
+      echo "Acquire::http::Proxy \"$HTTP_PROXY\";" > /etc/apt/apt.conf.d/99proxy; \
+      echo "Acquire::https::Proxy \"${HTTPS_PROXY:-$HTTP_PROXY}\";" >> /etc/apt/apt.conf.d/99proxy; \
+    fi; \
+    sed -i "s|http://archive.ubuntu.com/ubuntu|${APT_MIRROR}|g; \
+            s|http://security.ubuntu.com/ubuntu|${APT_MIRROR}|g" \
+      /etc/apt/sources.list.d/ubuntu.sources; \
+    apt-get update -qq; \
+    DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends \
+      "clang-${LLVM_MAJOR}" "llvm-${LLVM_MAJOR}" "libclang-rt-${LLVM_MAJOR}-dev" cppcheck; \
+    rm -rf /var/lib/apt/lists/*
+
+ENV PATH=/usr/lib/llvm-${LLVM_MAJOR}/bin:$PATH
