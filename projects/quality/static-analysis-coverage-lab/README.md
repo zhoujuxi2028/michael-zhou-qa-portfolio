@@ -24,6 +24,18 @@ bash scripts/gate.sh             # 门禁：新增=0 且覆盖率达标
 
 环境要求：macOS（Xcode Command Line Tools 自带 `llvm-cov`）或 Linux（clang + llvm）。`cppcheck` 可选，缺失时脚本降级并提示。
 
+### 本地复现 CI（Linux）
+
+```bash
+bash scripts/verify-linux.sh
+# 网络需要代理时
+HTTP_PROXY=http://<proxy-ip>:7890 bash scripts/verify-linux.sh
+```
+
+在 Ubuntu 24.04 容器里安装固定版本工具链（clang/llvm 18 + cppcheck），跑完静态分析、full 覆盖率、门禁与 partial 缺口守护，输出 `LOCAL LINUX VERIFY: PASS`。
+
+不覆盖 GitHub Actions 专有部分（checkout、artifact 上传、paths/concurrency 触发），这些由 CI 首跑验证。
+
 ## 当前结果
 
 | 指标 | 结果 |

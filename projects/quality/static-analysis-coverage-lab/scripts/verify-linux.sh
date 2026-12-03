@@ -1,0 +1,87 @@
+#!/usr/bin/env bash
+# 本地复现 CI 门禁：Ubuntu 24.04 + 固定版本 clang/llvm + cppcheck
+#
+# 用法：
+#   bash scripts/verify-linux.sh
+#   HTTP_PROXY=http://192.168.1.104:7890 bash scripts/verify-linux.sh   # 需要代理时
+#
+# 边界：
+#   - CI（.github/workflows/static-analysis-ci.yml）使用 archive.ubuntu.com
+#   - 本脚本默认走国内镜像（APT_MIRROR）以避免限速，只做本地预演，不改变 CI 行为
+#   - 不覆盖 GitHub Actions 专有部分：checkout、artifact 上传、paths/concurrency 触发
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+LLVM_MAJOR="${LLVM_MAJOR:-18}"
+APT_MIRROR="${APT_MIRROR:-http://mirrors.aliyun.com/ubuntu}"
+PROXY="${HTTP_PROXY:-}"
+
+command -v docker > /dev/null || {
+  echo "需要 Docker（OrbStack / Docker Desktop）" >&2
+  exit 2
+}
+
+DOCKER_ARGS=(--rm -v "$ROOT":/w -w /w -e LLVM_MAJOR="$LLVM_MAJOR" -e APT_MIRROR="$APT_MIRROR")
+if [ -n "$PROXY" ]; then
+  DOCKER_ARGS+=(-e HTTP_PROXY="$PROXY" -e HTTPS_PROXY="$PROXY")
+  echo "使用代理：$PROXY"
+fi
+
+docker run "${DOCKER_ARGS[@]}" ubuntu:24.04 bash -c '
+set -euo pipefail
+
+APT_OPTS=()
+if [ -n "${HTTP_PROXY:-}" ]; then
+  APT_OPTS=(-o Acquire::http::Proxy="$HTTP_PROXY" -o Acquire::https::Proxy="$HTTP_PROXY")
+fi
+
+echo "== 1/6 配置镜像源"
+sed -i "s|http://archive.ubuntu.com/ubuntu|$APT_MIRROR|g; s|http://security.ubuntu.com/ubuntu|$APT_MIRROR|g" \
+  /etc/apt/sources.list.d/ubuntu.sources
+
+echo "== 2/6 安装固定版本工具链"
+apt-get "${APT_OPTS[@]}" update -qq
+DEBIAN_FRONTEND=noninteractive apt-get "${APT_OPTS[@]}" install -y -qq --no-install-recommends \
+  "clang-$LLVM_MAJOR" "llvm-$LLVM_MAJOR" "libclang-rt-$LLVM_MAJOR-dev" cppcheck
+
+export PATH="/usr/lib/llvm-$LLVM_MAJOR/bin:$PATH"
+
+echo "== 3/6 版本"
+clang --version | head -1
+llvm-cov --version | head -1
+cppcheck --version
+
+echo "== 4/6 静态分析"
+bash scripts/analyze.sh
+
+echo "== 5/6 覆盖率（full）与门禁"
+bash scripts/cover.sh full
+bash scripts/gate.sh
+
+echo "== 6/6 覆盖率缺口守护（partial）"
+bash scripts/cover.sh partial > /dev/null
+python3 - <<"PY"
+import json
+import sys
+
+with open("build/coverage-partial-report.json", encoding="utf-8") as f:
+    data = json.load(f)
+
+summary = None
+for entry in data.get("data", []):
+    for item in entry.get("files", []):
+        if item.get("filename", "").endswith("src/gateway_log.c"):
+            summary = item["summary"]
+if summary is None:
+    sys.exit("未找到 src/gateway_log.c 的覆盖率数据")
+
+line = summary.get("lines", {}).get("percent", 0.0)
+mcdc = summary.get("mcdc", {}).get("percent", 0.0)
+print(f"partial: line={line:.2f}% mcdc={mcdc:.2f}%")
+if not (line < 90 and mcdc < 75):
+    sys.exit("partial 模式未出现预期缺口，用例集可能被意外补全")
+PY
+
+echo
+echo "LOCAL LINUX VERIFY: PASS"
+'
