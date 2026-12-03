@@ -120,6 +120,8 @@ python3 -m venv venv && source venv/bin/activate
 
 ### ⚠️ Commit Subject 长度硬上限：72 字符（Cloud Agent 必读）
 
+**合并策略（PDEF-031 / #981）**：仓库**仅允许 squash merge**，squash commit 标题 = **PR 标题**。`Commit Guard` 对所有 PR 校验 PR 标题（格式 / ≤ 72 / 无句号）；`copilot/*` 分支跳过逐 commit 校验（`Initial plan` 等平台自动 commit 不再阻塞），其他分支仍逐 commit 校验。**Copilot PR 标题不合规时，直接改 PR 标题即可重跑，无需 force-push。**
+
 `Commit Guard` workflow 强制校验 subject ≤ 72 字符，违规直接 PR 红灯阻塞合并。
 
 | 提交路径 | 是否触发 Husky 客户端防线 | 兜底 |
@@ -216,7 +218,7 @@ All workflows are in root `.github/workflows/` (GitHub ignores subdirectory work
 | `codeql-analysis.yml` | repository (JS+Python) | CodeQL Analysis: 代码语义漏洞扫描 (XSS, SQLi, path traversal) |
 | `security-scan.yml` | cicd-demo | Security / Scan: Trivy fs + Docker + IaC + npm audit → SARIF |
 | `repo-meta-ci.yml` | repository root | PR 级轻量 lint（docs / workflow / JSON / shell / Markdown links）+ actionlint 语义检查 |
-| `commit-guard.yml` | repository | Conventional Commits 格式校验 + secret scan CI 兜底（绕过 pre-push hook 时的安全网） |
+| `commit-guard.yml` | repository | PR 标题 + Conventional Commits 格式校验（`copilot/*` 仅校验标题）+ secret scan CI 兜底 |
 | `setup-labels.yml` | repository | 手动触发：一键创建/更新 18 个 `proj:xxx` labels |
 | `copilot-setup-steps.yml` | repository | 预热 Node.js/Python 依赖缓存供 Copilot 使用 |
 

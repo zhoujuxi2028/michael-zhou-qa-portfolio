@@ -81,6 +81,7 @@
 | PDEF-028 | [#972](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/972) | Playwright 三浏览器历史结果被描述为当前 CI 结果，当前 workflow 实际只运行 Chromium（OPT-053） | Playwright / CI 文档 | P2 | 2026-12-01 | README / DESIGN §7.1 / TEST_REPORT 改为「当前 CI 仅 Chromium，三浏览器为 2026-03-15 历史运行」，与 `playwright-ci.yml` 一致 | PR #973 `663c8a24` + Batch E 收口 PR |
 | PDEF-029 | [#972](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/972) | SID IAM、Playwright 快速开始路径未反映 `projects/` 目录，根 README 使用占位路径（OPT-054） | 仓库级 / 快速开始文档 | P2 | 2026-12-01 | 快速开始改为 `projects/` 实际路径与锁文件安装；已核对 `cd` 路径均存在 | PR #973 `663c8a24` + Batch E 收口 PR |
 | PDEF-030 | [#972](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/972) | QUALITY-METRICS 的历史数据被标记为当前状态，维护频率声明无对应自动化（OPT-055） | 仓库级 / 质量指标文档 | P2 | 2026-12-01 | 标注为截至 2026-05-25 的历史快照并撤销每周刷新声明；自动化另列 OPT-056 / #976 | PR #973 `663c8a24` + Batch E 收口 PR |
+| PDEF-031 | [#981](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/981) | Copilot 平台自动 commit（`Initial plan` 等）使 PR #979 `Commit Guard` 报红；PR #980 docs-only 跳过校验，`Initial plan (#980)` 进入 main；PDEF-019 同模式第四次 | 仓库级 / CI + 仓库设置 | P2 | 2026-12-03 | Commit Guard 改校验 PR 标题（copilot/* 跳过逐 commit）、移除 paths-ignore；仓库仅允许 squash 且标题取 PR 标题 | Issue #981 / [RCA](../postmortems/RCA-2026-12-03-PDEF-031-copilot-platform-commits.md) |
 
 ---
 
@@ -91,7 +92,7 @@
 | 模式 | 触发次数（本季度） | 季度 | 关联 Defect IDs | 关联 Postmortem | 状态 |
 |------|--------------------|------|-----------------|-----------------|------|
 | Markdown 断链（相对路径错误） | 3 | 2026-Q2 | PDEF-001、PDEF-004（label-strategy）、PDEF-005 | [RCA-PDEF-005](../postmortems/RCA-2026-05-26-PDEF-005-rca-broken-links.md)（含模式分析） | 🟡 AI-1/2 待落地（本地检查工具缺失） |
-| Copilot commit subject 超 72 字符 | **3 次跨季度累计** | Q2–Q4 2026 | DEF-022、PDEF-003、PDEF-019 | [RCA-PDEF-019](../postmortems/RCA-2026-11-04-PDEF-019-copilot-commit-subject-length.md) | 🔴 已触发专项 AI：评估 GitHub Push Ruleset 服务端校验（AI-2） |
+| Copilot commit subject 不合规（超长 / 平台自动 commit） | **4 次跨季度累计** | Q2–Q4 2026 | DEF-022、PDEF-003、PDEF-019、PDEF-031 | [RCA-PDEF-019](../postmortems/RCA-2026-11-04-PDEF-019-copilot-commit-subject-length.md)、[RCA-PDEF-031](../postmortems/RCA-2026-12-03-PDEF-031-copilot-platform-commits.md) | 🟢 根治：校验 PR 标题 + 仅 squash merge（#981） |
 | CI 长期红灯无人感知（静默失败） | 2 | 2026-Q4 | PDEF-021（44 次）、PDEF-022（1244 次） | [RCA-PDEF-022](../postmortems/RCA-2026-11-11-PDEF-022-codeql-workflow-invalid.md) | 🟡 #861 告警仅覆盖 Docker Nightly；actionlint 已入 repo-meta-ci |
 | E2E 断言第三方外部站点 DOM（example.com） | 2 | 2026-Q4 | PDEF-020、PDEF-021 | [RCA-PDEF-020](../postmortems/RCA-2026-11-04-PDEF-020-robot-framework-external-url-smoke.md)、[RCA-PDEF-021](../postmortems/RCA-2026-11-11-PDEF-021-docker-nightly-example-com.md) | 🟡 观察中（再发 1 次触发专项 Postmortem）；robot-framework 根治跟踪 #862 |
 
@@ -122,6 +123,7 @@
 
 | 日期 | 变更内容 | 操作人 |
 |------|----------|--------|
+| 2026-12-03 | 登记并关闭 PDEF-031（Issue #981）：Commit Guard 改校验 PR 标题、移除 paths-ignore，仓库仅允许 squash merge；更新 Copilot commit 模式追踪 | QA |
 | 2026-12-02 | 核对 #973 修复并关闭 PDEF-027~030；PDEF-028 补改 Playwright README / DESIGN §7.1；Batch E 收口 | QA |
 | 2026-12-01 | 新增 PDEF-027~030（Issue #972 / OPT-009、OPT-053~055）：SID IAM 测试数口径、Playwright 浏览器矩阵描述、快速开始路径、QUALITY-METRICS 快照标注 | QA |
 | 2026-11-30 | 核对 #903 修复并关闭 PDEF-023~026（Dependabot 路径 / CODEOWNERS / k8s-ci 假绿 / npm ci fallback）；Batch A 台账收口 | QA |
