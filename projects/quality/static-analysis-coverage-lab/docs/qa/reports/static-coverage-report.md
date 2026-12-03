@@ -7,23 +7,41 @@
 | 工具链（macOS） | Apple clang 21.0.0、llvm-cov 21.0.0（无 cppcheck） |
 | 工具链（Linux） | Ubuntu 24.04 容器：clang 18.1.3、llvm-cov 18.1.3、cppcheck 2.13.0 |
 | 规则集 | 编译器 12 项严格告警 + cppcheck `warning,style,portability` |
-| 结论 | 两套环境结论一致：门禁通过（0 条新增）；full 用例集行覆盖 100%、MC/DC 100% |
+| 结论 | 见下方「事实」区块（由构建产物自动生成，非手写） |
 
 > **边界声明**：本报告是等价工具链演练（clang/llvm-cov），不是 Testbed（LDRA）或 Klocwork 的实操记录，也不是军工测评交付物。标准条款仅作方法对照，不引用原文。
 
+## 事实（自动生成）
+
+<!-- AUTO:facts -->
+> 本节由 `scripts/report.sh` 从构建产物生成，请勿手改；漂移会被 CI 拦截。
+
+| 指标 | 值 |
+|------|----|
+| 用例数（TC-001 ~ TC-018） | 18 |
+| 基线接受条目 | 4 |
+| 豁免条目 | 2 |
+| 新增（基线 + 豁免之外） | 0 |
+| 门禁等级 / 阈值（行 / 分支 / MC-DC） | B / 95% / 90% / 90% |
+| 门禁结论 | PASS |
+| full 覆盖率（行 / 分支 / MC-DC） | 100.00% / 100.00% / 100.00% |
+| partial 覆盖率（行 / 分支 / MC-DC） | 63.64% / 53.85% / 0.00% |
+| 生成方式 | `bash scripts/report.sh` |
+<!-- /AUTO:facts -->
+
 ## 一、被测对象与缺陷注入
 
-为验证"工具能抓到什么、抓不到什么"，代码中刻意保留 5 处缺陷：
+为验证"工具能抓到什么、抓不到什么"，代码中刻意保留 5 处缺陷（状态与处置见 [缺陷台账](../defects/register.md)）：
 
-| ID | 缺陷 | 位置 | 工具是否检出 | 建议修复 |
+| ID | 缺陷 | 位置 | 工具是否检出 | 处置 |
 |----|------|------|:---:|----------|
-| D1 | 有符号 / 无符号比较（`int` 与 `size_t`） | `gw_parse_severity` 循环条件 | ✅ `-Wsign-compare` | 循环变量改 `size_t` |
-| D2 | 浮点字面量隐式截断（`100.5` → `100`） | `gw_clamp_score` | ✅ `-Wliteral-conversion` | 改为整数常量或显式转换 + 注释 |
-| D3 | 未使用变量 | `gw_risk_score` 的 `legacy_mode` | ✅ clang `-Wunused-variable` + cppcheck `unreadVariable` | 删除 |
-| D4 | 有符号左移溢出（`1 << 31`） | `gw_mask_bit` | ✅ clang `-Wshift-sign-overflow` + cppcheck `shiftTooManyBitsSigned` | 改 `1u << 31` |
-| D5 | `strlen` 前未检查 `NULL` | `gw_parse_severity` 首行 | ❌ 工具均未报 | 增加 `if (line == NULL) return -1;` |
+| DEF-001 | 有符号 / 无符号比较（`int` 与 `size_t`） | `gw_parse_severity` 循环条件 | ✅ `-Wsign-compare` | 基线接受（演示保留） |
+| DEF-002 | 浮点字面量隐式截断（`100.5` → `100`） | `gw_clamp_score` | ✅ `-Wliteral-conversion` | 基线接受（演示保留） |
+| DEF-003 | 未使用变量 | `gw_risk_score` 的 `legacy_mode` | ✅ clang `-Wunused-variable` + cppcheck `unreadVariable` | 基线接受（演示保留） |
+| DEF-004 | 有符号左移溢出（`1 << 31`） | `gw_mask_bit` | ✅ clang `-Wshift-sign-overflow` + cppcheck `shiftTooManyBitsSigned` | 风险接受（豁免至 2027-06-30） |
+| DEF-005 | `strlen` 前未检查 `NULL` | `gw_parse_severity` 首行 | ❌ 工具均未报 | **Open**（人工审查发现，建议修复） |
 
-**D5 是本报告最重要的结论**：编译器与 cppcheck 都沉默，问题由人工代码审查发现。静态分析降低漏检概率，但不替代审查——这正对应测评流程里"静态分析"与"代码审查"是两个独立活动的原因。
+**DEF-005 是本报告最重要的结论**：编译器与 cppcheck 都沉默，问题由人工代码审查发现。静态分析降低漏检概率，但不替代审查——这正对应测评流程里"静态分析"与"代码审查"是两个独立活动的原因。
 
 ## 二、静态分析结果
 
@@ -39,15 +57,15 @@
 
 ### 2.2 结果
 
-| 指标 | 值 |
-|------|-----|
-| 原始告警 | 6 条（clang 4 条 + cppcheck 2 条） |
-| 归一化后问题 | 6 条，对应 4 个唯一缺陷（cppcheck 2 条是 D3/D4 的重复检出） |
-| 误报 | 0 条 |
-| 豁免 | 0 条（豁免需理由，见 `baseline/waivers.txt`） |
-| 新增（相对基线） | 0 条 |
+数字见「事实」区块（自动生成）。处置口径：
 
-处置结论：D1–D4 为演示注入缺陷，保留在基线中以便展示"工具能力 + 门禁只拦新增"；真实项目应全部修复后基线归零。**基线不为零不等于质量通过**，这一点在评审时已明确。
+| 处置 | 对象 | 说明 |
+|------|------|------|
+| 基线接受 | DEF-001 ~ DEF-003 | 评审通过，写入 `baseline/findings.baseline`，门禁不阻断 |
+| 风险接受 | DEF-004 | 写入 `baseline/waivers.txt`，必须写理由、批准人、到期日 |
+| 待修复 | DEF-005 | 人工审查发现，工具漏报；状态 Open |
+
+误报为 0：本次所有检出项都能定位到真实缺陷，因此没有"误报豁免"；DEF-004 属于风险接受，不是误报。
 
 ### 2.3 基线策略
 
@@ -62,9 +80,9 @@
 
 | 缺陷 | clang 18 / 21 | cppcheck 2.13 | 结论 |
 |------|---------------|---------------|------|
-| D3 未使用变量 | `-Wunused-variable` | `unreadVariable` | 同一行同一变量，重复检出 |
-| D4 左移溢出 | `-Wshift-sign-overflow` | `shiftTooManyBitsSigned` | 同一行，重复检出 |
-| D1 / D2 | 有 | 未检出 | 规则子集差异：编译器类型规则更细 |
+| DEF-003 未使用变量 | `-Wunused-variable` | `unreadVariable` | 同一行同一变量，重复检出 |
+| DEF-004 左移溢出 | `-Wshift-sign-overflow` | `shiftTooManyBitsSigned` | 同一行，重复检出 |
+| DEF-001 / DEF-002 | 有 | 未检出 | 规则子集差异：编译器类型规则更细 |
 
 两个工具**互补而非互替**：D1/D2 只有编译器报，cppcheck 的强项在可移植性与未使用变量。测评里"工具组合"的意义就在这里，单一工具会漏。
 
@@ -72,14 +90,14 @@
 
 ### 3.1 两种用例集的对比
 
-| 用例集 | 用例数 | 行覆盖 | 分支覆盖 | MC/DC | 函数覆盖 |
-|--------|:---:|:---:|:---:|:---:|:---:|
-| `full`（达标组） | 18 | **100.00%**（55/55） | 100.00%（26/26） | **100.00%**（3/3） | 100%（5/5） |
-| `partial`（缺口组，缺 11 条用例） | 7 | 63.64%（35/55） | 53.85%（14/26） | **0.00%**（0/3） | 80%（4/5） |
+数字见「事实」区块。用例集设计见 [用例索引](../test-cases/README.md)：
 
-**同一份代码，只差 4 条用例，MC/DC 从 100% 掉到 0%**。这说明覆盖率的决定因素是**用例设计**，不是工具本身。
+- `full`：18 条，覆盖功能与边界、MC-DC 四对独立性证据、异常入参
+- `partial`：7 条，故意缺 11 条，用于证明"覆盖率取决于用例设计"
 
-### 3.2 MC/DC 逐条条件明细（full）
+**同一份代码，只差 4 条 MC-DC 用例，MC-DC 从 100% 掉到 0%**。这说明覆盖率的决定因素是**用例设计**，不是工具本身。
+
+### 3.2 MC-DC 逐条条件明细（full）
 
 判定：`if (is_malware > 0 && is_url_blocked > 0 && is_dlp > 0)`
 
@@ -94,22 +112,26 @@
 
 ### 3.3 未覆盖分析（partial 模式）
 
-| 未覆盖项 | 原因 | 判定 |
-|----------|------|------|
-| `gw_classify` 三条条件翻转用例 | 用例集故意缺失 | 不合格：必须补齐 |
-| `gw_risk_score` 整个函数（1 个函数、约 14 行） | 用例集未调用 | 不合格：无用例即无证据 |
-| `INF` / 未知前缀 / 长度不足分支 | 功能用例缺失 | 不合格：边界未验证 |
+| 未覆盖项 | 缺失用例 | 判定 |
+|----------|----------|------|
+| `gw_classify` 三条条件翻转用例 | TC-012 ~ TC-014 | 不合格：必须补齐 |
+| `gw_risk_score` 整个函数 | TC-015 ~ TC-018 | 不合格：无用例即无证据 |
+| `INF` / 未知前缀 / 长度不足分支 | TC-003 ~ TC-006 | 不合格：边界未验证 |
 
 结论：partial 模式的缺口全部是**用例缺失**，不是代码不可达。真实项目中，未覆盖必须先证明不可达，再走豁免流程；"跑不到"不能直接当豁免理由。
 
 ## 四、门禁规则与实测
 
+门禁按等级取阈值，定义在 `quality-gates.json`，默认 B 级（行 95% / 分支 90% / MC-DC 90%）。
+
 | 门禁 | 规则 | 实测 |
 |------|------|------|
-| 静态 | 新增问题 = 0 | 干净状态通过；注入 `char narrow = 300` 后报 2 条新增 → GATE FAIL |
-| 覆盖率 | 行 ≥ 90%、MC/DC ≥ 75% | full 通过；`LINE_MIN=101` 时 GATE FAIL |
+| 豁免治理 | 4 段齐全、日期合法、未过期 | 缺字段或过期 → GATE FAIL |
+| 静态 | 新增 = 0（基线 + 豁免之外） | 干净通过；`scripts/inject-defect.sh` 注入后报新增并 FAIL |
+| 覆盖率 | 按等级取阈值 | full 通过；`--level A --coverage-report <partial>` 失败 |
+| 报告一致性 | 事实区块与产物一致 | `scripts/report.sh --check`，漂移即失败 |
 
-阈值取 90% / 75% 的理由：行覆盖留少量容错给防御性分支；MC/DC 只统计被判定为必需的判定。真实项目应按软件安全关键等级上调，不得低于本示例。
+阈值可调的原因：等级越高要求越严，A 级要求语句/分支/MC-DC 全部 100%。真实项目应按软件安全关键等级选取，不得低于体系规定。
 
 ## 五、与商业工具的对应关系
 
@@ -124,18 +146,22 @@
 ## 六、限制
 
 1. 单模块、单语言，未覆盖多配置项、多版本并行与回归基线管理。
-2. 未验证 Linux CI 上的完整链路（阶段 5 补）。
+2. 本地已验证 Linux（Ubuntu 24.04 + clang 18.1.3）链路；GitHub Actions 首跑随 PR 确认。
 3. cppcheck 已在 Linux 环境执行；macOS 本机无 cppcheck，基线按两套规则的并集维护（见 `baseline/findings.baseline` 头部）。
-4. 覆盖率阈值未按安全关键等级分级，示例值不可直接作为交付标准。
-5. 不含需求追溯（RTM），真实测评需要"需求 → 用例 → 结果"双向可追溯。
+4. 覆盖率阈值按等级分级（A/B/C/D），示例值不可直接作为交付标准。
+5. 需求追溯见 [项目内 RTM](../rtm.md)，粒度到"需求 → 用例 → 证据"；尚未做用例与代码行的逐行追溯。
 
 ## 七、复现
 
 ```bash
 cd projects/quality/static-analysis-coverage-lab
 
-bash scripts/analyze.sh          # 静态分析，输出 build/findings.txt
-bash scripts/cover.sh full       # 达标用例集
-bash scripts/cover.sh partial    # 缺口用例集（对比用）
-bash scripts/gate.sh             # 门禁，退出码 0 通过 / 1 失败
+bash scripts/analyze.sh                    # 静态分析 → build/findings.txt
+bash scripts/cover.sh full                 # 达标用例集（18 条）
+bash scripts/cover.sh partial              # 缺口用例集（7 条，对照用）
+bash scripts/gate.sh                       # 门禁（默认 B 级）
+bash scripts/gate.sh --level A             # 按 A 级判定
+bash scripts/report.sh                     # 重新生成报告事实区块
+bash scripts/report.sh --check             # 校验报告与产物是否一致（CI 用）
+bash scripts/inject-defect.sh              # 缺陷注入演练：注入 → 拦截 → 恢复
 ```
