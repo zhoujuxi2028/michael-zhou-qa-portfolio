@@ -7,7 +7,7 @@
 
 ## 为什么有这个项目
 
-测试能力通常只被看到"功能验证"那一半。军工第三方测评里另一半同样吃重：文档审查、静态分析、代码审查、结构覆盖率、缺陷归零与评审闭环。这个实验室把后半段做成可运行证据——面试时不是"我了解静态分析"，而是"一条命令给你看结论，以及结论怎么来的"。
+测试能力通常只被看到"功能验证"那一半。军工第三方测评里另一半同样吃重：文档审查、静态分析、代码审查、结构覆盖率、缺陷归零与评审闭环。这个实验室把后半段做成可运行证据：不是"了解静态分析"，而是一条命令给出结论，并能追溯结论怎么来的。
 
 > 需求登记：Issue [#984](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/984) ｜ 项目台账 [QUAL-REQ](docs/requirements/req-register.md) ｜ Portfolio 台账 PREQ-022 ｜ **PR [#985](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/pull/985) 已合并（2026-12-03）**
 
@@ -35,12 +35,13 @@ python3 scripts/sarif.py                   # 导出 SARIF（Code Scanning / IDE 
 
 ```bash
 bash scripts/verify-linux.sh                # 首次自动构建工具链镜像，之后秒起
+bash scripts/verify-linux.sh --with-mutation  # 额外跑变异测试（约 +25s，CI 每次都跑）
 bash scripts/verify-linux.sh --rebuild      # 强制重建工具链镜像
 # 网络需要代理时
 HTTP_PROXY=http://<proxy-ip>:7890 bash scripts/verify-linux.sh
 ```
 
-在 Ubuntu 24.04 容器里跑静态分析、full 覆盖率、门禁与 partial 缺口守护，输出 `LOCAL LINUX VERIFY: PASS`。
+在 Ubuntu 24.04 容器里按 7 步跑：版本 → 静态分析 → full 覆盖率 + 门禁（含增量覆盖率）→ partial 缺口守护 → 变异测试（可选）→ SARIF 导出 → 报告一致性，输出 `LOCAL LINUX VERIFY: PASS`。
 
 工具链（clang/llvm 18 + cppcheck）装在本地镜像 `static-analysis-coverage-lab:verify-llvm18` 里（见 `scripts/Dockerfile.verify`），**只在首次构建时下载**；改了 Dockerfile、`LLVM_MAJOR` 或 `APT_MIRROR` 后用 `--rebuild` 重建。
 
@@ -87,6 +88,7 @@ HTTP_PROXY=http://<proxy-ip>:7890 bash scripts/verify-linux.sh
 | 需求追溯 | `docs/qa/rtm.md` | 需求 → 用例 → 证据 |
 | 测试报告 | `docs/qa/reports/static-coverage-report.md` | 数字由 `report.sh` 自动生成 |
 | 门禁配置 | `quality-gates.json` | A/B/C/D 四级阈值 |
+| 架构说明 | `docs/architecture/ARCHITECTURE.md` | 数据流、组件职责、设计决策 |
 
 ## 目录
 
@@ -99,6 +101,10 @@ HTTP_PROXY=http://<proxy-ip>:7890 bash scripts/verify-linux.sh
 | `scripts/gate.sh` | 分级门禁（`--level`）+ 基线/豁免治理 |
 | `scripts/report.sh` | 从产物生成报告事实区块，`--check` 防漂移 |
 | `scripts/inject-defect.sh` | 缺陷注入演练 |
+| `scripts/diff-cover.py` | 增量覆盖率（gate.sh 第 4 关） |
+| `scripts/mutate.py` | 变异测试，等价变异体人工判定 |
+| `scripts/sarif.py` | 导出 SARIF 2.1.0 |
+| `scripts/verify-linux.sh` + `Dockerfile.verify` | 本地 Docker 复现 CI |
 | `scripts/lib/facts.py` | 门禁与报告共用的事实计算 |
 | `quality-gates.json` | A/B/C/D 四级覆盖阈值 |
 | `baseline/` | 已评审基线、豁免记录（必须写理由/批准人/到期日） |
@@ -117,6 +123,7 @@ HTTP_PROXY=http://<proxy-ip>:7890 bash scripts/verify-linux.sh
 - [x] 根 `README.md` 与 `CLAUDE.md` 注册项目、`proj:quality` label
 - [x] 测试计划、用例索引、缺陷台账、项目内 RTM
 - [x] 分级门禁、豁免治理、报告一致性检查、缺陷注入演练
+- [x] 增量覆盖率、变异测试、SARIF 导出（PR #988）
 - [ ] 多配置项 / 版本化回归基线（P2）
 
 ## 已知限制

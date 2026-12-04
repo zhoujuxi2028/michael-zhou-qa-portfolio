@@ -20,16 +20,9 @@
 
 | REQ ID | GitHub Issue | 标题摘要 | 类型 | 优先级 | 提出日期 | 状态 | AC 编写 | 关联测试用例 |
 |--------|--------------|----------|------|--------|----------|------|---------|-------------|
-| QUAL-REQ-001 | [#984](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/984) | 静态分析闭环：规则集 → 基线 → 新增拦截 → 误报豁免 | FR | P1 | 2026-12-03 | Verified | ✅ AC-1 / AC-4 | `scripts/analyze.sh` + `scripts/gate.sh` |
-| QUAL-REQ-002 | [#984](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/984) | 结构覆盖率可量化：语句 / 分支 / MC/DC | FR | P1 | 2026-12-03 | Verified | ✅ AC-2 / AC-3 | `scripts/cover.sh`、`tests/driver.c`（18 用例） |
-| QUAL-REQ-003 | [#984](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/984) | 质量门禁：新增问题 = 0 且覆盖率达标 | FR | P1 | 2026-12-03 | Verified | ✅ AC-1 / AC-4 | `scripts/gate.sh`（通过 + 两种失败路径实测） |
-| QUAL-REQ-004 | [#984](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/984) | 报告与口径：缺陷定级、未覆盖分析、豁免理由、工具边界 | DEMO | P1 | 2026-12-03 | Verified | ✅ AC-5 / AC-6 | `docs/qa/reports/static-coverage-report.md` |
-| QUAL-REQ-005 | [#984](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/984) | Linux CI：固定 clang/llvm 版本，跑 analyze + gate | FR | P2 | 2026-12-03 | Verified | ✅ AC-1 | `.github/workflows/static-analysis-ci.yml`；Ubuntu 24.04 + clang 18.1.3 已实测 GATE PASS |
-| QUAL-REQ-006 | [#984](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/984) | 测评交付物链条：测试计划、用例文档、缺陷台账、项目内 RTM | DEMO | P1 | 2026-12-03 | Verified | ✅ AC-5 / AC-13 | `docs/qa/test-plan.md`、`test-cases/`、`defects/register.md`、`rtm.md` |
-| QUAL-REQ-007 | [#984](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/984) | 分级门禁（A/B/C/D）与豁免治理（格式/期限） | FR | P1 | 2026-12-03 | Verified | ✅ AC-9 / AC-10 | `quality-gates.json`、`gate.sh --level`、`baseline/waivers.txt` |
-| QUAL-REQ-008 | [#984](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/984) | 增量覆盖率：本次改动的可执行行覆盖不足即失败 | FR | P1 | 2026-12-03 | Verified | ✅ AC-14 | `scripts/diff-cover.py`、`gate.sh` 门禁 4/4 |
-| QUAL-REQ-009 | [#984](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/984) | 变异测试：等价变异体人工判定，杀伤率低于阈值即失败 | FR | P2 | 2026-12-03 | Verified | ✅ AC-15 | `scripts/mutate.py`、`build/mutation-report.md` |
-| QUAL-REQ-010 | [#984](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/984) | SARIF 导出：结果可被 Code Scanning / IDE 消费 | FR | P2 | 2026-12-03 | Verified | ✅ AC-16 | `scripts/sarif.py`、`build/findings.sarif` |
+| — |  |  |  |  |  |  |  |  |
+
+> 当前无活跃需求；QUAL-REQ-001~010 已全部关闭，见 §4。证据列见 [RTM](../qa/rtm.md)。
 
 **AC 摘要（完整版见 Issue #984）：**
 
@@ -49,7 +42,7 @@ AC-16 SARIF 2.1.0 可解析，results 数等于 findings-located.tsv 行数；CI
 
 | REQ ID | 标题摘要 | 优先级 | 延期原因 | 目标阶段 | 批准人 |
 |--------|----------|--------|----------|---------|--------|
-| — | 根 README / CLAUDE.md 项目注册、label 同步 | P2 | 属阶段 5 收尾，本 Issue 只交付最小骨架 | Stage 5 | Michael Zhou |
+| — | | | | | |
 
 ## 4. 已关闭需求（Closed）
 
@@ -57,7 +50,17 @@ AC-16 SARIF 2.1.0 可解析，results 数等于 findings-located.tsv 行数；CI
 
 | REQ ID | 标题摘要 | 类型 | 优先级 | 关闭日期 | 关联 PR |
 |--------|----------|------|--------|----------|---------|
-| — | | | | | |
+| QUAL-REQ-001 | 静态分析闭环：规则集 → 基线 → 新增拦截 → 误报豁免 | FR | P1 | 2026-12-03 | [#985](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/pull/985) |
+| QUAL-REQ-002 | 结构覆盖率可量化：语句 / 分支 / MC/DC | FR | P1 | 2026-12-03 | [#985](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/pull/985) |
+| QUAL-REQ-003 | 质量门禁：新增问题 = 0 且覆盖率达标 | FR | P1 | 2026-12-03 | [#985](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/pull/985) |
+| QUAL-REQ-004 | 报告与口径：缺陷定级、未覆盖分析、豁免理由、工具边界 | DEMO | P1 | 2026-12-03 | [#985](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/pull/985) |
+| QUAL-REQ-005 | Linux CI：固定 clang/llvm 版本，跑 analyze + gate | FR | P2 | 2026-12-03 | [#985](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/pull/985) |
+| QUAL-REQ-006 | 测评交付物链条：测试计划、用例文档、缺陷台账、项目内 RTM | DEMO | P1 | 2026-12-03 | [#985](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/pull/985) |
+| QUAL-REQ-007 | 分级门禁（A/B/C/D）与豁免治理（格式/期限） | FR | P1 | 2026-12-03 | [#985](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/pull/985) |
+| QUAL-REQ-008 | 增量覆盖率：本次改动的可执行行覆盖不足即失败 | FR | P1 | 2026-12-03 | [#988](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/pull/988) |
+| QUAL-REQ-009 | 变异测试：等价变异体人工判定，杀伤率低于阈值即失败 | FR | P2 | 2026-12-03 | [#988](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/pull/988) |
+| QUAL-REQ-010 | SARIF 导出：结果可被 Code Scanning / IDE 消费 | FR | P2 | 2026-12-03 | [#988](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/pull/988) |
+| — | 根 README / CLAUDE.md 项目注册、`proj:quality` label 同步（原 §3 延期项） | DOC | P2 | 2026-12-03 | [#985](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/pull/985) |
 
 ## 5. 已废弃需求（Dropped）
 
@@ -75,3 +78,5 @@ AC-16 SARIF 2.1.0 可解析，results 数等于 findings-located.tsv 行数；CI
 | 2026-12-03 | 初始化 | 创建 QUAL 台账，录入 QUAL-REQ-001~005，关联 Issue #984 | Michael Zhou |
 | 2026-12-03 | 新增 | 录入 QUAL-REQ-006（交付物链条）、QUAL-REQ-007（分级门禁与豁免治理） | Michael Zhou |
 | 2026-12-03 | 关闭 | PR #985 合并，Issue #984 关闭；7 条需求全部 Verified | Michael Zhou |
+| 2026-12-03 | 新增 | 录入 QUAL-REQ-008~010（增量覆盖率 / 变异测试 / SARIF）+ AC-14~16，随 PR #988 合并 Verified | Michael Zhou |
+| 2026-12-04 | 关闭 | QUAL-REQ-001~010 迁移至 §4；原 §3 延期项（根注册 + label）已随 #985 完成，一并关闭 | Michael Zhou |
