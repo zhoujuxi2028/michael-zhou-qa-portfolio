@@ -54,9 +54,9 @@ EQUIVALENT = {
         18,
         "number",
     ): "scanned 的初值只影响循环次数；循环后不再读取 scanned，返回值与它无关",
-    (25, "=="): "同上：循环体只递增 scanned，break 与否不改变后续 strncmp 判定",
-    (56, "<"): "score == 0 时，return 0 与落到 return score 都是返回 0",
-    (59, ">"): "upper 为 double 100.5，int 不存在等于 100.5 的取值，> 与 >= 判定一致",
+    (29, "=="): "同上：循环体只递增 scanned，break 与否不改变后续 strncmp 判定",
+    (60, "<"): "score == 0 时，return 0 与落到 return score 都是返回 0",
+    (63, ">"): "upper 为 double 100.5，int 不存在等于 100.5 的取值，> 与 >= 判定一致",
 }
 NUMBER_RE = re.compile(r"(?<![\w.])(\d+)(?![\w.])")
 

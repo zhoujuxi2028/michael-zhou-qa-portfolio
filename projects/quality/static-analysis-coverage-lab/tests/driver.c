@@ -56,6 +56,7 @@ int main(int argc, char **argv)
         /* TC-016 */ expect_int("risk score value", score, 60);
         /* TC-017 */ expect_int("risk score null out", gw_risk_score("WRN:x", NULL), -2);
         /* TC-018 */ expect_int("risk score bad line", gw_risk_score("CR", &score), -1);
+        /* TC-019 */ expect_int("severity null line", gw_parse_severity(NULL), -1);
     }
 
     printf("\n%s failures=%d\n", g_failures == 0 ? "RESULT PASS" : "RESULT FAIL", g_failures);

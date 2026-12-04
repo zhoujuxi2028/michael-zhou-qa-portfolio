@@ -17,7 +17,7 @@
 cd projects/quality/static-analysis-coverage-lab
 
 bash scripts/analyze.sh                    # 静态分析 → build/findings.txt
-bash scripts/cover.sh full                 # 达标用例集（18 条）：行 100% / MC/DC 100%
+bash scripts/cover.sh full                 # 达标用例集（19 条）：行 100% / MC/DC 100%
 bash scripts/cover.sh partial              # 缺口用例集（7 条）：对照未覆盖分析
 bash scripts/gate.sh                       # 门禁（默认 B 级）
 bash scripts/gate.sh --level A             # 按 A 级判定（100% / 100% / 100%）
@@ -61,16 +61,16 @@ HTTP_PROXY=http://<proxy-ip>:7890 bash scripts/verify-linux.sh
 - **变异测试**只做三类可解释的变异（关系运算取反、逻辑运算取反、数值 +1），逐个编译并跑 full 用例集。**等价变异体必须人工判定并写明理由**，不计入分母——否则杀伤率会被"改不出差别的变异"稀释。
 - **SARIF** 走标准 2.1.0，CI 里用 `upload-sarif` 推到 Code Scanning，PR 中可直接看到问题行号。
 
-> 现状：变异杀伤率 95.00%（19 killed / 20 有效变异，4 个等价变异体已判定，1 个真实盲区记录在报告里）。
+> 现状：变异杀伤率 95.24%（20 killed / 21 有效变异，4 个等价变异体已判定，1 个真实盲区记录在报告里）。
 
 ## 当前结果
 
 | 指标 | 结果 |
 |------|------|
-| 缺陷台账 | DEF-001~005：3 条基线接受、1 条风险接受（豁免至 2027-06-30）、1 条 Open（工具漏报） |
+| 缺陷台账 | DEF-001~005：3 条基线接受、1 条风险接受（豁免至 2027-06-30）、1 条 Fixed（DEF-005：工具漏报、人工审查发现，TC-019 回归） |
 | 新增问题（基线 + 豁免之外） | 0 条 |
 | 行覆盖 / 分支覆盖 / MC-DC（full） | 100% / 100% / 100% |
-| 行覆盖 / MC-DC（partial，7 条用例） | 63.64% / 0% |
+| 行覆盖 / MC-DC（partial，7 条用例） | 62.71% / 0% |
 | 门禁 | 默认 B 级 PASS；A 级 PASS；A 级 + partial 产物实测 FAIL |
 | 报告一致性 | `scripts/report.sh --check` 通过，篡改数字即报红 |
 | 演练 | `scripts/inject-defect.sh` 一条命令完成"注入 → 拦截 → 恢复" |
@@ -83,7 +83,7 @@ HTTP_PROXY=http://<proxy-ip>:7890 bash scripts/verify-linux.sh
 | 交付物 | 位置 | 说明 |
 |--------|------|------|
 | 测试计划 | `docs/qa/test-plan.md` | 范围、环境、进入/退出准则、缺陷处置 |
-| 用例索引 | `docs/qa/test-cases/README.md` | TC-001~018，按功能 / MC-DC / 异常分组 |
+| 用例索引 | `docs/qa/test-cases/README.md` | TC-001~019，按功能 / MC-DC / 异常分组 |
 | 缺陷台账 | `docs/qa/defects/register.md` | DEF-001~005，含状态、影响、关闭条件 |
 | 需求追溯 | `docs/qa/rtm.md` | 需求 → 用例 → 证据 |
 | 测试报告 | `docs/qa/reports/static-coverage-report.md` | 数字由 `report.sh` 自动生成 |
@@ -94,8 +94,8 @@ HTTP_PROXY=http://<proxy-ip>:7890 bash scripts/verify-linux.sh
 
 | 路径 | 内容 |
 |------|------|
-| `src/` | 被测 C 模块（含演示缺陷 DEF-001~004，人工审查缺陷 DEF-005） |
-| `tests/driver.c` | 用例驱动（TC-001~018），`--partial` 模式演示覆盖率缺口 |
+| `src/` | 被测 C 模块（含演示缺陷 DEF-001~004，人工审查缺陷 DEF-005 已修复） |
+| `tests/driver.c` | 用例驱动（TC-001~019），`--partial` 模式演示覆盖率缺口 |
 | `scripts/analyze.sh` | 编译器严格告警 + cppcheck，归一化为可对比的问题标识 |
 | `scripts/cover.sh` | clang source-based coverage，输出语句/分支/MC-DC |
 | `scripts/gate.sh` | 分级门禁（`--level`）+ 基线/豁免治理 |
@@ -131,4 +131,4 @@ HTTP_PROXY=http://<proxy-ip>:7890 bash scripts/verify-linux.sh
 - 单模块、单语言；未覆盖多版本并行与回归基线管理
 - 覆盖率阈值 A/B/C/D 为示例档位，真实项目应按体系规定选取
 - 基线标识含消息文本，编译器升级后需重新评审刷新
-- DEF-005 仍为 Open：保留"工具漏报、人工审查补位"的案例
+- DEF-005 已修复，但检出方式保留为"工具漏报、人工审查补位"的案例

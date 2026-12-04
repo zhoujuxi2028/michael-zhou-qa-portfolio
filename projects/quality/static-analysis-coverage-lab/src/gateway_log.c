@@ -9,14 +9,18 @@
  *   D2 浮点字面量隐式转 int     -> gw_clamp_score 里的 int upper = 100.5
  *   D3 未使用的变量             -> gw_risk_score 的 legacy_mode
  *   D4 有符号左移溢出         -> gw_mask_bit 里的 1 << 31
- *   D5 人工审查发现：NULL 未检查 -> gw_parse_severity 直接 strlen(line)
+ *   D5 人工审查发现：NULL 未检查 -> 已修复（入口校验），回归用例 TC-019
  */
 
 int gw_parse_severity(const char *line)
 {
-    size_t len = strlen(line); /* D5：line 为 NULL 时崩溃，编译器与 cppcheck 均不报 */
+    size_t len;
     int scanned = 0;
 
+    if (line == NULL) { /* D5 已修复：人工审查发现（工具均未报），回归用例 TC-019 */
+        return -1;
+    }
+    len = strlen(line);
     if (len < 3) {
         return -1;
     }
