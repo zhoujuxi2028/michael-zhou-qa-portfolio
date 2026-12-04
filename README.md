@@ -32,7 +32,7 @@ Test automation, performance testing, and DevOps demonstration projects.
 | [performance-testing-platform](./projects/platform/performance-testing-platform/) | k6 + JMeter 容量测试、瓶颈定位和观测 | [容量报告](./projects/platform/performance-testing-platform/docs/qa/reports/capacity/capacity-report.md) · `cd projects/platform/performance-testing-platform && npm ci && npm run capacity:test` |
 | [playwright-demo](./projects/functional/playwright-demo/) | 38 个 UI/API/视觉/无障碍测试；配置含 3 个桌面引擎和 2 个移动项目 | [测试报告说明](./projects/functional/playwright-demo/docs/qa/test-cases/TEST_REPORT.md) · [当前 CI](./.github/workflows/playwright-ci.yml) |
 | [diagnostics-log-triage-lab](./projects/automotive/diagnostics-log-triage-lab/) | 汽车诊断日志的异常识别、聚类和分诊 | [项目入口与验证命令](./projects/automotive/diagnostics-log-triage-lab/README.md) |
-| [static-analysis-coverage-lab](./projects/quality/static-analysis-coverage-lab/) | 静态分析闭环（基线/豁免/增量门禁）+ 语句/分支/MC-DC 覆盖率 | [报告](./projects/quality/static-analysis-coverage-lab/docs/qa/reports/static-coverage-report.md) · `bash scripts/gate.sh` |
+| [static-analysis-coverage-lab](./projects/quality/static-analysis-coverage-lab/) | 静态分析闭环（基线/豁免/增量门禁）+ 语句/分支/MC-DC 覆盖率 + 变异测试 / SARIF | [报告](./projects/quality/static-analysis-coverage-lab/docs/qa/reports/static-coverage-report.md) · `bash scripts/gate.sh` |
 
 下方分类表保留完整项目目录；以上摘要不替代各项目报告和限制说明。
 
@@ -66,7 +66,7 @@ Test automation, performance testing, and DevOps demonstration projects.
 
 | Project | Description | Tech Stack |
 |---------|-------------|------------|
-| [static-analysis-coverage-lab](./projects/quality/static-analysis-coverage-lab/) | 静态分析闭环（规则集 → 基线 → 新增拦截 → 误报豁免）+ 结构覆盖率（语句/分支/MC-DC；18 用例，full 100% / partial 缺口对照） | C, clang, llvm-cov, cppcheck |
+| [static-analysis-coverage-lab](./projects/quality/static-analysis-coverage-lab/) | 静态分析闭环（规则集 → 基线 → 新增拦截 → 误报豁免）+ 结构覆盖率（语句/分支/MC-DC；18 用例，full 100% / partial 缺口对照）+ 增量覆盖率、变异测试（杀伤率 95%）、SARIF 导出 | C, clang, llvm-cov, cppcheck |
 
 ### 平台测试 (Platform Testing)
 
@@ -165,7 +165,7 @@ Test automation, performance testing, and DevOps demonstration projects.
 | `ivi-integration-ci.yml` | ivi-integration-lab | Push/PR | IVI Integration Lab CI: lint → unit tests → smoke → integration → regression (65 tests, Python 3.11/3.12 matrix) |
 | `diag-log-triage-ci.yml` | diagnostics-log-triage-lab | Push/PR | Diagnostics Log Triage CI: code quality ∥ unit tests → integration → demo (167 tests, Python 3.11/3.12 matrix) |
 | `av-testing-ci.yml` | av-testing-demo | Push/PR | AV Testing Demo CI: unit tests (19, bundled ffmpeg) |
-| `static-analysis-ci.yml` | static-analysis-coverage-lab | Push/PR | Static Analysis & Coverage CI: 严格告警 + 基线/豁免门禁 + 行/分支/MC-DC 覆盖率（clang/llvm 18 固定版本） |
+| `static-analysis-ci.yml` | static-analysis-coverage-lab | Push/PR | Static Analysis & Coverage CI: 严格告警 + 基线/豁免门禁 + 行/分支/MC-DC + 增量覆盖率（clang/llvm 18 固定版本）+ 变异测试 + SARIF → Code Scanning |
 | `vibe-testing-ci.yml` | vibe-testing-demo | Push/PR | Vibe Testing CI：基线 + 覆盖率 + 生成用例 v1 (7) + 精确 mutant + 断言守卫 + 自愈 v2 (7)，不调用 AI |
 | `playwright-ci.yml` | playwright-demo | Push/PR | Playwright Demo CI: Chromium E2E/API/visual/a11y (38 tests) |
 | `api-testing-ci.yml` | api-testing-demo | Push/PR | Validate Postman collections → Newman tests (316 assertions) |

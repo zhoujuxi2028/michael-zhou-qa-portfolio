@@ -71,7 +71,7 @@ Michael Zhou's QA Portfolio - Test automation & DevOps demos.
 | 集成测试 | `projects/automotive/ivi-integration-lab/` — IVI 车载集成验证实验室 (65 tests: unit + smoke + integration + regression) | Python, pytest, python-can, cantools | `ivi-integration-lab/CLAUDE.md` |
 | 集成测试 | `projects/automotive/diagnostics-log-triage-lab/` — 汽车诊断与 AI 日志分流实验室 (167 tests: 163 unit + 4 integration) | Python, pytest, scikit-learn, FastAPI | `diagnostics-log-triage-lab/CLAUDE.md` |
 | **多媒体测试** | `projects/multimedia/av-testing-demo/` — 音视频规格断言 + 音频ASDR + PSNR/SSIM + 多编码对比 + 帧diff可视化 (19 tests) | Python, pytest, ffmpeg (imageio-ffmpeg) | `av-testing-demo/CLAUDE.md` |
-| **代码级质量** | `projects/quality/static-analysis-coverage-lab/` — 静态分析闭环（基线/豁免/增量门禁）+ 语句/分支/MC-DC 覆盖率（18 用例，full 100% / partial 缺口） | C, clang, llvm-cov, cppcheck | — |
+| **代码级质量** | `projects/quality/static-analysis-coverage-lab/` — 静态分析闭环（基线/豁免/增量门禁）+ 语句/分支/MC-DC 覆盖率（18 用例，full 100% / partial 缺口）+ 增量覆盖率 / 变异测试 / SARIF | C, clang, llvm-cov, cppcheck | — |
 
 > **Quick Commands**: 各项目的安装、运行、测试命令详见对应子项目 `CLAUDE.md`。
 
@@ -213,7 +213,7 @@ All workflows are in root `.github/workflows/` (GitHub ignores subdirectory work
 | `ivi-integration-ci.yml` | ivi-integration-lab | IVI Integration Lab CI: lint → unit tests (43) → smoke → integration → regression (65 tests total, Python 3.11/3.12 matrix) |
 | `diag-log-triage-ci.yml` | diagnostics-log-triage-lab | Diagnostics Log Triage CI: code quality ∥ unit tests (163, coverage ≥ 85%) → integration (eval thresholds + adversarial) → demo (Python 3.11/3.12 matrix) |
 | `av-testing-ci.yml` | av-testing-demo | AV Testing Demo CI: unit tests (19, bundled ffmpeg via imageio-ffmpeg) |
-| `static-analysis-ci.yml` | static-analysis-coverage-lab | Static Analysis & Coverage CI: 严格告警 + 基线/豁免门禁 + 行/分支/MC-DC（clang/llvm 18 固定版本），partial 缺口守护 |
+| `static-analysis-ci.yml` | static-analysis-coverage-lab | Static Analysis & Coverage CI: 严格告警 + 基线/豁免门禁 + 行/分支/MC-DC + 增量覆盖率（clang/llvm 18 固定版本），变异测试 + SARIF 上传 Code Scanning，partial 缺口守护 |
 | `vibe-testing-ci.yml` | vibe-testing-demo | Vibe Testing CI：基线 + 覆盖率 + 生成用例 v1 (7) + 精确 mutant + 断言守卫 + 自愈 v2 (7)，不调用 AI |
 | `playwright-ci.yml` | playwright-demo | Playwright Demo CI: E2E/API/visual/a11y on Chromium (38 tests) |
 | `docker-tests.yml` | cicd-demo | CICD Demo / Docker Nightly: Cypress + Newman in containers |
