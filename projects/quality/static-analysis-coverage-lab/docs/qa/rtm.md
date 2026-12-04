@@ -1,6 +1,6 @@
 # 需求追溯矩阵（项目内 RTM）
 
-> 需求来源：[QUAL 需求台账](../requirements/req-register.md)（QUAL-REQ-001~010）
+> 需求来源：[QUAL 需求台账](../requirements/req-register.md)（QUAL-REQ-001~011）
 > 用例来源：[用例索引](test-cases/README.md)（TC-001~019）
 > 维护规则：新增用例或需求时同步更新本表；证据列必须指向可复现的产物或命令。
 
@@ -15,9 +15,10 @@
 | QUAL-REQ-005 | Linux CI：固定 clang/llvm，跑 analyze + gate | 全量 | `.github/workflows/static-analysis-ci.yml`；`bash scripts/verify-linux.sh` | ✅ |
 | QUAL-REQ-006 | 测评交付物链条：测试计划、用例文档、缺陷台账、项目内 RTM | 本文件 + 计划 + 台账 | 交付物见 [测试计划 §8](test-plan.md) | ✅ |
 | QUAL-REQ-007 | 分级门禁与豁免治理 | 门禁等级 A/B/C/D | `quality-gates.json`；`baseline/waivers.txt`（格式/期限校验） | ✅ |
-| QUAL-REQ-008 | 增量覆盖率：只判定本次改动行 | 全量 + 探针用例 | `python3 scripts/diff-cover.py` → `build/diff-coverage.json`；`gate.sh` 门禁 4/4 | ✅ |
+| QUAL-REQ-008 | 增量覆盖率：只判定本次改动行 | 全量 + 探针用例 | `python3 scripts/diff-cover.py` → `build/diff-coverage.json`；`gate.sh` 门禁 4/5 | ✅ |
 | QUAL-REQ-009 | 变异测试：用例集有效性 | 全量（25 个变异体） | `python3 scripts/mutate.py` → `build/mutation-report.md` | ✅ |
 | QUAL-REQ-010 | SARIF 导出与工具链消费 | 全量 | `python3 scripts/sarif.py` → `build/findings.sarif`；CI `upload-sarif` | ✅ |
+| QUAL-REQ-011 | 缺陷处置门禁 | 缺陷台账 DEF-001~005 | `gate.sh` 门禁 5/5 → `build/defect-blockers.txt`；台账改 Open 实测 FAIL | ✅ |
 
 ## 二、覆盖率缺口追溯（partial 模式）
 
@@ -41,3 +42,4 @@
 |------|------|------|
 | 2026-12-03 | 初始化 | 建立 QUAL-REQ-001~007 → TC-001~018 追溯 |
 | 2026-12-04 | 修复 | DEF-005 Fixed，新增 TC-019 追溯 |
+| 2026-12-04 | 新增 | QUAL-REQ-011 → 门禁 5/5 追溯 |

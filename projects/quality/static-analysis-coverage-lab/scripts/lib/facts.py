@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""共享事实计算：覆盖率、基线、豁免、新增、用例数。
+"""共享事实计算：覆盖率、基线、豁免、新增、用例数、缺陷处置。
 
 供 gate.sh 与 report.sh 复用，保证门禁判定与报告数字同源。
 """
@@ -67,6 +67,41 @@ def coverage(path):
     return {"line": 0.0, "branch": 0.0, "mcdc": 0.0}
 
 
+DISPOSED = {"Fixed", "Accepted", "Risk Accepted"}
+
+
+def defect_blockers(path):
+    """退出准则 5：读缺陷台账首张表，状态不在 DISPOSED 内的缺陷即阻断。
+
+    按表头定位「严重度」「状态」列，列顺序调整不影响解析。
+    返回 (缺陷总数, 阻断描述列表)。
+    """
+    p = pathlib.Path(path)
+    if not p.exists():
+        return 0, [f"缺陷台账不存在：{p.name}"]
+    header = None
+    rows = []
+    for line in p.read_text(encoding="utf-8").splitlines():
+        if not line.startswith("|"):
+            if rows:
+                break
+            continue
+        cells = [c.strip().replace("*", "") for c in line.strip().strip("|").split("|")]
+        if header is None:
+            header = cells
+        elif cells[0].startswith("DEF-"):
+            rows.append(cells)
+    if not header or "严重度" not in header or "状态" not in header:
+        return 0, ["缺陷台账首张表缺少「严重度」或「状态」列"]
+    sev_idx, status_idx = header.index("严重度"), header.index("状态")
+    blockers = [
+        f"{r[0]}（{r[sev_idx]}）状态 {r[status_idx]}：未处置"
+        for r in rows
+        if r[status_idx] not in DISPOSED
+    ]
+    return len(rows), blockers
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("root", help="项目根目录")
@@ -102,12 +137,20 @@ def main():
     driver = (root / "tests" / "driver.c").read_text(encoding="utf-8")
     tc_count = driver.count("/* TC-")
 
+    defect_count, blockers = defect_blockers(
+        root / "docs" / "qa" / "defects" / "register.md"
+    )
+    (root / "build" / "defect-blockers.txt").write_text(
+        "\n".join(blockers) + ("\n" if blockers else ""), encoding="utf-8"
+    )
+
     full = coverage(root / args.full)
     partial = coverage(root / args.partial)
 
     gate_pass = (
         not waiver_errors
         and not remaining
+        and not blockers
         and full["line"] >= threshold["line"]
         and full["branch"] >= threshold["branch"]
         and full["mcdc"] >= threshold["mcdc"]
@@ -134,6 +177,8 @@ def main():
         "WAIVER_ERRORS": len(waiver_errors),
         "NEW_COUNT": len(remaining),
         "TC_COUNT": tc_count,
+        "DEFECT_COUNT": defect_count,
+        "DEFECT_BLOCKERS": len(blockers),
         "GATE_PASS": 1 if gate_pass else 0,
     }
     for key, value in values.items():

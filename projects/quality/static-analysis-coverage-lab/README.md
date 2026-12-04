@@ -57,7 +57,7 @@ HTTP_PROXY=http://<proxy-ip>:7890 bash scripts/verify-linux.sh
 | 变异测试 | `scripts/mutate.py` | 用例集是"跑过了"还是"真的能抓错"？ | `build/mutation-report.md` |
 | SARIF 导出 | `scripts/sarif.py` | 结果能否被工业工具链（Code Scanning / IDE）消费？ | `build/findings.sarif` |
 
-- **增量覆盖率**接在 `gate.sh` 的第 4 关：`git diff` 取改动行 ∩ lcov 命中行，低于 `quality-gates.json` 的 `diffCoverage`（默认 80%）即失败；无改动时打印"无需判定"。
+- **增量覆盖率**接在 `gate.sh` 的第 4 关（共 5 关，第 5 关为缺陷处置）：`git diff` 取改动行 ∩ lcov 命中行，低于 `quality-gates.json` 的 `diffCoverage`（默认 80%）即失败；无改动时打印"无需判定"。
 - **变异测试**只做三类可解释的变异（关系运算取反、逻辑运算取反、数值 +1），逐个编译并跑 full 用例集。**等价变异体必须人工判定并写明理由**，不计入分母——否则杀伤率会被"改不出差别的变异"稀释。
 - **SARIF** 走标准 2.1.0，CI 里用 `upload-sarif` 推到 Code Scanning，PR 中可直接看到问题行号。
 
@@ -98,10 +98,10 @@ HTTP_PROXY=http://<proxy-ip>:7890 bash scripts/verify-linux.sh
 | `tests/driver.c` | 用例驱动（TC-001~019），`--partial` 模式演示覆盖率缺口 |
 | `scripts/analyze.sh` | 编译器严格告警 + cppcheck，归一化为可对比的问题标识 |
 | `scripts/cover.sh` | clang source-based coverage，输出语句/分支/MC-DC |
-| `scripts/gate.sh` | 分级门禁（`--level`）+ 基线/豁免治理 |
+| `scripts/gate.sh` | 5 关门禁：豁免治理 → 新增问题 → 分级覆盖率（`--level`）→ 增量覆盖率 → 缺陷处置 |
 | `scripts/report.sh` | 从产物生成报告事实区块，`--check` 防漂移 |
 | `scripts/inject-defect.sh` | 缺陷注入演练 |
-| `scripts/diff-cover.py` | 增量覆盖率（gate.sh 第 4 关） |
+| `scripts/diff-cover.py` | 增量覆盖率（gate.sh 第 4/5 关） |
 | `scripts/mutate.py` | 变异测试，等价变异体人工判定 |
 | `scripts/sarif.py` | 导出 SARIF 2.1.0 |
 | `scripts/verify-linux.sh` + `Dockerfile.verify` | 本地 Docker 复现 CI |
@@ -124,6 +124,7 @@ HTTP_PROXY=http://<proxy-ip>:7890 bash scripts/verify-linux.sh
 - [x] 测试计划、用例索引、缺陷台账、项目内 RTM
 - [x] 分级门禁、豁免治理、报告一致性检查、缺陷注入演练
 - [x] 增量覆盖率、变异测试、SARIF 导出（PR #988）
+- [x] DEF-005 修复 + 缺陷处置门禁（门禁 5/5，QUAL-REQ-011）
 - [ ] 多配置项 / 版本化回归基线（P2）
 
 ## 已知限制

@@ -54,7 +54,7 @@
 2. 覆盖率满足所选等级的阈值
 3. 豁免条目格式合法且未过期
 4. 报告数字与构建产物一致（`scripts/report.sh --check`）
-5. 缺陷处置：无 Open 的 P1；P2 及以下必须已处置（Accepted 或 Risk Accepted）——以缺陷台账为准，评审时核对
+5. 缺陷处置：无 Open 的 P1；P2 及以下必须已处置（Accepted 或 Risk Accepted）——`gate.sh` 门禁 5/5 读取缺陷台账自动执行
 
 ## 六、用例组织
 
