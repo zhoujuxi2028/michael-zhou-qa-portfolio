@@ -65,10 +65,11 @@ fi
 eval "$FACTS"
 
 if [ "$WAIVER_ERRORS" -gt 0 ]; then
-  echo "== 门禁 0/5：豁免治理"
+  echo "== 门禁 1/5：豁免治理"
   sed 's/^/  ✗ /' "$ROOT/build/waiver-errors.txt"
+  echo "  - 豁免清单不可信，跳过门禁 2~5"
   echo
-  echo "GATE FAIL"
+  echo "GATE FAIL（等级 ${LEVEL}）"
   exit 1
 fi
 
