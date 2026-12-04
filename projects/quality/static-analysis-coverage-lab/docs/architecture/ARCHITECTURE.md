@@ -10,7 +10,7 @@ src/*.c ──► analyze.sh ──► findings.txt（归一化，无行号）�
    │                                                       │
    │      baseline/findings.baseline + waivers.txt ────────┤
    │                                                       ▼
-tests/driver.c ─► cover.sh full|partial ─► coverage-*-report.json ─► lib/facts.py ─► gate.sh（4 关）
+tests/driver.c ─► cover.sh full|partial ─► coverage-*-report.json ─► lib/facts.py ─► gate.sh（5 关）
                                      └──► coverage-full.lcov ─► diff-cover.py ─┘        │
                                                                                          ▼
 src/*.c ─► mutate.py（逐个变异 → 编译 → 跑 full 用例）─► mutation-report.md     report.sh --check
@@ -23,8 +23,8 @@ src/*.c ─► mutate.py（逐个变异 → 编译 → 跑 full 用例）─► 
 |------|------|------|----------|
 | `analyze.sh` | `src/` | `findings.txt`、`findings-located.tsv` | 归一化去行号/列号与 `aka` 别名 → 行漂移、跨平台不误报 |
 | `cover.sh` | `src/` + `tests/driver.c` | summary / detail / JSON / lcov | `-fcoverage-mcdc`；`partial` 模式故意少 11 条用例 |
-| `lib/facts.py` | findings、基线、豁免、覆盖率 JSON | shell 变量（`eval`） | gate 与 report **同源**计算，避免两处口径不一 |
-| `gate.sh` | facts + `quality-gates.json` | 退出码 0/1/2 | 1 豁免治理 → 2 新增静态问题 → 3 覆盖率 → 4 增量；任一失败退出 1 |
+| `lib/facts.py` | findings、基线、豁免、覆盖率 JSON、缺陷台账 | shell 变量（`eval`） | gate 与 report **同源**计算，避免两处口径不一 |
+| `gate.sh` | facts + `quality-gates.json` | 退出码 0/1/2 | 1 豁免治理 → 2 新增静态问题 → 3 覆盖率 → 4 增量 → 5 缺陷处置；任一失败退出 1 |
 | `diff-cover.py` | `git diff` + lcov | `diff-coverage.{txt,json}` | 改动行 ∩ 可执行行；无改动 = 不判定 |
 | `mutate.py` | `src/` | `mutation-report.md` | 3 类变异；等价变异体人工判定、不计分母 |
 | `sarif.py` | `findings-located.tsv` | `findings.sarif` | SARIF 2.1.0；与归一化清单职责分离 |
@@ -42,6 +42,7 @@ src/*.c ─► mutate.py（逐个变异 → 编译 → 跑 full 用例）─► 
 | findings 去行号 / SARIF 留行号 | 比对要稳定，定位要精确，两种需求分开存 | 多一份产物 |
 | 增量覆盖率单独设关 | 全局覆盖率可被无关用例"刷"高 | 依赖 git 历史（CI 需 full checkout） |
 | 变异测试人工判定等价体 | 等价变异体不可能被杀，计入分母会稀释真实杀伤率 | 需要人写理由 |
+| 缺陷处置进门禁（读台账） | 文档里的退出准则不执行就会被忽略（DEF-005 教训） | 台账表头与状态值成为契约，改格式需同步 `facts.py` |
 | CI 固定 clang/llvm 18 | 告警文本随版本变，影响基线比对 | 升级需评审 |
 
 ## 4. 边界

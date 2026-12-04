@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 质量门禁：分级阈值 + 基线/豁免治理
+# 质量门禁：分级阈值 + 基线/豁免治理 + 增量覆盖率 + 缺陷处置
 #
 # 用法：scripts/gate.sh [--level A|B|C|D] [--coverage-report <json>]
 #   --level            覆盖 quality-gates.json 的默认等级
@@ -65,17 +65,17 @@ fi
 eval "$FACTS"
 
 if [ "$WAIVER_ERRORS" -gt 0 ]; then
-  echo "== 门禁 0/4：豁免治理"
+  echo "== 门禁 0/5：豁免治理"
   sed 's/^/  ✗ /' "$ROOT/build/waiver-errors.txt"
   echo
   echo "GATE FAIL"
   exit 1
 fi
 
-echo "== 门禁 1/4：豁免治理"
+echo "== 门禁 1/5：豁免治理"
 echo "  ✓ 豁免条目 ${WAIVER_COUNT} 条，格式与期限合法"
 
-echo "== 门禁 2/4：新增静态问题"
+echo "== 门禁 2/5：新增静态问题"
 if [ "$NEW_COUNT" -gt 0 ]; then
   echo "  ✗ 新增 ${NEW_COUNT} 条（基线 ${BASELINE_COUNT} 条，豁免命中 ${WAIVED_COUNT} 条）"
   sed 's/^/    + /' "$ROOT/build/new-findings.txt"
@@ -85,7 +85,7 @@ else
   STATIC_FAIL=0
 fi
 
-echo "== 门禁 3/4：覆盖率（等级 ${LEVEL}：行 ≥ ${TH_LINE}% / 分支 ≥ ${TH_BRANCH}% / MC-DC ≥ ${TH_MCDC}%）"
+echo "== 门禁 3/5：覆盖率（等级 ${LEVEL}：行 ≥ ${TH_LINE}% / 分支 ≥ ${TH_BRANCH}% / MC-DC ≥ ${TH_MCDC}%）"
 COVER_FAIL=0
 for pair in "行:$COVER_LINE:$TH_LINE" "分支:$COVER_BRANCH:$TH_BRANCH" "MC/DC:$COVER_MCDC:$TH_MCDC"; do
   name="${pair%%:*}"
@@ -100,7 +100,7 @@ for pair in "行:$COVER_LINE:$TH_LINE" "分支:$COVER_BRANCH:$TH_BRANCH" "MC/DC:
   fi
 done
 
-echo "== 门禁 4/4：增量覆盖率（改动行覆盖 ≥ ${DIFF_TH}%）"
+echo "== 门禁 4/5：增量覆盖率（改动行覆盖 ≥ ${DIFF_TH}%）"
 DIFF_FAIL=0
 if [ -n "$COVER_REPORT" ]; then
   echo "  - 跳过（--coverage-report 模式只校验覆盖率阈值）"
@@ -110,7 +110,17 @@ else
   DIFF_FAIL=1
 fi
 
-if [ "$STATIC_FAIL" -eq 0 ] && [ "$COVER_FAIL" -eq 0 ] && [ "$DIFF_FAIL" -eq 0 ]; then
+echo "== 门禁 5/5：缺陷处置（无 Open 的 P1；其余须 Fixed / Accepted / Risk Accepted）"
+DEFECT_FAIL=0
+if [ "$DEFECT_BLOCKERS" -gt 0 ]; then
+  echo "  ✗ 未处置 ${DEFECT_BLOCKERS} 条（台账共 ${DEFECT_COUNT} 条）"
+  sed 's/^/    - /' "$ROOT/build/defect-blockers.txt"
+  DEFECT_FAIL=1
+else
+  echo "  ✓ 台账 ${DEFECT_COUNT} 条全部已处置"
+fi
+
+if [ "$STATIC_FAIL" -eq 0 ] && [ "$COVER_FAIL" -eq 0 ] && [ "$DIFF_FAIL" -eq 0 ] && [ "$DEFECT_FAIL" -eq 0 ]; then
   echo
   echo "GATE PASS（等级 ${LEVEL}）"
   exit 0

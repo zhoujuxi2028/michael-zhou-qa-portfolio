@@ -11,7 +11,7 @@ typedef enum {
     GW_BLOCK = 1
 } gw_verdict;
 
-/* 解析日志级别：CRI/WRN/INF 分别返回 5/3/1，未知返回 0，长度不足返回 -1 */
+/* 解析日志级别：CRI/WRN/INF 分别返回 5/3/1，未知返回 0，NULL 或长度不足返回 -1 */
 int gw_parse_severity(const char *line);
 
 /* 三个条件同时命中才拦截，用于 MC/DC 用例设计演示 */

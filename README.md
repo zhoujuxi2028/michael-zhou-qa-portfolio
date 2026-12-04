@@ -66,7 +66,7 @@ Test automation, performance testing, and DevOps demonstration projects.
 
 | Project | Description | Tech Stack |
 |---------|-------------|------------|
-| [static-analysis-coverage-lab](./projects/quality/static-analysis-coverage-lab/) | 静态分析闭环（规则集 → 基线 → 新增拦截 → 误报豁免）+ 结构覆盖率（语句/分支/MC-DC；18 用例，full 100% / partial 缺口对照）+ 增量覆盖率、变异测试（杀伤率 95%）、SARIF 导出 | C, clang, llvm-cov, cppcheck |
+| [static-analysis-coverage-lab](./projects/quality/static-analysis-coverage-lab/) | 静态分析闭环（规则集 → 基线 → 新增拦截 → 误报豁免）+ 结构覆盖率（语句/分支/MC-DC；19 用例，full 100% / partial 缺口对照）+ 增量覆盖率、变异测试（杀伤率 95%）、SARIF 导出 | C, clang, llvm-cov, cppcheck |
 
 ### 平台测试 (Platform Testing)
 

@@ -71,7 +71,7 @@ Michael Zhou's QA Portfolio - Test automation & DevOps demos.
 | 集成测试 | `projects/automotive/ivi-integration-lab/` — IVI 车载集成验证实验室 (65 tests: unit + smoke + integration + regression) | Python, pytest, python-can, cantools | `ivi-integration-lab/CLAUDE.md` |
 | 集成测试 | `projects/automotive/diagnostics-log-triage-lab/` — 汽车诊断与 AI 日志分流实验室 (167 tests: 163 unit + 4 integration) | Python, pytest, scikit-learn, FastAPI | `diagnostics-log-triage-lab/CLAUDE.md` |
 | **多媒体测试** | `projects/multimedia/av-testing-demo/` — 音视频规格断言 + 音频ASDR + PSNR/SSIM + 多编码对比 + 帧diff可视化 (19 tests) | Python, pytest, ffmpeg (imageio-ffmpeg) | `av-testing-demo/CLAUDE.md` |
-| **代码级质量** | `projects/quality/static-analysis-coverage-lab/` — 静态分析闭环（基线/豁免/增量门禁）+ 语句/分支/MC-DC 覆盖率（18 用例，full 100% / partial 缺口）+ 增量覆盖率 / 变异测试 / SARIF | C, clang, llvm-cov, cppcheck | — |
+| **代码级质量** | `projects/quality/static-analysis-coverage-lab/` — 静态分析闭环（基线/豁免/增量门禁）+ 语句/分支/MC-DC 覆盖率（19 用例，full 100% / partial 缺口）+ 增量覆盖率 / 变异测试 / SARIF | C, clang, llvm-cov, cppcheck | — |
 
 > **Quick Commands**: 各项目的安装、运行、测试命令详见对应子项目 `CLAUDE.md`。
 

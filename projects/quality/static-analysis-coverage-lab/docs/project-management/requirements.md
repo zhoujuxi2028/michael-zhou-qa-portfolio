@@ -37,7 +37,7 @@
 | `quality-gates.json` | A/B/C/D 四级阈值定义 |
 | `baseline/` | 已评审基线 + 豁免记录（理由/批准人/到期日，过期即失败） |
 | `docs/qa/test-plan.md` | 测试计划：范围、环境、进入/退出准则、缺陷处置 |
-| `docs/qa/test-cases/README.md` | 用例索引 TC-001~018（功能 / MC-DC / 异常） |
+| `docs/qa/test-cases/README.md` | 用例索引 TC-001~019（功能 / MC-DC / 异常） |
 | `docs/qa/defects/register.md` | 缺陷台账 DEF-001~005（状态、影响、关闭条件） |
 | `docs/qa/rtm.md` | 项目内需求追溯矩阵 |
 | `docs/qa/reports/` | 报告：静态分析结果、覆盖率、未覆盖分析、工具映射、限制 |
@@ -70,7 +70,7 @@
 |---|------|------|
 | 1 | `scripts/gate.sh` 在干净状态下退出码 0 | ✅ GATE PASS |
 | 2 | full 模式行覆盖 100%、MC/DC 100% | ✅ 55/55 行，3/3 条件 |
-| 3 | partial 模式出现可解释缺口 | ✅ 行 63.64%、MC/DC 0%，差异定位到缺失用例 |
+| 3 | partial 模式出现可解释缺口 | ✅ 行 62.71%、MC/DC 0%，差异定位到缺失用例 |
 | 4 | 新增静态问题被拦截 | ✅ 注入 `char narrow = 300` 后报 2 条新增并 GATE FAIL |
 | 5 | 覆盖率低于阈值被拦截 | ✅ `LINE_MIN=101` 时 GATE FAIL |
 | 6 | 报告含缺陷定级、处置、豁免理由 | ✅ 见 `docs/qa/reports/static-coverage-report.md` |

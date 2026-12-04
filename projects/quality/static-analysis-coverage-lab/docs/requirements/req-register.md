@@ -20,9 +20,9 @@
 
 | REQ ID | GitHub Issue | 标题摘要 | 类型 | 优先级 | 提出日期 | 状态 | AC 编写 | 关联测试用例 |
 |--------|--------------|----------|------|--------|----------|------|---------|-------------|
-| — |  |  |  |  |  |  |  |  |
+| QUAL-REQ-011 | — | 缺陷处置门禁：台账存在未处置缺陷（如 Open 的 P1）即失败 | FR | P1 | 2026-12-04 | Verified | ✅ AC-17 | `scripts/lib/facts.py` `defect_blockers`、`gate.sh` 门禁 5/5 |
 
-> 当前无活跃需求；QUAL-REQ-001~010 已全部关闭，见 §4。证据列见 [RTM](../qa/rtm.md)。
+> QUAL-REQ-001~010 已全部关闭，见 §4。QUAL-REQ-011 源自 DEF-005 复盘：退出准则第 5 条从"评审核对"升级为门禁自动执行。证据列见 [RTM](../qa/rtm.md)。
 
 **AC 摘要（完整版见 Issue #984）：**
 
@@ -34,8 +34,9 @@ AC-4  引入新静态缺陷后 gate 报新增并 FAIL；修复后恢复 PASS
 AC-5  报告含定级/处置/未覆盖分析/豁免理由/工具映射/边界声明
 AC-6  README 与报告显式声明「等价工具链演练，非 Testbed/Klocwork 实操」
 AC-14 增量覆盖率：相对 base 的改动可执行行覆盖 ≥ 80%；插入 4 行未调用探针后 gate 判 FAIL
-AC-15 变异杀伤率 ≥ 90%（等价变异体须写明理由且不计入分母）；当前 95.00%
+AC-15 变异杀伤率 ≥ 90%（等价变异体须写明理由且不计入分母）；当前 95.24%
 AC-16 SARIF 2.1.0 可解析，results 数等于 findings-located.tsv 行数；CI 上传 Code Scanning
+AC-17 缺陷台账任一缺陷状态不属于 Fixed / Accepted / Risk Accepted 时 gate 判 FAIL；DEF-005 改回 Open、DEF-002 改为 Open 两种情况均实测 FAIL
 ```
 
 ## 3. 延期需求（Deferred）
@@ -80,3 +81,4 @@ AC-16 SARIF 2.1.0 可解析，results 数等于 findings-located.tsv 行数；CI
 | 2026-12-03 | 关闭 | PR #985 合并，Issue #984 关闭；7 条需求全部 Verified | Michael Zhou |
 | 2026-12-03 | 新增 | 录入 QUAL-REQ-008~010（增量覆盖率 / 变异测试 / SARIF）+ AC-14~16，随 PR #988 合并 Verified | Michael Zhou |
 | 2026-12-04 | 关闭 | QUAL-REQ-001~010 迁移至 §4；原 §3 延期项（根注册 + label）已随 #985 完成，一并关闭 | Michael Zhou |
+| 2026-12-04 | 新增 | 录入 QUAL-REQ-011（缺陷处置门禁，AC-17），源自 DEF-005 复盘 | Michael Zhou |

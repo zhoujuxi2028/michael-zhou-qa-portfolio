@@ -21,7 +21,7 @@
   python3 scripts/mutate.py --threshold 80  # 覆盖阈值
 
 产出：build/mutation-report.md / build/mutation-report.json
-退出码：0 通过或无需判定；1 低于阈值；2 环境/参数错误
+退出码：0 通过或无需判定；1 低于阈值；2 环境/参数错误或等价判定失效
 """
 
 import argparse
@@ -49,14 +49,23 @@ LOGICAL = [("&&", "||"), ("||", "&&")]
 
 # 等价变异体：语义与原代码一致（或差异不可观测），计入分母只会误导，需人工判定并写明理由。
 # 判定规则：不看「像不像」，看「是否存在任何输入能让两者的可观测行为不同」。
+# 键为（代码片段, 算子）而非行号：源码增删行不会让判定错位。
+# 片段须在全文件内唯一命中一个变异体；未命中（代码已改）或多命中（片段太泛）都直接报错，
+# 强制重新评审——判定依赖上下文语义，代码变了就不能沿用。
 EQUIVALENT = {
     (
-        18,
+        "int scanned = 0;",
         "number",
     ): "scanned 的初值只影响循环次数；循环后不再读取 scanned，返回值与它无关",
-    (25, "=="): "同上：循环体只递增 scanned，break 与否不改变后续 strncmp 判定",
-    (56, "<"): "score == 0 时，return 0 与落到 return score 都是返回 0",
-    (59, ">"): "upper 为 double 100.5，int 不存在等于 100.5 的取值，> 与 >= 判定一致",
+    (
+        "if (line[scanned] == ':')",
+        "==",
+    ): "同上：循环体只递增 scanned，break 与否不改变后续 strncmp 判定",
+    ("if (score < 0)", "<"): "score == 0 时，return 0 与落到 return score 都是返回 0",
+    (
+        "if (score > upper)",
+        ">",
+    ): "upper 为 double 100.5，int 不存在等于 100.5 的取值，> 与 >= 判定一致",
 }
 NUMBER_RE = re.compile(r"(?<![\w.])(\d+)(?![\w.])")
 
@@ -136,6 +145,27 @@ def build_mutants():
     return mutants
 
 
+def match_equivalents(mutants):
+    """把等价判定绑定到变异体；返回错误列表（未命中 / 多命中）。"""
+    errors = []
+    for (fragment, operator), reason in EQUIVALENT.items():
+        hits = [
+            m
+            for m in mutants
+            if m["operator"] == operator and fragment in m["original"]
+        ]
+        if len(hits) != 1:
+            kind = (
+                "未命中（代码已改，需重新评审）"
+                if not hits
+                else f"命中 {len(hits)} 个（片段不唯一）"
+            )
+            errors.append(f"等价判定 `{fragment}` / `{operator}`：{kind}")
+            continue
+        hits[0]["equivalent_reason"] = reason
+    return errors
+
+
 def run_mutant(mutant, index):
     OUT.mkdir(parents=True, exist_ok=True)
     src = OUT / f"gateway_log_{index}.c"
@@ -179,6 +209,11 @@ def main():
         threshold = float(config.get("mutationScore", 0))
 
     mutants = build_mutants()
+    errors = match_equivalents(mutants)
+    if errors:
+        for err in errors:
+            print(err, file=sys.stderr)
+        return 2
     if args.max:
         mutants = mutants[: args.max]
     if not mutants:
@@ -195,7 +230,7 @@ def main():
 
     valid = [r for r in results if r["result"] != "invalid"]
     for r in valid:
-        reason = EQUIVALENT.get((r["line"], r["operator"]))
+        reason = r.get("equivalent_reason")
         if reason:
             r["result"] = "equivalent"
             r["equivalent_reason"] = reason

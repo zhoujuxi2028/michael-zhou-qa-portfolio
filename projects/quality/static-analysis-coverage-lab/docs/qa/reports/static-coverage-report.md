@@ -18,14 +18,14 @@
 
 | 指标 | 值 |
 |------|----|
-| 用例数（TC-001 ~ TC-018） | 18 |
+| 用例数（TC-001 ~ TC-019） | 19 |
 | 基线接受条目 | 4 |
 | 豁免条目 | 2 |
 | 新增（基线 + 豁免之外） | 0 |
 | 门禁等级 / 阈值（行 / 分支 / MC-DC） | B / 95% / 90% / 90% |
 | 门禁结论 | PASS |
 | full 覆盖率（行 / 分支 / MC-DC） | 100.00% / 100.00% / 100.00% |
-| partial 覆盖率（行 / 分支 / MC-DC） | 63.64% / 53.85% / 0.00% |
+| partial 覆盖率（行 / 分支 / MC-DC） | 62.71% / 53.57% / 0.00% |
 | 生成方式 | `bash scripts/report.sh` |
 <!-- /AUTO:facts -->
 
@@ -39,9 +39,9 @@
 | DEF-002 | 浮点字面量隐式截断（`100.5` → `100`） | `gw_clamp_score` | ✅ `-Wliteral-conversion` | 基线接受（演示保留） |
 | DEF-003 | 未使用变量 | `gw_risk_score` 的 `legacy_mode` | ✅ clang `-Wunused-variable` + cppcheck `unreadVariable` | 基线接受（演示保留） |
 | DEF-004 | 有符号左移溢出（`1 << 31`） | `gw_mask_bit` | ✅ clang `-Wshift-sign-overflow` + cppcheck `shiftTooManyBitsSigned` | 风险接受（豁免至 2027-06-30） |
-| DEF-005 | `strlen` 前未检查 `NULL` | `gw_parse_severity` 首行 | ❌ 工具均未报 | **Open**（人工审查发现，建议修复） |
+| DEF-005 | `strlen` 前未检查 `NULL` | `gw_parse_severity` 首行 | ❌ 工具均未报 | **Fixed**（人工审查发现，TC-019 回归） |
 
-**DEF-005 是本报告最重要的结论**：编译器与 cppcheck 都沉默，问题由人工代码审查发现。静态分析降低漏检概率，但不替代审查——这正对应测评流程里"静态分析"与"代码审查"是两个独立活动的原因。
+**DEF-005 是本报告最重要的结论**：编译器与 cppcheck 都沉默，问题由人工代码审查发现；且修复前 full 覆盖率已是 100%——覆盖率衡量不了"缺失的代码"（缺一句 `NULL` 判断）。静态分析降低漏检概率，但不替代审查——这正对应测评流程里"静态分析"与"代码审查"是两个独立活动的原因。
 
 ## 二、静态分析结果
 
@@ -63,7 +63,7 @@
 |------|------|------|
 | 基线接受 | DEF-001 ~ DEF-003 | 评审通过，写入 `baseline/findings.baseline`，门禁不阻断 |
 | 风险接受 | DEF-004 | 写入 `baseline/waivers.txt`，必须写理由、批准人、到期日 |
-| 待修复 | DEF-005 | 人工审查发现，工具漏报；状态 Open |
+| 已修复 | DEF-005 | 人工审查发现，工具漏报；入口 NULL 校验 + TC-019 回归 |
 
 误报为 0：本次所有检出项都能定位到真实缺陷，因此没有"误报豁免"；DEF-004 属于风险接受，不是误报。
 
@@ -92,8 +92,8 @@
 
 数字见「事实」区块。用例集设计见 [用例索引](../test-cases/README.md)：
 
-- `full`：18 条，覆盖功能与边界、MC-DC 四对独立性证据、异常入参
-- `partial`：7 条，故意缺 11 条，用于证明"覆盖率取决于用例设计"
+- `full`：19 条，覆盖功能与边界、MC-DC 四对独立性证据、异常入参
+- `partial`：7 条，故意缺 12 条，用于证明"覆盖率取决于用例设计"
 
 **同一份代码，只差 4 条 MC-DC 用例，MC-DC 从 100% 掉到 0%**。这说明覆盖率的决定因素是**用例设计**，不是工具本身。
 
@@ -117,6 +117,7 @@
 | `gw_classify` 三条条件翻转用例 | TC-012 ~ TC-014 | 不合格：必须补齐 |
 | `gw_risk_score` 整个函数 | TC-015 ~ TC-018 | 不合格：无用例即无证据 |
 | `INF` / 未知前缀 / 长度不足分支 | TC-003 ~ TC-006 | 不合格：边界未验证 |
+| `NULL` 入口分支 | TC-019 | 不合格：异常入参未验证 |
 
 结论：partial 模式的缺口全部是**用例缺失**，不是代码不可达。真实项目中，未覆盖必须先证明不可达，再走豁免流程；"跑不到"不能直接当豁免理由。
 
@@ -157,7 +158,7 @@
 cd projects/quality/static-analysis-coverage-lab
 
 bash scripts/analyze.sh                    # 静态分析 → build/findings.txt
-bash scripts/cover.sh full                 # 达标用例集（18 条）
+bash scripts/cover.sh full                 # 达标用例集（19 条）
 bash scripts/cover.sh partial              # 缺口用例集（7 条，对照用）
 bash scripts/gate.sh                       # 门禁（默认 B 级）
 bash scripts/gate.sh --level A             # 按 A 级判定
