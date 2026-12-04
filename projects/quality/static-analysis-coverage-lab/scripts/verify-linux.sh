@@ -41,7 +41,7 @@ command -v docker > /dev/null || {
 }
 
 if [ "$REBUILD" -eq 1 ] || ! docker image inspect "$IMAGE" > /dev/null 2>&1; then
-  echo "== 0/6 构建工具链镜像 ${IMAGE}（仅首次需要，下载数百 MB）"
+  echo "== 0/7 构建工具链镜像 ${IMAGE}（仅首次需要，下载数百 MB）"
   BUILD_ARGS=(--build-arg "LLVM_MAJOR=$LLVM_MAJOR" --build-arg "APT_MIRROR=$APT_MIRROR")
   if [ -n "$PROXY" ]; then
     BUILD_ARGS+=(--build-arg "HTTP_PROXY=$PROXY" --build-arg "HTTPS_PROXY=$PROXY")
@@ -49,7 +49,7 @@ if [ "$REBUILD" -eq 1 ] || ! docker image inspect "$IMAGE" > /dev/null 2>&1; the
   fi
   docker build -t "$IMAGE" -f "$ROOT/scripts/Dockerfile.verify" "${BUILD_ARGS[@]}" "$ROOT/scripts"
 else
-  echo "== 0/6 命中工具链镜像 ${IMAGE}（重建用 --rebuild）"
+  echo "== 0/7 命中工具链镜像 ${IMAGE}（重建用 --rebuild）"
 fi
 
 # 挂载仓库根而不是项目目录：增量覆盖率需要 .git（git diff / merge-base）
