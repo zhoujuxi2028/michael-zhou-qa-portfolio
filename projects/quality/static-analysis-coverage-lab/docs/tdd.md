@@ -54,3 +54,15 @@
 | 缺陷复发 / 修复 | `test_fixed_defect_reopened_is_regression`、`test_defect_fixed_is_improvement` |
 | 配置项不一致拒绝比对 | `test_different_config_item_is_rejected` |
 | 运行输出解析 | `test_parse_test_results_*`（2 条） |
+
+## QUAL-REQ-022 README「当前结果」防漂移（2026-12-05）
+
+| 步骤 | 提交 | 命令 | 结果 |
+|------|------|------|------|
+| 1. 测试 | `dfd4b738` | `python3 -m unittest discover -s tests -p 'test_*.py'` | **FAIL**：`readme_facts` 模块不存在 |
+| 2. 实现 | `cca60e5c` | 同上 | **PASS**：20 / 20 |
+| 3. 测试 | `b6c97168` | 同上 | **FAIL**：`keep_row` 未实现（缺变异报告时会误报漂移） |
+| 4. 实现 | `cd44c2ac` | 同上 | **PASS**：22 / 22 |
+| 5. 端到端反向 | 未提交（改后还原） | README 中 62.71 → 70.00 后 `bash scripts/report.sh --check` | **FAIL**（符合预期）：退出码 1，diff 指向该行 |
+
+> 步骤 3 源于实现后自查：`verify-linux.sh` 默认不跑变异测试，全新检出时变异一行会被误判漂移。补测试后修复，修复时还抓到一处真实漂移：单元测试数 20 → 22 未同步。

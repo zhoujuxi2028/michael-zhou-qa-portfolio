@@ -1,6 +1,6 @@
 # 需求追溯矩阵（项目内 RTM）
 
-> 需求来源：[QUAL 需求台账](../requirements/req-register.md)（QUAL-REQ-001~021）
+> 需求来源：[QUAL 需求台账](../requirements/req-register.md)（QUAL-REQ-001~022）
 > 用例来源：[用例索引](test-cases/README.md)（TC-001~021）
 > 维护规则：新增用例或需求时同步更新本表；证据列必须指向可复现的产物或命令。
 
@@ -29,6 +29,7 @@
 | QUAL-REQ-019 | 汇编视角 MC/DC | TC-011~014 | `bash scripts/asm-view.sh [--opt O2] [--target aarch64-linux-gnu]`；[说明](mcdc-assembly.md) | ✅ |
 | QUAL-REQ-020 | 说法中性化 | — | README、需求说明、测试计划、报告 | ✅ |
 | QUAL-REQ-021 | 版本化回归基线 | TC-001~021（逐条比对） | `python3 scripts/regress.py compare`；`tests/test_regress.py` 13 条；[说明](regression-baseline.md) | ✅ |
+| QUAL-REQ-022 | README 当前结果防漂移 | — | `bash scripts/report.sh --check`；`tests/test_readme_facts.py` 9 条；篡改 README 实测退出 1 | ✅ |
 
 ## 二、覆盖率缺口追溯（partial 模式）
 
@@ -58,3 +59,4 @@
 | 2026-12-05 | 新增 | QUAL-REQ-015 → 文档审查记录追溯 |
 | 2026-12-05 | 新增 | QUAL-REQ-016~018 追溯 |
 | 2026-12-05 | 新增 | QUAL-REQ-019~021 追溯 |
+| 2026-12-05 | 新增 | QUAL-REQ-022 追溯 |
