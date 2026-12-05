@@ -65,7 +65,15 @@ EQUIVALENT = {
     (
         "if (score > upper)",
         ">",
-    ): "upper 为 double 100.5，int 不存在等于 100.5 的取值，> 与 >= 判定一致",
+    ): "upper 声明为 int，100.5 被截断为 100（D2）；score == 100 时 return upper 与 return score 都返回 100",
+    (
+        "while (scanned < len)",
+        "<",
+    ): "改为 <= 后多读 line[len]，即字符串结尾 '\\0'（不越界、不等于 ':'）；循环后不再读取 scanned",
+    (
+        "int legacy_mode = 0;",
+        "number",
+    ): "legacy_mode 声明后从未读取（D3），初值不影响任何可观测行为",
 }
 NUMBER_RE = re.compile(r"(?<![\w.])(\d+)(?![\w.])")
 
@@ -82,13 +90,18 @@ def is_candidate_line(line):
         or stripped.startswith("*")
     ):
         return False
-    if stripped.startswith("/*") or stripped.endswith("*/"):
-        return False
-    return True
+    # 只跳过整行注释；行尾注释（如 `if (x) { /* D5 */`）的代码部分照常变异
+    return not stripped.startswith("/*")
+
+
+def code_end(line):
+    """行尾注释开始的位置；变异只作用于其之前的代码部分。"""
+    idx = line.find("/*")
+    return len(line) if idx < 0 else idx
 
 
 def occurrences(line, token):
-    """返回 token 在行内的起始位置，关系运算需避开 <= 被当作 <。"""
+    """返回 token 在行内的起始位置；< > 需避开 <= >= << >> -> 中的字符。"""
     positions = []
     start = 0
     while True:
@@ -97,7 +110,8 @@ def occurrences(line, token):
             return positions
         if token in ("<", ">"):
             nxt = line[idx + 1 : idx + 2]
-            if nxt in ("=", "<", ">"):
+            prev = line[idx - 1 : idx]
+            if nxt in ("=", "<", ">") or prev in ("<", ">", "-"):
                 start = idx + 1
                 continue
         positions.append(idx)
@@ -110,8 +124,9 @@ def build_mutants():
     for lineno, line in enumerate(lines, 1):
         if not is_candidate_line(line):
             continue
+        code = line[: code_end(line)]
         for token, replacement in RELATIONAL + LOGICAL:
-            for pos in occurrences(line, token):
+            for pos in occurrences(code, token):
                 mutated = line[:pos] + replacement + line[pos + len(token) :]
                 mutants.append(
                     {
@@ -125,8 +140,8 @@ def build_mutants():
                         ),
                     }
                 )
-        if not any(tok in line for tok, _ in RELATIONAL + LOGICAL):
-            match = NUMBER_RE.search(line)
+        if not any(occurrences(code, tok) for tok, _ in RELATIONAL + LOGICAL):
+            match = NUMBER_RE.search(code)
             if match:
                 value = int(match.group(1))
                 replaced = line[: match.start()] + str(value + 1) + line[match.end() :]

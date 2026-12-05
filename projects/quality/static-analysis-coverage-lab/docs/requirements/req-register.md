@@ -34,7 +34,7 @@ AC-4  引入新静态缺陷后 gate 报新增并 FAIL；修复后恢复 PASS
 AC-5  报告含定级/处置/未覆盖分析/豁免理由/工具映射/边界声明
 AC-6  README 与报告显式声明「等价工具链演练，非 Testbed/Klocwork 实操」
 AC-14 增量覆盖率：相对 base 的改动可执行行覆盖 ≥ 80%；插入 4 行未调用探针后 gate 判 FAIL
-AC-15 变异杀伤率 ≥ 90%（等价变异体须写明理由且不计入分母）；当前 95.24%
+AC-15 变异杀伤率 ≥ 90%（等价变异体须写明理由且不计入分母）；当前 100%（23/23，6 个等价已判定）
 AC-16 SARIF 2.1.0 可解析，results 数等于 findings-located.tsv 行数；CI 上传 Code Scanning
 AC-17 缺陷台账任一缺陷状态不属于 Fixed / Accepted / Risk Accepted 时 gate 判 FAIL；DEF-005 改回 Open、DEF-002 改为 Open 两种情况均实测 FAIL
 ```

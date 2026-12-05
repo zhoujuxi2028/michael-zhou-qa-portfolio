@@ -18,7 +18,7 @@
 
 | 指标 | 值 |
 |------|----|
-| 用例数（TC-001 ~ TC-019） | 19 |
+| 用例数（TC-001 ~ TC-021） | 21 |
 | 基线接受条目 | 4 |
 | 豁免条目 | 2 |
 | 新增（基线 + 豁免之外） | 0 |
@@ -92,8 +92,8 @@
 
 数字见「事实」区块。用例集设计见 [用例索引](../test-cases/README.md)：
 
-- `full`：19 条，覆盖功能与边界、MC-DC 四对独立性证据、异常入参
-- `partial`：7 条，故意缺 12 条，用于证明"覆盖率取决于用例设计"
+- `full`：21 条，覆盖功能与边界、MC-DC 四对独立性证据、异常入参、变异测试驱动的边界值
+- `partial`：7 条，故意缺 14 条，用于证明"覆盖率取决于用例设计"
 
 **同一份代码，只差 4 条 MC-DC 用例，MC-DC 从 100% 掉到 0%**。这说明覆盖率的决定因素是**用例设计**，不是工具本身。
 
@@ -158,7 +158,7 @@
 cd projects/quality/static-analysis-coverage-lab
 
 bash scripts/analyze.sh                    # 静态分析 → build/findings.txt
-bash scripts/cover.sh full                 # 达标用例集（19 条）
+bash scripts/cover.sh full                 # 达标用例集（21 条）
 bash scripts/cover.sh partial              # 缺口用例集（7 条，对照用）
 bash scripts/gate.sh                       # 门禁（默认 B 级）
 bash scripts/gate.sh --level A             # 按 A 级判定
