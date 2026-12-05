@@ -28,7 +28,8 @@
 |----|------|
 | 离线用例 | 32 全部通过；`OPENAI_API_KEY=sk-fake` 时仍 32 通过（LAT-06） |
 | 集成用例 | 有 key：2 通过；无 key：2 skip，不报错（LAT-04） |
-| 行覆盖率 | 维持约 80%（未覆盖：CLI 入口、交互循环、verbose 打印）；不设 CI 门槛 |
+| 行覆盖率 | 离线 **80%**（与 #1007 前基线一致，未下降）；含集成 81%（`load_config` 仅集成覆盖）。未覆盖：CLI 入口、交互循环、verbose 打印。不设 CI 门槛（2026-12-05 `pytest --cov=mini_agent` 实测） |
+| CI 报红验证 | 2026-12-05 临时分支植入失败断言，`workflow_dispatch` 运行：Code Quality ✓、Unit Tests ✗（`test_ci_red_probe`），确认 CI 能检出失败；分支已删除 |
 | CI | Code Quality + Unit Tests 绿灯；无 `secrets.*`、无 `continue-on-error`（LAT-08） |
 
 ## 四、环境差异
