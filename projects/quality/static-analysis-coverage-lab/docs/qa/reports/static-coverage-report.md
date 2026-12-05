@@ -150,7 +150,7 @@
 
 ## 六、限制
 
-1. 单模块、单语言，未覆盖多配置项、多版本并行与回归基线管理。
+1. 单模块、单语言；版本回归基线已建立（见 [版本回归基线](../regression-baseline.md)），但只有一个配置项。
 2. 本地已验证 Linux（Ubuntu 24.04 + clang 18.1.3）链路；GitHub Actions 首跑随 PR 确认。
 3. cppcheck 已在 Linux 环境执行；macOS 本机无 cppcheck，基线按两套规则的并集维护（见 `baseline/findings.baseline` 头部）。
 4. 覆盖率阈值按等级分级（A/B/C/D），示例值不可直接作为交付标准。

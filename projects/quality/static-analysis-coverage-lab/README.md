@@ -27,6 +27,8 @@ bash scripts/inject-defect.sh              # 门禁自测：6 个注入场景，
 python3 scripts/diff-cover.py              # 增量覆盖率：只判定本次改动的可执行行
 python3 scripts/mutate.py                  # 变异测试：验证用例集抓不抓得住注入的错误
 python3 scripts/sarif.py                   # 导出 SARIF（Code Scanning / IDE 可消费）
+python3 scripts/regress.py compare         # 版本回归：当前构建 vs 最新发布基线
+bash scripts/asm-view.sh --opt O2          # 汇编视角：gw_classify 的条件跳转（O0 为 3 条，O2 为 0 条）
 ```
 
 环境要求：macOS（Xcode Command Line Tools 自带 `llvm-cov`）或 Linux（clang + llvm）。`cppcheck` 可选，缺失时脚本降级并提示。
@@ -41,7 +43,7 @@ bash scripts/verify-linux.sh --rebuild      # 强制重建工具链镜像
 HTTP_PROXY=http://<proxy-ip>:7890 bash scripts/verify-linux.sh
 ```
 
-在 Ubuntu 24.04 容器里按 8 步跑：版本 → 静态分析 → full 覆盖率 + 门禁（含增量覆盖率）→ partial 缺口守护 → 变异测试（可选）→ SARIF 导出 → 报告一致性 → 门禁自测，输出 `LOCAL LINUX VERIFY: PASS`。
+在 Ubuntu 24.04 容器里按 10 步跑：版本 → 静态分析 → full 覆盖率 + 门禁（含增量覆盖率）→ partial 缺口守护 → 变异测试（可选）→ SARIF 导出 → 报告一致性 → 门禁自测 → 单元测试 → 版本回归，输出 `LOCAL LINUX VERIFY: PASS`。
 
 工具链（clang/llvm 18 + cppcheck）装在本地镜像 `static-analysis-coverage-lab:verify-llvm18` 里（见 `scripts/Dockerfile.verify`），**只在首次构建时下载**；改了 Dockerfile、`LLVM_MAJOR` 或 `APT_MIRROR` 后用 `--rebuild` 重建。
 
@@ -87,6 +89,8 @@ HTTP_PROXY=http://<proxy-ip>:7890 bash scripts/verify-linux.sh
 | 缺陷台账 | `docs/qa/defects/register.md` | DEF-001~005，含状态、测评级别与问题类别、关闭条件；DEF-005 归零报告 |
 | 需求追溯 | `docs/qa/rtm.md` | 需求 → 用例 → 证据 |
 | 规则映射 | `docs/qa/rule-mapping.md` | 工具规则 → CWE / CERT C / MISRA C:2012；GJB 8114 待对照原文 |
+| 版本回归 | `docs/qa/regression-baseline.md` | 按配置项保存版本快照；v0.9（DEF-005 修复前）→ v1.0 比对与回退演练 |
+| 汇编视角 | `docs/qa/mcdc-assembly.md` | MC/DC 用例与 `-O0` 条件跳转的对应；`-O2` 下跳转消失 |
 | 演示脚本 | `docs/demo-script.md` | 5 分钟演示：命令、真实输出、要点与追问备答 |
 | 文档审查 | `docs/qa/doc-review/review-record.md` | 自拟需求规格样例的审查：检查单 C1~C6、DR-001~004、需求 → 用例映射 |
 | 测试报告 | `docs/qa/reports/static-coverage-report.md` | 数字由 `report.sh` 自动生成 |
@@ -109,6 +113,9 @@ HTTP_PROXY=http://<proxy-ip>:7890 bash scripts/verify-linux.sh
 | `scripts/sarif.py` | 导出 SARIF 2.1.0 |
 | `scripts/verify-linux.sh` + `Dockerfile.verify` | 本地 Docker 复现 CI |
 | `scripts/lib/facts.py` | 门禁与报告共用的事实计算 |
+| `scripts/regress.py` + `config-items.json` + `releases/` | 版本化回归基线：按配置项快照与比对 |
+| `scripts/asm-view.sh` | 输出 `gw_classify` 汇编，统计条件跳转数 |
+| `tests/test_regress.py` | 回归工具单元测试（标准库 unittest） |
 | `quality-gates.json` | A/B/C/D 四级覆盖阈值 |
 | `baseline/` | 已评审基线、豁免记录（必须写理由 / 批准角色 / 到期日，测评方不能批准）、规则映射 `rule-map.json` |
 | `docs/` | 计划、用例、缺陷台账、RTM、报告 |
@@ -130,11 +137,12 @@ HTTP_PROXY=http://<proxy-ip>:7890 bash scripts/verify-linux.sh
 - [x] DEF-005 修复 + 缺陷处置门禁（门禁 5/5，QUAL-REQ-011）
 - [x] 测评口径补强：缺陷分级对照、DEF-005 归零报告、文档审查样例（QUAL-REQ-013~015）
 - [x] 规则映射、豁免批准独立性、演示脚本（QUAL-REQ-016~018）
-- [ ] 多配置项 / 版本化回归基线（P2）
+- [x] 汇编视角 MC/DC、说法中性化、版本化回归基线（QUAL-REQ-019~021）
+- [ ] 多配置项并行演练（当前只有 CI-01）
 
 ## 已知限制
 
-- 单模块、单语言；未覆盖多版本并行与回归基线管理
+- 单模块、单语言；版本回归基线已有 v0.9 / v1.0，但只有一个配置项，未演练多配置项并行
 - 覆盖率阈值 A/B/C/D 为示例档位，真实项目应按体系规定选取
 - 基线标识含消息文本，编译器升级后需重新评审刷新
 - DEF-005 已修复，但检出方式保留为"工具漏报、人工审查补位"的案例

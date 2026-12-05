@@ -20,7 +20,7 @@
 |----------|------------|
 | `src/` 下 C 代码的静态分析与结构覆盖率 | Testbed（LDRA）/ Klocwork 真机操作 |
 | `tests/driver.c` 用例的执行与结果 | 测评机构文档模板复刻、真实项目数据 |
-| 基线、豁免、门禁、报告的一致性 | 多配置项、多版本回归（P2 后置） |
+| 基线、豁免、门禁、报告的一致性；版本回归（CI-01 v0.9 → v1.0） | 多配置项并行 |
 
 ## 三、环境
 
@@ -106,6 +106,7 @@
 | 用例索引 | `docs/qa/test-cases/README.md` |
 | 缺陷台账 | `docs/qa/defects/register.md` |
 | 文档审查记录 | `docs/qa/doc-review/review-record.md`（被审样例 `sample-srs.md`） |
+| 版本回归基线 | `docs/qa/regression-baseline.md`；快照 `releases/CI-01/` |
 | 需求追溯 | `docs/qa/rtm.md` |
 | 测试报告 | `docs/qa/reports/static-coverage-report.md` |
 | 门禁配置 | `quality-gates.json` |

@@ -27,9 +27,9 @@
 | QUAL-REQ-016 | [#996](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/996) | 规则映射：每条发现对照 CWE / CERT 编号；GJB 8114 列标"待对照标准原文"，不凭记忆填条款 | DOC | P2 | 2026-12-05 | Verified | ✅ AC-21 | `baseline/rule-map.json`、`docs/qa/rule-mapping.md`、`scripts/sarif.py` |
 | QUAL-REQ-017 | [#996](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/996) | 豁免批准独立性：批准人为研制方 / 评审组角色，测评方只提处理建议；`gate.sh` 校验批准人非测评方 | FR | P2 | 2026-12-05 | Verified | ✅ AC-22 | `scripts/lib/facts.py` `load_waivers`；`inject-defect.sh` 场景 approver |
 | QUAL-REQ-018 | [#996](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/996) | 5 分钟演示脚本：analyze → partial 未覆盖分析 → gate A 级 → DEF-005（覆盖率 100% 仍漏报）主线 | DOC | P2 | 2026-12-05 | Verified | ✅ AC-23 | `docs/demo-script.md` |
-| QUAL-REQ-019 | [#996](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/996) | 汇编视角说明 MC/DC：`clang -S` 展示 `gw_classify` 三条件短路生成的跳转 | DEMO | P3 | 2026-12-05 | Proposed | ⬜ | — |
-| QUAL-REQ-020 | [#996](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/996) | README 口径中性化："军工第三方测评"改为"安全关键软件测评"（待 PO 决定） | DOC | P3 | 2026-12-05 | Proposed | ⬜ | — |
-| QUAL-REQ-021 | [#996](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/996) | 多配置项 / 版本化回归基线（原 README「后续」P2 项，补登编号；建议 Deferred，待 PO 确认） | FR | P3 | 2026-12-05 | Proposed | ⬜ | — |
+| QUAL-REQ-019 | [#996](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/996) | 汇编视角说明 MC/DC：`clang -S` 展示 `gw_classify` 三条件短路生成的跳转 | DEMO | P3 | 2026-12-05 | Verified | ✅ AC-24 | `scripts/asm-view.sh`、`docs/qa/mcdc-assembly.md` |
+| QUAL-REQ-020 | [#996](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/996) | README 口径中性化：行业专指措辞改为"安全关键软件测评"（PO 2026-12-05 决定执行） | DOC | P3 | 2026-12-05 | Verified | ✅ AC-25 | README、需求说明、测试计划、报告 |
+| QUAL-REQ-021 | [#996](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/996) | 多配置项 / 版本化回归基线（原 README「后续」P2 项；PO 2026-12-05 决定本次实现） | FR | P3 | 2026-12-05 | Verified | ✅ AC-26 | `scripts/regress.py`、`tests/test_regress.py`、`releases/CI-01/` |
 
 > QUAL-REQ-012~021 源自 2026-12-05 项目评审建议（载体 Issue #996），进入 Refined 前补 AC（AC-18 起编）。QUAL-REQ-012 已关闭，见 §4。QUAL-REQ-015 与 §5「军工文档模板复刻」不冲突：样例为自拟内容，只演示审查方法。
 
@@ -53,6 +53,9 @@ AC-19 DEF-005 按归零五条逐条给出结论与证据；复现命令原样执
 AC-21 基线与豁免中的每条规则在 rule-map.json 有 CWE 映射；SARIF 规则带 external/cwe 标签；映射文档缺规则或 CWE 时 sarif.py 退出码 2（实测）；不确定的 MISRA 标"待核对"，GJB 8114 不填条款号
 AC-22 豁免批准人写成「角色/姓名」，角色须在 waiverApproverRoles 内；批准角色为测评方或缺角色时 gate 门禁 1/5 FAIL；inject-defect.sh 新增 approver 场景，实现前演练 FAIL、实现后 6 场景全 PASS
 AC-23 演示脚本含时间线、命令、真实输出摘录、要点与追问备答；脚本中每条命令实测可运行，输出与文档一致
+AC-24 asm-view.sh 可在本机与 --target aarch64-linux-gnu 输出 gw_classify 汇编并统计条件跳转；-O0 为 3、-O2 为 0（macOS clang 21 / Linux clang 18 一致）；文档给出 TC-011~014 与跳转的对应
+AC-25 README、需求说明、测试计划、报告不再出现行业专指措辞与岗位名称；台账历史行按规则保留
+AC-26 按配置项保存版本快照（用例 / 覆盖率 / 静态问题 / 缺陷状态 / 源码指纹）；v0.9 由 9639d4a1^ 实际构建；v0.9→v1.0 PASS、v1.0→v0.9 FAIL、改坏源码 FAIL 均实测；跨分析器只比对共同规则；单元测试 13 条先失败后通过；CI 与 verify-linux 运行
 AC-20 自拟需求规格 + 审查记录：检查单覆盖完整性 / 内部一致性 / 外部一致性 / 可测试性 / 可追溯性 / 术语；问题 ≥ 3 条，每条有位置、描述、检查项、级别、处理建议；至少 1 条须对照实现才能发现；附需求 → 用例映射；声明不对应任何标准或机构模板
 ```
 
@@ -106,3 +109,4 @@ AC-20 自拟需求规格 + 审查记录：检查单覆盖完整性 / 内部一�
 | 2026-12-05 | 状态 | QUAL-REQ-013 / 014 → Verified（AC-18 / AC-19 本地实测通过） | Michael Zhou |
 | 2026-12-05 | 状态 | QUAL-REQ-015 → Verified（AC-20：DR-001~004，其中 DR-004 须对照实现才能发现） | Michael Zhou |
 | 2026-12-05 | 状态 | QUAL-REQ-016~018 → Verified（AC-21~23）；017 按测试先行：approver 场景先 FAIL（271b93ab）后 PASS（6daf3d5e） | Michael Zhou |
+| 2026-12-05 | 状态 | QUAL-REQ-019~021 → Verified（AC-24~26）；020 / 021 按 PO 决定执行；021 测试先行：a7baa28e 失败、159fe57a 通过 | Michael Zhou |
