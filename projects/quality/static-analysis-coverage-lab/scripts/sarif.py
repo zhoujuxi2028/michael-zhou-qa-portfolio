@@ -38,9 +38,19 @@ def repo_root():
         return ROOT
 
 
+NOTE_RULES = {"unreadVariable", "unusedVariable", "unusedFunction"}
+
+
 def level_for(rule):
-    """cppcheck 的 style/portability 归为 note，其余按 warning；此处规则 ID 已归一。"""
-    return "note" if rule.lower().startswith("-wunused") else "warning"
+    """「未使用」类归为 note（clang -Wunused*、cppcheck unreadVariable / unused*），其余 warning。
+
+    findings-located.tsv 不携带 cppcheck 的 severity 字段，因此按规则 ID 映射。
+    """
+    return (
+        "note"
+        if rule.lower().startswith("-wunused") or rule in NOTE_RULES
+        else "warning"
+    )
 
 
 def parse_tsv(path):
@@ -78,11 +88,13 @@ def build_sarif(entries, root):
                 "helpUri": f"{TOOL_INFO}#规则集",
             },
         )
+        # findings 里的路径相对项目目录；Code Scanning 按仓库根解析 URI，
+        # 必须换算成相对仓库根的路径，否则告警无法跳转到源码
         uri = entry["file"]
-        absolute = pathlib.Path(root) / uri
+        absolute = (ROOT / uri).resolve()
         if absolute.exists():
             try:
-                uri = str(absolute.relative_to(root))
+                uri = absolute.relative_to(pathlib.Path(root).resolve()).as_posix()
             except ValueError:
                 pass
         results.append(
