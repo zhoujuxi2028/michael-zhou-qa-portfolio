@@ -1,14 +1,15 @@
 #!/usr/bin/env bash
-# 报告事实区块：从构建产物生成/校验报告中的数字，防止手写漂移
+# 报告事实区块：从构建产物生成/校验报告与 README 中的数字，防止手写漂移
 #
 # 用法：
-#   scripts/report.sh            # 重写 AUTO:facts 区块
-#   scripts/report.sh --check    # 只校验，不一致退出 1（CI 用）
+#   scripts/report.sh            # 重写报告 AUTO:facts 区块与 README AUTO:readme 区块
+#   scripts/report.sh --check    # 只校验两处，任一不一致退出 1（CI 用）
 #   scripts/report.sh --level A  # 指定门禁等级（默认取 quality-gates.json）
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 REPORT="$ROOT/docs/qa/reports/static-coverage-report.md"
+README="$ROOT/README.md"
 MODE="write"
 LEVEL=""
 
@@ -112,3 +113,15 @@ if mode == "check":
 open(path, "w", encoding="utf-8").write(updated)
 print("报告事实区块已更新")
 PY
+REPORT_RC=$?
+
+# README「当前结果」区块（QUAL-REQ-022）：facts 以环境变量传入，与报告同源
+README_ARGS=("$README")
+[ "$MODE" = "check" ] && README_ARGS+=(--check)
+# shellcheck disable=SC2046 # FACTS 为 KEY=VALUE 行，按行拆分作为 env 参数
+env $(printf '%s\n' "$FACTS") python3 "$ROOT/scripts/lib/readme_facts.py" "${README_ARGS[@]}"
+README_RC=$?
+
+[ "$REPORT_RC" -eq 0 ] && [ "$README_RC" -eq 0 ] && exit 0
+[ "$REPORT_RC" -eq 2 ] || [ "$README_RC" -eq 2 ] && exit 2
+exit 1

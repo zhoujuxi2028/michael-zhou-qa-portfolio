@@ -20,7 +20,7 @@
 
 | REQ ID | GitHub Issue | 标题摘要 | 类型 | 优先级 | 提出日期 | 状态 | AC 编写 | 关联测试用例 |
 |--------|--------------|----------|------|--------|----------|------|---------|-------------|
-| — | | | | | | | | |
+| QUAL-REQ-022 | [#1008](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/1008) | README「当前结果」由产物生成并纳入 `report.sh --check`；修正 README 不实与过时描述 | FR | P2 | 2026-12-05 | Verified | ✅ AC-27 | `scripts/lib/readme_facts.py`、`tests/test_readme_facts.py` |
 
 > QUAL-REQ-001~021 已全部关闭，见 §4；当前无活跃需求。QUAL-REQ-011 源自 DEF-005 复盘；012~021 源自 2026-12-05 项目评审建议（载体 Issue #996，已关闭）。QUAL-REQ-015 与 §5「军工文档模板复刻」不冲突：样例为自拟内容，只演示审查方法。证据列见 [RTM](../qa/rtm.md)。
 
@@ -44,6 +44,7 @@ AC-22 豁免批准人写成「角色/姓名」，角色须在 waiverApproverRole
 AC-23 演示脚本含时间线、命令、真实输出摘录、要点与追问备答；脚本中每条命令实测可运行，输出与文档一致
 AC-24 asm-view.sh 可在本机与 --target aarch64-linux-gnu 输出 gw_classify 汇编并统计条件跳转；-O0 为 3、-O2 为 0（macOS clang 21 / Linux clang 18 一致）；文档给出 TC-011~014 与跳转的对应
 AC-25 README、需求说明、测试计划、报告不再出现行业专指措辞与岗位名称；台账历史行按规则保留
+AC-27 README 当前结果为 AUTO 区块，由 report.sh 从产物生成；--check 同时校验报告与 README，篡改 README 数字退出 1（实测 62.71→70.00）；缺变异报告时沿用该行现值并提示，其余行照常比对；单元测试 9 条先失败后通过
 AC-26 按配置项保存版本快照（用例 / 覆盖率 / 静态问题 / 缺陷状态 / 源码指纹）；v0.9 由 9639d4a1^ 实际构建；v0.9→v1.0 PASS、v1.0→v0.9 FAIL、改坏源码 FAIL 均实测；跨分析器只比对共同规则；单元测试 13 条先失败后通过；CI 与 verify-linux 运行
 AC-20 自拟需求规格 + 审查记录：检查单覆盖完整性 / 内部一致性 / 外部一致性 / 可测试性 / 可追溯性 / 术语；问题 ≥ 3 条，每条有位置、描述、检查项、级别、处理建议；至少 1 条须对照实现才能发现；附需求 → 用例映射；声明不对应任何标准或机构模板
 ```
@@ -110,3 +111,4 @@ AC-20 自拟需求规格 + 审查记录：检查单覆盖完整性 / 内部一�
 | 2026-12-05 | 状态 | QUAL-REQ-016~018 → Verified（AC-21~23）；017 按测试先行：approver 场景先 FAIL（271b93ab）后 PASS（6daf3d5e） | Michael Zhou |
 | 2026-12-05 | 状态 | QUAL-REQ-019~021 → Verified（AC-24~26）；020 / 021 按 PO 决定执行；021 测试先行：17d61eed 失败、c4c63c05 通过 | Michael Zhou |
 | 2026-12-05 | 关闭 | Issue #996 关闭；QUAL-REQ-011、013~021 迁移至 §4（011 随 #991，013~021 随 #998 / #999 / #1000 / #1003）；§2 无活跃需求 | Michael Zhou |
+| 2026-12-05 | 新增 | 录入 QUAL-REQ-022（Issue #1008，README 防漂移），AC-27 本地实测通过 → Verified；测试先行：dfd4b738 / b6c97168 失败，cca60e5c / cd44c2ac 通过 | Michael Zhou |
