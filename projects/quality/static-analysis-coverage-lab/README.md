@@ -82,7 +82,7 @@ HTTP_PROXY=http://<proxy-ip>:7890 bash scripts/verify-linux.sh
 | 变异杀伤率 | 100.00%（23 / 23 计分；有效 29，等价 6 已人工判定） |
 | 规则映射 | 6 条工具规则映射到 CWE / CERT / MISRA |
 | 版本回归基线 | CI-01：v0.9 → v1.0 |
-| 单元测试（回归工具 + README 区块） | 20 条 |
+| 单元测试（回归工具 + README 区块） | 22 条 |
 <!-- /AUTO:readme -->
 
 | 说明项 | 内容 |

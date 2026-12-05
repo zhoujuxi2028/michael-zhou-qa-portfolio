@@ -18,6 +18,7 @@ import sys
 
 BEGIN = "<!-- AUTO:readme -->"
 END = "<!-- /AUTO:readme -->"
+MUTATION_LABEL = "变异杀伤率"
 PATTERN = re.compile(re.escape(BEGIN) + r".*?" + re.escape(END) + r"\n?", re.S)
 
 
@@ -52,7 +53,7 @@ def render_block(v, mutation):
             f"Risk Accepted {v['DEFECT_RISK_ACCEPTED']}",
         ),
         (f"门禁（{v['LEVEL']} 级）", gate),
-        ("变异杀伤率", mutation_text),
+        (MUTATION_LABEL, mutation_text),
         ("规则映射", f"{v['RULE_MAP_COUNT']} 条工具规则映射到 CWE / CERT / MISRA"),
         ("版本回归基线", f"CI-01：{releases}"),
         ("单元测试（回归工具 + README 区块）", f"{v['UNIT_TEST_COUNT']} 条"),
@@ -91,6 +92,22 @@ def apply(text, block, mode):
     return True, PATTERN.sub(lambda _: block, text, count=1), ""
 
 
+def keep_row(text, block, label):
+    """缺少产物时沿用 README 中该行的现值，只跳过这一行，其余行照常比对。
+
+    返回 (调整后的区块, 是否沿用)；README 里没有该行时原样返回。
+    """
+    match = PATTERN.search(text)
+    if not match:
+        raise ValueError(f"README 缺少 {BEGIN} ... {END} 标记")
+    prefix = f"| {label} |"
+    existing = [ln for ln in match.group(0).splitlines() if ln.startswith(prefix)]
+    if not existing:
+        return block, False
+    lines = [existing[0] if ln.startswith(prefix) else ln for ln in block.splitlines()]
+    return "\n".join(lines) + "\n", True
+
+
 def main():
     if len(sys.argv) < 2:
         print(__doc__, file=sys.stderr)
@@ -109,8 +126,13 @@ def main():
         )
 
     try:
+        original = readme.read_text(encoding="utf-8")
         block = render_block(os.environ, mutation)
-        ok, text, diff = apply(readme.read_text(encoding="utf-8"), block, mode)
+        if mutation is None and mode == "check":
+            block, kept = keep_row(original, block, MUTATION_LABEL)
+            if kept:
+                print("提示：变异一行沿用 README 现值，不参与本次比对", file=sys.stderr)
+        ok, text, diff = apply(original, block, mode)
     except (KeyError, ValueError) as exc:
         print(f"README 区块生成失败：{exc}", file=sys.stderr)
         return 2
