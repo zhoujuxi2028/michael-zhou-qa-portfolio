@@ -37,7 +37,7 @@
 | `quality-gates.json` | A/B/C/D 四级阈值定义 |
 | `baseline/` | 已评审基线 + 豁免记录（理由/批准人/到期日，过期即失败） |
 | `docs/qa/test-plan.md` | 测试计划：范围、环境、进入/退出准则、缺陷处置 |
-| `docs/qa/test-cases/README.md` | 用例索引 TC-001~019（功能 / MC-DC / 异常） |
+| `docs/qa/test-cases/README.md` | 用例索引 TC-001~021（功能 / MC-DC / 异常） |
 | `docs/qa/defects/register.md` | 缺陷台账 DEF-001~005（状态、影响、关闭条件） |
 | `docs/qa/rtm.md` | 项目内需求追溯矩阵 |
 | `docs/qa/reports/` | 报告：静态分析结果、覆盖率、未覆盖分析、工具映射、限制 |
