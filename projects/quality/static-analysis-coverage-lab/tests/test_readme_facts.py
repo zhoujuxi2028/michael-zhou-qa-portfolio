@@ -88,6 +88,24 @@ class ApplyTest(unittest.TestCase):
         self.assertTrue(text.startswith("# 标题"))
         self.assertTrue(text.endswith("## 交付物\n"))
 
+    def test_check_without_mutation_keeps_existing_row(self):
+        committed = readme_facts.render_block(values(), MUTATION)
+        fresh = readme_facts.render_block(values(), None)
+        kept, skipped = readme_facts.keep_row(
+            readme_with(committed), fresh, "变异杀伤率"
+        )
+        self.assertTrue(skipped)
+        ok, _, diff = readme_facts.apply(readme_with(committed), kept, "check")
+        self.assertTrue(ok, diff)
+
+    def test_keep_row_does_not_hide_other_drift(self):
+        committed = readme_facts.render_block(values(PARTIAL_LINE="70.00"), MUTATION)
+        fresh = readme_facts.render_block(values(), None)
+        kept, _ = readme_facts.keep_row(readme_with(committed), fresh, "变异杀伤率")
+        ok, _, diff = readme_facts.apply(readme_with(committed), kept, "check")
+        self.assertFalse(ok)
+        self.assertIn("62.71%", diff)
+
     def test_missing_markers_raise(self):
         with self.assertRaises(ValueError):
             readme_facts.apply(
