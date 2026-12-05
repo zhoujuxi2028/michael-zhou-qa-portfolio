@@ -93,7 +93,7 @@ python3 scripts/sarif.py
 echo "== 7/8 报告一致性"
 bash scripts/report.sh --check --level "$LEVEL"
 
-echo "== 8/8 门禁自测（5 个注入场景）"
+echo "== 8/8 门禁自测（6 个注入场景）"
 bash scripts/inject-defect.sh
 
 echo "== 汇总"

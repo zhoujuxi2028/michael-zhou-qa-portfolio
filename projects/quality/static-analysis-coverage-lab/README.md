@@ -23,7 +23,7 @@ bash scripts/gate.sh                       # 门禁（默认 B 级）
 bash scripts/gate.sh --level A             # 按 A 级判定（100% / 100% / 100%）
 bash scripts/report.sh                     # 重写报告事实区块
 bash scripts/report.sh --check             # 校验报告与产物一致（CI 用）
-bash scripts/inject-defect.sh              # 门禁自测：5 个注入场景，断言恰好是预期门禁失败 → 恢复
+bash scripts/inject-defect.sh              # 门禁自测：6 个注入场景，断言恰好是预期门禁失败 → 恢复
 python3 scripts/diff-cover.py              # 增量覆盖率：只判定本次改动的可执行行
 python3 scripts/mutate.py                  # 变异测试：验证用例集抓不抓得住注入的错误
 python3 scripts/sarif.py                   # 导出 SARIF（Code Scanning / IDE 可消费）
