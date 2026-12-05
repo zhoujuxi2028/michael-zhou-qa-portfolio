@@ -4,8 +4,9 @@ import io
 import json
 import urllib.error
 
-import mini_agent as ma
 import pytest
+
+import mini_agent as ma
 
 
 @pytest.fixture(autouse=True)
