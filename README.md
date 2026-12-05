@@ -81,7 +81,7 @@ Test automation, performance testing, and DevOps demonstration projects.
 |---------|-------------|------------|
 | [ai-testing-platform](./ai-lab/ai-testing-platform/) | AI-Powered Testing Platform — 智能测试用例生成 + 缺陷预测 + 脚本生成 + 代码扫描 + RAG 全链路 + 图像识别/知识图谱测试 (245 tests) | Python, Pytest, Rule Engine |
 | [vibe-testing-demo](./ai-lab/vibe-testing-demo/) | Vibe Testing — natural-language intents → Copilot CLI + Playwright MCP generate and self-heal E2E cases, guarded by AST assertion check + exact mutation gate (7 generated + 7 healed) | Playwright, TypeScript, Copilot CLI, MCP |
-| [llm-agent-tutorial](./ai-lab/llm-agent-tutorial/) | LLM Agent Engineering Tutorial — Prompt/Context/Harness/Loop 四件套 + function-calling + Reflexion (single-file, zero-dependency; 31 tests) | Python, OpenAI-compatible API |
+| [llm-agent-tutorial](./ai-lab/llm-agent-tutorial/) | LLM Agent Engineering Tutorial — Prompt/Context/Harness/Loop 四件套 + function-calling + Reflexion (single-file, zero runtime dependency; 32 offline + 2 integration tests) | Python, OpenAI-compatible API |
 
 ### 多媒体测试 (Multimedia Testing)
 
@@ -165,6 +165,7 @@ Test automation, performance testing, and DevOps demonstration projects.
 | `ivi-integration-ci.yml` | ivi-integration-lab | Push/PR | IVI Integration Lab CI: lint → unit tests → smoke → integration → regression (65 tests, Python 3.11/3.12 matrix) |
 | `diag-log-triage-ci.yml` | diagnostics-log-triage-lab | Push/PR | Diagnostics Log Triage CI: code quality ∥ unit tests → integration → demo (167 tests, Python 3.11/3.12 matrix) |
 | `av-testing-ci.yml` | av-testing-demo | Push/PR | AV Testing Demo CI: unit tests (19, bundled ffmpeg) |
+| `llm-agent-tutorial-ci.yml` | llm-agent-tutorial | Push/PR | LLM Agent Tutorial CI: ruff → offline unit tests (32), no secrets |
 | `static-analysis-ci.yml` | static-analysis-coverage-lab | Push/PR | Static Analysis & Coverage CI: 严格告警 + 基线/豁免门禁 + 行/分支/MC-DC + 增量覆盖率（clang/llvm 18 固定版本）+ 变异测试 + SARIF → Code Scanning |
 | `vibe-testing-ci.yml` | vibe-testing-demo | Push/PR | Vibe Testing CI：基线 + 覆盖率 + 生成用例 v1 (7) + 精确 mutant + 断言守卫 + 自愈 v2 (7)，不调用 AI |
 | `playwright-ci.yml` | playwright-demo | Push/PR | Playwright Demo CI: Chromium E2E/API/visual/a11y (38 tests) |

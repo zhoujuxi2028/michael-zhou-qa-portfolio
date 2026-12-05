@@ -4,8 +4,9 @@ import io
 import json
 import urllib.error
 
-import mini_agent as ma
 import pytest
+
+import mini_agent as ma
 
 
 @pytest.fixture(autouse=True)
@@ -278,3 +279,18 @@ def test_openai_network_error_after_retries(monkeypatch):
     monkeypatch.setattr(ma.urllib.request, "urlopen", down)
     with pytest.raises(RuntimeError, match="网络错误"):
         ma.call_llm([])
+
+
+# ---------- 离线保护（LAT-06 / TC-LAT-01） ----------
+
+
+def test_env_key_does_not_trigger_real_api(monkeypatch):
+    monkeypatch.setenv("OPENAI_API_KEY", "sk-fake-should-not-be-used")
+
+    def _no_network(*_a, **_k):
+        raise AssertionError("离线测试不得发起网络请求")
+
+    monkeypatch.setattr(ma.urllib.request, "urlopen", _no_network)
+    monkeypatch.setattr(ma, "CONFIG", ma.Config())
+    assert ma.CONFIG.use_real_api is False
+    assert "54" in ma.Agent(verbose=False).chat("帮我算一下 (3 + 5) * 7 - 2")

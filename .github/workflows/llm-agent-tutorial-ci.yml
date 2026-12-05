@@ -1,0 +1,60 @@
+name: LLM Agent Tutorial CI
+
+# 离线 CI：ruff + 离线单测。integration（真实 LLM）默认排除，CI 不配置 secrets、不调用真实 API。
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'ai-lab/llm-agent-tutorial/**'
+      - '.github/workflows/llm-agent-tutorial-ci.yml'
+      - '.github/actions/setup-python-project/**'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'ai-lab/llm-agent-tutorial/**'
+      - '.github/workflows/llm-agent-tutorial-ci.yml'
+      - '.github/actions/setup-python-project/**'
+
+concurrency:
+  group: llm-agent-tutorial-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: ai-lab/llm-agent-tutorial
+
+jobs:
+  code-quality:
+    name: LLM Agent Tutorial / Code Quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-python-project
+        with:
+          working-directory: ai-lab/llm-agent-tutorial
+          requirements-file: requirements-dev.txt
+          cache-dependency-path: ai-lab/llm-agent-tutorial/requirements-dev.txt
+      # 必须在项目目录运行：否则 mini_agent 不被识别为 first-party，I001 漏检
+      - run: ruff format --check mini_agent.py tests
+      - run: ruff check .
+
+  unit-tests:
+    name: LLM Agent Tutorial / Unit Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    needs: code-quality
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-python-project
+        with:
+          working-directory: ai-lab/llm-agent-tutorial
+          requirements-file: requirements-dev.txt
+          cache-dependency-path: ai-lab/llm-agent-tutorial/requirements-dev.txt
+      - name: Offline tests (integration deselected, no secrets)
+        run: python -m pytest -v

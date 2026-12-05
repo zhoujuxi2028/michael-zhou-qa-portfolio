@@ -19,10 +19,9 @@ fi
 # ---- Prerequisite Check ----
 if [ -z "${OPENAI_API_KEY:-}" ]; then
     echo "ERROR: OPENAI_API_KEY not set."
-    echo "Create ai-testing-platform/.env with:"
-    echo "  OPENAI_API_KEY=sk-xxx"
-    echo "  OPENAI_BASE_URL=https://api.deepseek.com"
-    echo "  LLM_MODEL=deepseek-chat"
+    echo "Create the shared ai-lab/.env and link it (see .env.example):"
+    echo "  cp .env.example ../.env && ln -s ../.env .env"
+    echo "  then set OPENAI_API_KEY / OPENAI_BASE_URL / LLM_MODEL in ai-lab/.env"
     exit 1
 fi
 echo "✓ API key configured: ${OPENAI_API_KEY:0:8}..."
