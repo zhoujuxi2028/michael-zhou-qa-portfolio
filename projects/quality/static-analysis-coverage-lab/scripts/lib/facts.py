@@ -8,6 +8,7 @@ import argparse
 import datetime
 import json
 import pathlib
+import re
 import sys
 
 
@@ -181,6 +182,22 @@ def main():
         "\n".join(blockers) + ("\n" if blockers else ""), encoding="utf-8"
     )
 
+    statuses = defect_statuses(root / "docs" / "qa" / "defects" / "register.md")
+    rule_map = root / "baseline" / "rule-map.json"
+    rule_map_count = (
+        len(json.loads(rule_map.read_text(encoding="utf-8")).get("rules", {}))
+        if rule_map.exists()
+        else 0
+    )
+    releases = sorted(
+        (p.stem for p in (root / "releases").glob("*/*.json")),
+        key=lambda v: tuple(int(n) for n in re.findall(r"\d+", v)),
+    )
+    unit_tests = sum(
+        len(re.findall(r"^\s+def test_", p.read_text(encoding="utf-8"), re.M))
+        for p in (root / "tests").glob("test_*.py")
+    )
+
     full = coverage(root / args.full)
     partial = coverage(root / args.partial)
 
@@ -216,6 +233,14 @@ def main():
         "TC_COUNT": tc_count,
         "DEFECT_COUNT": defect_count,
         "DEFECT_BLOCKERS": len(blockers),
+        "DEFECT_FIXED": sum(1 for v in statuses.values() if v == "Fixed"),
+        "DEFECT_ACCEPTED": sum(1 for v in statuses.values() if v == "Accepted"),
+        "DEFECT_RISK_ACCEPTED": sum(
+            1 for v in statuses.values() if v == "Risk Accepted"
+        ),
+        "RULE_MAP_COUNT": rule_map_count,
+        "RELEASES": ",".join(releases) or "-",
+        "UNIT_TEST_COUNT": unit_tests,
         "GATE_PASS": 1 if gate_pass else 0,
     }
     for key, value in values.items():
