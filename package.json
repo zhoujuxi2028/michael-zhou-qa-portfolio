@@ -21,7 +21,7 @@
   },
   "lint-staged": {
     "*.py": [
-      "bash -c 'F=\"$@\"; if [ -x venv/bin/ruff ]; then R=\"venv/bin/ruff\"; elif command -v ruff >/dev/null 2>&1; then R=ruff; else R=\"python3 -m ruff\"; fi; $R check $F && $R format --check $F' --"
+      "bash scripts/lint-staged-ruff.sh"
     ],
     "projects/platform/microservice-testing-platform/**/*.js": [
       "bash -c 'cd projects/platform/microservice-testing-platform && if [ -x node_modules/.bin/eslint ]; then npx --no-install eslint --no-warn-ignored \"$@\"; fi' --"
