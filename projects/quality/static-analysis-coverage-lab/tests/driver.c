@@ -20,8 +20,8 @@ static void expect_int(const char *name, int got, int want)
 int main(int argc, char **argv)
 {
     /*
-     * full    : 达标用例集（18 条，MC/DC 100%）
-     * partial : 故意缺 11 条用例，用于演示覆盖率缺口与未覆盖分支分析
+     * full    : 达标用例集（21 条，MC/DC 100%）
+     * partial : 故意缺 14 条用例，用于演示覆盖率缺口与未覆盖分支分析
      */
     int partial = (argc > 1 && strcmp(argv[1], "--partial") == 0);
 
@@ -57,6 +57,8 @@ int main(int argc, char **argv)
         /* TC-017 */ expect_int("risk score null out", gw_risk_score("WRN:x", NULL), -2);
         /* TC-018 */ expect_int("risk score bad line", gw_risk_score("CR", &score), -1);
         /* TC-019 */ expect_int("severity null line", gw_parse_severity(NULL), -1);
+        /* TC-020 */ expect_int("risk score unknown prefix", gw_risk_score("DBG:x", &score), 0);
+        /* TC-021 */ expect_int("risk score unknown value", score, 0);
     }
 
     printf("\n%s failures=%d\n", g_failures == 0 ? "RESULT PASS" : "RESULT FAIL", g_failures);

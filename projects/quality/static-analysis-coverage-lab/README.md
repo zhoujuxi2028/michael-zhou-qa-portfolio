@@ -17,7 +17,7 @@
 cd projects/quality/static-analysis-coverage-lab
 
 bash scripts/analyze.sh                    # 静态分析 → build/findings.txt
-bash scripts/cover.sh full                 # 达标用例集（19 条）：行 100% / MC/DC 100%
+bash scripts/cover.sh full                 # 达标用例集（21 条）：行 100% / MC/DC 100%
 bash scripts/cover.sh partial              # 缺口用例集（7 条）：对照未覆盖分析
 bash scripts/gate.sh                       # 门禁（默认 B 级）
 bash scripts/gate.sh --level A             # 按 A 级判定（100% / 100% / 100%）
@@ -61,7 +61,7 @@ HTTP_PROXY=http://<proxy-ip>:7890 bash scripts/verify-linux.sh
 - **变异测试**只做三类可解释的变异（关系运算取反、逻辑运算取反、数值 +1），逐个编译并跑 full 用例集。**等价变异体必须人工判定并写明理由**，不计入分母——否则杀伤率会被"改不出差别的变异"稀释。
 - **SARIF** 走标准 2.1.0，CI 里用 `upload-sarif` 推到 Code Scanning，PR 中可直接看到问题行号。
 
-> 现状：变异杀伤率 95.24%（20 killed / 21 有效变异，4 个等价变异体已判定，1 个真实盲区记录在报告里）。
+> 现状：变异杀伤率 100%（23 killed / 23 计分；共 29 个有效变异体，6 个等价已判定）。L80 曾存活的变异体由 TC-020~021 补齐。
 
 ## 当前结果
 
