@@ -9,7 +9,7 @@
 | 规则集 | 编译器 12 项严格告警 + cppcheck `warning,style,portability` |
 | 结论 | 见下方「事实」区块（由构建产物自动生成，非手写） |
 
-> **边界声明**：本报告是等价工具链演练（clang/llvm-cov），不是 Testbed（LDRA）或 Klocwork 的实操记录，也不是军工测评交付物。标准条款仅作方法对照，不引用原文。
+> **边界声明**：本报告是等价工具链演练（clang/llvm-cov），不是 Testbed（LDRA）或 Klocwork 的实操记录，也不是第三方测评交付物。标准条款仅作方法对照，不引用原文。
 
 ## 事实（自动生成）
 
