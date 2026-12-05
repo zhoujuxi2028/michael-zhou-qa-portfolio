@@ -21,7 +21,7 @@
 | REQ ID | GitHub Issue | 标题摘要 | 类型 | 优先级 | 提出日期 | 状态 | AC 编写 | 关联测试用例 |
 |--------|--------------|----------|------|--------|----------|------|---------|-------------|
 | QUAL-REQ-011 | — | 缺陷处置门禁：台账存在未处置缺陷（如 Open 的 P1）即失败 | FR | P1 | 2026-12-04 | Verified | ✅ AC-17 | `scripts/lib/facts.py` `defect_blockers`、`gate.sh` 门禁 5/5 |
-| QUAL-REQ-012 | [#996](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/996) | README 用例编号同步：「交付物一览」「目录」由 TC-001~019 改为 TC-001~021 | DOC | P1 | 2026-12-05 | Proposed | ⬜ | — |
+| QUAL-REQ-012 | [#996](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/996) | README 用例编号同步：「交付物一览」「目录」由 TC-001~019 改为 TC-001~021 | DOC | P1 | 2026-12-05 | In Development | — | [PR #997](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/pull/997) |
 | QUAL-REQ-013 | [#996](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/996) | 缺陷分级与类别映射：P1~P3 对照 致命 / 严重 / 一般 / 建议，并标注问题类别（程序 / 文档 / 设计） | DOC | P1 | 2026-12-05 | Proposed | ⬜ | — |
 | QUAL-REQ-014 | [#996](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/996) | DEF-005 按归零五条重写：定位准确、机理清楚、问题复现、措施有效、举一反三 | DEMO | P1 | 2026-12-05 | Proposed | ⬜ | — |
 | QUAL-REQ-015 | [#996](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/996) | 文档审查样例：自拟一页需求规格 + 审查单，刻意含 2~3 个问题（不可测 / 矛盾 / 接口缺字段）；不复刻任何机构模板 | DEMO | P1 | 2026-12-05 | Proposed | ⬜ | — |
@@ -95,3 +95,4 @@ AC-17 缺陷台账任一缺陷状态不属于 Fixed / Accepted / Risk Accepted �
 | 2026-12-04 | 关闭 | QUAL-REQ-001~010 迁移至 §4；原 §3 延期项（根注册 + label）已随 #985 完成，一并关闭 | Michael Zhou |
 | 2026-12-04 | 新增 | 录入 QUAL-REQ-011（缺陷处置门禁，AC-17），源自 DEF-005 复盘 | Michael Zhou |
 | 2026-12-05 | 新增 | 录入 QUAL-REQ-012~021（项目评审建议：测评口径、文档审查样例、豁免独立性、演示脚本等），状态 Proposed，载体 Issue #996 | Michael Zhou |
+| 2026-12-05 | 状态 | QUAL-REQ-012 → In Development（PR #997） | Michael Zhou |
