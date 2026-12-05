@@ -90,6 +90,12 @@ case "${1:-}" in
     BASE="origin/main"
     HEAD_REF="HEAD"
     ;;
+  -*)
+    # 未知选项不能当作 BASE：否则回退到 main 后"无 commit 可查"退出 0，形成静默放过（PDEF-032）
+    echo "error: 未知选项 $1" >&2
+    usage >&2
+    exit 2
+    ;;
   *)
     BASE="$1"
     HEAD_REF="${2:-HEAD}"
