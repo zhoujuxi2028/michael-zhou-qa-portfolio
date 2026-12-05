@@ -45,3 +45,9 @@ SCRIPT="$BATS_TEST_DIRNAME/../check-commit-guard.sh"
   run bash "$SCRIPT" --title
   [ "$status" -eq 2 ]
 }
+
+@test "未知选项返回 2，不得静默通过（旧版把 --title 当成 BASE 后退出 0）" {
+  run bash "$SCRIPT" --no-such-option
+  [ "$status" -eq 2 ]
+  [[ "$output" == *"未知选项"* ]]
+}
