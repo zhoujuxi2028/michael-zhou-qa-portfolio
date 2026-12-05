@@ -9,6 +9,7 @@ on:
       - '**/*.yaml'
       - '**/*.json'
       - '**/*.sh'
+      - '**/*.bats'
       - '.github/**'
   push:
     branches: [main]
@@ -18,6 +19,7 @@ on:
       - '**/*.yaml'
       - '**/*.json'
       - '**/*.sh'
+      - '**/*.bats'
       - '.github/**'
   workflow_dispatch:
 
@@ -133,6 +135,13 @@ jobs:
           print(f"Shell syntax OK: {len(shell_files)} file(s)")
           print(f"Markdown links OK: {len(markdown_files)} file(s)")
           PY
+
+      # PDEF-032：本地 PR 标题预检（--title）与 commit 校验共用一套规则，防止脚本漂移
+      - name: Commit Guard script self-test (bats)
+        shell: bash
+        run: |
+          command -v bats >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq bats; }
+          bats scripts/tests/check-commit-guard.bats
 
       - name: Check workflow docs sync (changed files)
         shell: bash

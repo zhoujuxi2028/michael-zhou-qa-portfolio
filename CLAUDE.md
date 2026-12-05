@@ -123,11 +123,14 @@ python3 -m venv venv && source venv/bin/activate
 
 **合并策略（PDEF-031 / #981）**：仓库**仅允许 squash merge**，squash commit 标题 = **PR 标题**。`Commit Guard` 对所有 PR 校验 PR 标题（格式 / ≤ 72 / 无句号）；`copilot/*` 分支跳过逐 commit 校验（`Initial plan` 等平台自动 commit 不再阻塞），其他分支仍逐 commit 校验。**Copilot PR 标题不合规时，直接改 PR 标题即可重跑，无需 force-push。**
 
+**PR 标题预检（PDEF-032 / #1001）**：`gh pr create` 与 `gh pr edit --title` 前**必须**先跑 `bash scripts/check-commit-guard.sh --title "<PR 标题>"`，通过后再创建 / 修改。改标题后重跑由 `edited` 事件触发的 run；**不要 rerun 旧 run**——rerun 沿用旧事件里的旧标题，会再次失败，并因 concurrency 取消新 run。
+
 `Commit Guard` workflow 强制校验 subject ≤ 72 字符，违规直接 PR 红灯阻塞合并。
 
 | 提交路径 | 是否触发 Husky 客户端防线 | 兜底 |
 |----------|---------------------------|------|
 | 本地 `git push` | ✅ `.husky/pre-push` 自动跑 `scripts/check-commit-guard.sh` | CI |
+| `gh pr create` / 改 PR 标题 | ❌ 无钩子，须手动跑 `scripts/check-commit-guard.sh --title` | CI |
 | **Cloud Agent `report_progress`** | ❌ **不经过 Husky，客户端防线全部失效** | 仅 CI 事后拦截 |
 
 **Cloud Agent 提交规则（防 PDEF-003 / DEF-022 复发）**：
@@ -145,7 +148,7 @@ python3 -m venv venv && source venv/bin/activate
    ```
 5. **失败后**：受 `report_progress` patch-id 去重限制，Agent **无法**通过 filter-branch + push 重写已推送的违规 commit；必须由仓库维护者 squash-merge 或本地 force-push。预防优先于补救。
 
-参考：[PDEF-003 RCA](docs/project-management/postmortems/RCA-2026-05-25-PDEF-003-commit-subject-length.md)、[DEF-022](projects/platform/performance-testing-platform/docs/qa/defects/register.md)、[`scripts/check-commit-guard.sh`](scripts/check-commit-guard.sh)
+参考：[PDEF-003 RCA](docs/project-management/postmortems/RCA-2026-05-25-PDEF-003-commit-subject-length.md)、[PDEF-032 RCA](docs/project-management/postmortems/RCA-2026-12-05-PDEF-032-pr-title-length.md)、[DEF-022](projects/platform/performance-testing-platform/docs/qa/defects/register.md)、[`scripts/check-commit-guard.sh`](scripts/check-commit-guard.sh)
 
 ### Branch Prefix Convention
 
