@@ -67,7 +67,7 @@ Michael Zhou's QA Portfolio - Test automation & DevOps demos.
 | 稳定性测试 | `infra/k8s-auto-testing-platform/` — K8S HPA + Chaos (42 tests) | Python, Pytest, Chaos Mesh | `k8s-auto-testing-platform/CLAUDE.md` |
 | **AI 测试** | `ai-lab/ai-testing-platform/` — AI-Powered Testing Platform (245 tests) | Python, Pytest, Rule Engine | `ai-testing-platform/CLAUDE.md` |
 | AI 测试 | `ai-lab/vibe-testing-demo/` — Vibe Testing：意图 → AI 生成 + 自愈 E2E（7 生成 + 7 自愈，AST 守卫 + 精确变异门禁） | Playwright, TypeScript, Copilot CLI, Playwright MCP | `vibe-testing-demo/CLAUDE.md` |
-| AI 测试 | `ai-lab/llm-agent-tutorial/` — LLM Agent Engineering Tutorial (31 tests) | Python, OpenAI-compatible API | `llm-agent-tutorial/CLAUDE.md` |
+| AI 测试 | `ai-lab/llm-agent-tutorial/` — LLM Agent Engineering Tutorial (32 offline + 2 integration) | Python, OpenAI-compatible API | `llm-agent-tutorial/CLAUDE.md` |
 | 集成测试 | `projects/automotive/ivi-integration-lab/` — IVI 车载集成验证实验室 (65 tests: unit + smoke + integration + regression) | Python, pytest, python-can, cantools | `ivi-integration-lab/CLAUDE.md` |
 | 集成测试 | `projects/automotive/diagnostics-log-triage-lab/` — 汽车诊断与 AI 日志分流实验室 (167 tests: 163 unit + 4 integration) | Python, pytest, scikit-learn, FastAPI | `diagnostics-log-triage-lab/CLAUDE.md` |
 | **多媒体测试** | `projects/multimedia/av-testing-demo/` — 音视频规格断言 + 音频ASDR + PSNR/SSIM + 多编码对比 + 帧diff可视化 (19 tests) | Python, pytest, ffmpeg (imageio-ffmpeg) | `av-testing-demo/CLAUDE.md` |
@@ -216,6 +216,7 @@ All workflows are in root `.github/workflows/` (GitHub ignores subdirectory work
 | `ivi-integration-ci.yml` | ivi-integration-lab | IVI Integration Lab CI: lint → unit tests (43) → smoke → integration → regression (65 tests total, Python 3.11/3.12 matrix) |
 | `diag-log-triage-ci.yml` | diagnostics-log-triage-lab | Diagnostics Log Triage CI: code quality ∥ unit tests (163, coverage ≥ 85%) → integration (eval thresholds + adversarial) → demo (Python 3.11/3.12 matrix) |
 | `av-testing-ci.yml` | av-testing-demo | AV Testing Demo CI: unit tests (19, bundled ffmpeg via imageio-ffmpeg) |
+| `llm-agent-tutorial-ci.yml` | llm-agent-tutorial | LLM Agent Tutorial CI: ruff → offline unit tests (32), integration deselected, no secrets |
 | `static-analysis-ci.yml` | static-analysis-coverage-lab | Static Analysis & Coverage CI: 严格告警 + 基线/豁免门禁 + 行/分支/MC-DC + 增量覆盖率（clang/llvm 18 固定版本），变异测试 + SARIF 上传 Code Scanning，partial 缺口守护，门禁自测（6 场景注入）、规则映射（CWE / CERT / MISRA）、版本回归（releases/ 基线比对） |
 | `vibe-testing-ci.yml` | vibe-testing-demo | Vibe Testing CI：基线 + 覆盖率 + 生成用例 v1 (7) + 精确 mutant + 断言守卫 + 自愈 v2 (7)，不调用 AI |
 | `playwright-ci.yml` | playwright-demo | Playwright Demo CI: E2E/API/visual/a11y on Chromium (38 tests) |
