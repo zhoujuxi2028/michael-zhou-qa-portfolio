@@ -107,6 +107,7 @@
 
 ## 5. 收尾阶段
 
+- [ ] PR 标题本地预检通过 → `bash scripts/check-commit-guard.sh --title "<PR 标题>"`（≤ 72，PDEF-032）
 - [ ] PR 已创建 → `gh pr create`（标题简洁、描述包含 Summary + Test Plan）
 - [ ] 项目 README.md 已完善 → `<project>/README.md`（需求阶段创建骨架，收尾阶段补充最终内容）
 - [ ] 项目 CLAUDE.md 已完善 → `<project>/CLAUDE.md`（需求阶段创建骨架，收尾阶段补充最终内容）
@@ -215,6 +216,7 @@ Risk management is not owned by a single phase — **every phase must review ris
 
 ## 5. Closing Phase
 
+- [ ] PR title pre-checked → `bash scripts/check-commit-guard.sh --title "<PR title>"` (≤ 72, PDEF-032)
 - [ ] PR created → `gh pr create` (concise title, description with Summary + Test Plan)
 - [ ] Project README.md finalized → `<project>/README.md` (scaffold in requirements, finalize in closing)
 - [ ] Project CLAUDE.md finalized → `<project>/CLAUDE.md` (scaffold in requirements, finalize in closing)
