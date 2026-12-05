@@ -106,13 +106,15 @@ AIzaSy[A-Za-z0-9_-]{33}DEMO  # 演示项目固定值
 
 | 配置位置 | 范围 | 规则 |
 |---------|-----|------|
-| root `package.json` | `*.py` | `ruff check && ruff format --check`（探测 venv → PATH → `python3 -m ruff`） |
+| root `package.json` | `*.py` | [`scripts/lint-staged-ruff.sh`](../../scripts/lint-staged-ruff.sh)：`ruff check && ruff format --check`。按项目分组：最近祖先目录有 `venv`/`.venv` 的 ruff 时，在该项目目录用它（与 CI 同版本、同配置）；否则在仓库根回退 根 venv → PATH → `python3 -m ruff`（PDEF-033 / #1010） |
 | root `package.json` | `microservice-testing-platform/**/*.js` | `eslint`（项目 `node_modules` 存在时触发） |
 | root `package.json` | `playwright-demo/**/*.{js,ts}` | `eslint`（项目 `node_modules` 存在时触发） |
 | `performance-testing-platform/package.json` | `src/**/*.js`, `tests/**/*.js`, `scripts/**/*.js` | `eslint --fix` + `prettier --write` |
 | `api-testing-demo/package.json` | 项目内 lint-staged 配置 | 见该项目 `package.json` |
 
 **注**：lint-staged 对每个 staged 文件选择**最近**的配置，因此无需在 root 重复定义项目内已覆盖的规则。
+
+**ruff 与 CI 对齐的前提**：项目已建 venv 并 `pip install -r` 安装了固定版本的 ruff。未建 venv 的项目会回退到根 venv 的 ruff（版本可能不同，CI 兜底）；venv 中的版本与 `ruff==` 固定版本不一致时，钩子会输出警告。
 
 **故障降级**：`node_modules` 缺失时 hook 输出提示但不阻断——CI `commit-guard.yml` 兜底。
 

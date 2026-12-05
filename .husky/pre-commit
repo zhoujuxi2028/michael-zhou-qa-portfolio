@@ -5,7 +5,7 @@
 #   1. Secret scan（G-01, 内置）—— lint-staged 不负责密钥扫描，需独立完成
 #   2. lint-staged —— 按 staged 文件路径触发各项目的 lint
 #      规则定义在 root package.json "lint-staged" 字段，当前覆盖：
-#        - *.py                               → ruff check + format --check
+#        - *.py                               → scripts/lint-staged-ruff.sh：按项目 venv ruff 检查（#1010）
 #        - performance-testing-platform/**/*.js → eslint + prettier --check
 #        - api-testing-demo/**/*.js           → eslint（条件：项目已 npm install）
 #        - microservice-testing-platform/**/*.js → eslint（条件：项目已 npm install）
