@@ -85,13 +85,13 @@ lint-staged → bash scripts/lint-staged-ruff.sh <files...>
 
 ## 5. 风险
 
-| ID | 风险 | 概率 | 影响 | 缓解 |
-|----|------|:--:|:--:|------|
-| RSK-1010-1 | 项目没有建 venv 时回退到 0.15.6，版本漂移仍然存在 | 中 | 低 | CI 兜底；在文档中说明「建好项目 venv 后才会和 CI 对齐」 |
-| RSK-1010-2 | 项目 venv 过旧，ruff 版本与固定版本不一致 | 中 | 低 | PRC-05 警告，并提示重新 `pip install -r` |
-| RSK-1010-3 | lint-staged 传入的路径格式（绝对 / 相对）变化 | 低 | 中 | 脚本兼容两种格式，bats 覆盖 |
-| RSK-1010-4 | 子目录里另有 venv，被误认为项目根 | 低 | 低 | 取最近祖先目录符合预期；bats 覆盖嵌套场景 |
-| RSK-1010-5 | worktree 中没有 node_modules，钩子不执行，难以本地验证 | 高 | 低 | Stage 4 在 worktree 中 `npm ci`，并实际执行 `git commit` 做端到端验证 |
+| ID | 风险 | 概率 | 影响 | 缓解 | 状态（Stage 4） |
+|----|------|:--:|:--:|------|------|
+| RSK-1010-1 | 项目没有建 venv 时回退到 0.15.6，版本漂移仍然存在 | 中 | 低 | CI 兜底；在文档中说明「建好项目 venv 后才会和 CI 对齐」 | 🟡 残留，可接受：已写入 git-hooks.md；E3 验证回退行为与现状一致 |
+| RSK-1010-2 | 项目 venv 过旧，ruff 版本与固定版本不一致 | 中 | 低 | PRC-05 警告，并提示重新 `pip install -r` | 🟢 已缓解：PRC-05 bats 2 条 |
+| RSK-1010-3 | lint-staged 传入的路径格式（绝对 / 相对）变化 | 低 | 中 | 脚本兼容两种格式，bats 覆盖 | 🟢 已关闭：bats 覆盖绝对 / 相对 / 含空格路径；真实 lint-staged 17 端到端通过 |
+| RSK-1010-4 | 子目录里另有 venv，被误认为项目根 | 低 | 低 | 取最近祖先目录符合预期；bats 覆盖嵌套场景 | 🟢 已关闭：bats 嵌套用例 + 变异检出 |
+| RSK-1010-5 | worktree 中没有 node_modules，钩子不执行，难以本地验证 | 高 | 低 | Stage 4 在 worktree 中 `npm ci`，并实际执行 `git commit` 做端到端验证 | 🟢 已关闭：worktree `npm ci` 后完成 E1~E4 真实提交 |
 
 ## 6. 验证（Stage 3+4）
 
@@ -101,3 +101,27 @@ lint-staged → bash scripts/lint-staged-ruff.sh <files...>
 | 端到端 | 用真实的 `git commit` 走一遍上面 3 条验收场景，结束后丢弃这些提交 |
 | 静态 | `bash -n`、shellcheck、actionlint、workflow 与文档同步检查、Markdown 链接检查 |
 | CI | PR 中 repo-meta-ci 绿灯 |
+
+## 7. Stage 3+4 结果（2026-12-05）
+
+| 项 | 结果 |
+|----|------|
+| TDD | 13 条 bats 先全部失败（RED），实现后 13/13 通过（GREEN） |
+| 单元 | bats 21/21（新 13 + check-commit-guard 8）；`TEST_BASH=/bin/bash`（macOS bash 3.2）13/13 |
+| 变异检查 | 7 个人工变异（不切目录 / 不识别 .venv / 失败不传播 / 不跑 format / 取最远祖先 / 不警告 / 回退跳过根 venv）全部被 bats 检出 |
+| 端到端（真实 `git commit`，worktree `npm ci`） | E1 llm-agent 含 I001 → 拦截（旧钩子 0.15.6 对同一文件放行）；E2 llm-agent 干净改动 → 通过（0.17.6 在根目录对同一文件误报）；E3 static lab 无项目 venv → 回退 0.15.6 通过；E4 混合 → 拦截，两组都执行 |
+| 静态 | shellcheck、`bash -n`、actionlint（CI 同参数，27 个 workflow）、workflow-doc 同步（变更 + 全量 27）、Markdown 链接、package.json 解析、Commit Guard 全部通过 |
+| CI 绿灯 | repo-meta-ci（`workflow_dispatch`，run 47526374911）：bats 21/21，success |
+| CI 报红验证 | 临时分支植入变异「不切到项目目录」，run 47526515759：`Hook scripts self-test (bats)` 失败 5 条（与本地变异结果一致）；分支已删除 |
+| 覆盖率 | 不适用（bash 脚本无覆盖率工具），以变异检查代替 |
+
+**失败原因分类**：
+
+| 失败 | 分类 | 处理 |
+|------|------|------|
+| bash 3.2 把紧跟 `$var` 的全角字符当作变量名的一部分，触发 `unbound variable` | 代码缺陷（兼容性） | 统一改为 `${var}`；增加 `TEST_BASH=/bin/bash` 回归 |
+| E2E 首轮先 `checkout` 后 `reset`，把暂存区中的坏版本恢复到工作区，导致后续场景串扰 | 测试脚手架问题 | 改为先 `reset` 再 `checkout`，每个场景之后检查状态干净；重跑 E1~E4 |
+| shellcheck SC2314：bats 中 `!` 不会使测试失败（可能假绿） | 测试缺陷 | 改为 `run` + 判断 `$status` |
+
+无 flaky 用例：本地 bats 多次运行（bash 5.3 与 3.2）结果一致；CI 1 次绿灯 + 1 次按预期报红。
+
