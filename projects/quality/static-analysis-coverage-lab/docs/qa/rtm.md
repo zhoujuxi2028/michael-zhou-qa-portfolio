@@ -1,7 +1,7 @@
 # 需求追溯矩阵（项目内 RTM）
 
 > 需求来源：[QUAL 需求台账](../requirements/req-register.md)（QUAL-REQ-001~011）
-> 用例来源：[用例索引](test-cases/README.md)（TC-001~019）
+> 用例来源：[用例索引](test-cases/README.md)（TC-001~021）
 > 维护规则：新增用例或需求时同步更新本表；证据列必须指向可复现的产物或命令。
 
 ## 一、需求 → 用例 → 证据

@@ -83,7 +83,7 @@ HTTP_PROXY=http://<proxy-ip>:7890 bash scripts/verify-linux.sh
 | 交付物 | 位置 | 说明 |
 |--------|------|------|
 | 测试计划 | `docs/qa/test-plan.md` | 范围、环境、进入/退出准则、缺陷处置 |
-| 用例索引 | `docs/qa/test-cases/README.md` | TC-001~019，按功能 / MC-DC / 异常分组 |
+| 用例索引 | `docs/qa/test-cases/README.md` | TC-001~021，按功能 / MC-DC / 异常分组 |
 | 缺陷台账 | `docs/qa/defects/register.md` | DEF-001~005，含状态、影响、关闭条件 |
 | 需求追溯 | `docs/qa/rtm.md` | 需求 → 用例 → 证据 |
 | 测试报告 | `docs/qa/reports/static-coverage-report.md` | 数字由 `report.sh` 自动生成 |
@@ -95,7 +95,7 @@ HTTP_PROXY=http://<proxy-ip>:7890 bash scripts/verify-linux.sh
 | 路径 | 内容 |
 |------|------|
 | `src/` | 被测 C 模块（含演示缺陷 DEF-001~004，人工审查缺陷 DEF-005 已修复） |
-| `tests/driver.c` | 用例驱动（TC-001~019），`--partial` 模式演示覆盖率缺口 |
+| `tests/driver.c` | 用例驱动（TC-001~021），`--partial` 模式演示覆盖率缺口 |
 | `scripts/analyze.sh` | 编译器严格告警 + cppcheck，归一化为可对比的问题标识 |
 | `scripts/cover.sh` | clang source-based coverage，输出语句/分支/MC-DC |
 | `scripts/gate.sh` | 5 关门禁：豁免治理 → 新增问题 → 分级覆盖率（`--level`）→ 增量覆盖率 → 缺陷处置 |
