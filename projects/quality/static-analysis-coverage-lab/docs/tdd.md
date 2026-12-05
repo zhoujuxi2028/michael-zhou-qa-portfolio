@@ -38,8 +38,8 @@
 
 | 步骤 | 提交 | 命令 | 结果 |
 |------|------|------|------|
-| 1. 测试 | `a7baa28e` | `python3 -m unittest discover -s tests -p 'test_*.py'` | **FAIL**：`regress` 模块不存在（ImportError） |
-| 2. 实现 | `159fe57a` | 同上 | **PASS**：13 / 13 |
+| 1. 测试 | `17d61eed` | `python3 -m unittest discover -s tests -p 'test_*.py'` | **FAIL**：`regress` 模块不存在（ImportError） |
+| 2. 实现 | `c4c63c05` | 同上 | **PASS**：13 / 13 |
 | 3. 端到端反向 | 未提交（改后还原） | `CRI` 返回值 5 → 4，`cover.sh full` + `regress.py compare` | **FAIL**（符合预期）：`TC-001（severity CRI）PASS → FAIL` |
 
 ### 用例覆盖的判定

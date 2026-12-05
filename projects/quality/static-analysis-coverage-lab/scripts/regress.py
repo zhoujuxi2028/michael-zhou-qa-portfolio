@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """版本化回归基线：按配置项保存版本快照，并与基线版本比对（QUAL-REQ-021）。
 
-快照内容：静态问题、覆盖率、逐条用例结果、缺陷状态、源码指纹、工具链。
+快照内容：静态问题、覆盖率、逐条用例结果、缺陷状态、源码指纹与源码提交、工具链。
 回归判定（任一命中即失败）：
   1. 基线 PASS 的用例在当前版本 FAIL / 缺失 / 未执行
   2. 行 / 分支 / MC-DC 覆盖率低于基线
@@ -184,7 +184,12 @@ def take_snapshot(root, item, version):
         "configItem": item["id"],
         "version": version,
         "date": datetime.date.today().isoformat(),
-        "commit": first_line(["git", "-C", str(root), "rev-parse", "--short", "HEAD"]),
+        # 最后一次改动配置项源码 / 用例的提交：与分支、rebase、squash 无关，可在 main 上追溯
+        "sourceCommit": first_line(
+            ["git", "-C", str(root), "log", "-1", "--format=%h", "--"]
+            + item["sources"]
+            + [item["driver"]]
+        ),
         "sourceDigest": digest.hexdigest(),
         "toolchain": first_line([os.environ.get("CC", "clang"), "--version"]),
         "analyzers": analyzers,
@@ -224,7 +229,7 @@ def render_report(base, current, result):
         "| 项 | 基线 | 当前 |",
         "|----|------|------|",
         f"| 版本 | {base['version']} | {current['version']} |",
-        f"| 提交 | `{base.get('commit', '-')}` | `{current.get('commit', '-')}` |",
+        f"| 源码提交 | `{base.get('sourceCommit', '-')}` | `{current.get('sourceCommit', '-')}` |",
         f"| 源码指纹 | `{base.get('sourceDigest', '-')[:12]}` | `{current.get('sourceDigest', '-')[:12]}` |",
         f"| 工具链 | {base.get('toolchain', '-')} | {current.get('toolchain', '-')} |",
         f"| 用例数 | {len(base['tests'])} | {len(current['tests'])} |",

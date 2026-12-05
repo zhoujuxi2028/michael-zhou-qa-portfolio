@@ -109,4 +109,4 @@ AC-20 自拟需求规格 + 审查记录：检查单覆盖完整性 / 内部一�
 | 2026-12-05 | 状态 | QUAL-REQ-013 / 014 → Verified（AC-18 / AC-19 本地实测通过） | Michael Zhou |
 | 2026-12-05 | 状态 | QUAL-REQ-015 → Verified（AC-20：DR-001~004，其中 DR-004 须对照实现才能发现） | Michael Zhou |
 | 2026-12-05 | 状态 | QUAL-REQ-016~018 → Verified（AC-21~23）；017 按测试先行：approver 场景先 FAIL（271b93ab）后 PASS（6daf3d5e） | Michael Zhou |
-| 2026-12-05 | 状态 | QUAL-REQ-019~021 → Verified（AC-24~26）；020 / 021 按 PO 决定执行；021 测试先行：a7baa28e 失败、159fe57a 通过 | Michael Zhou |
+| 2026-12-05 | 状态 | QUAL-REQ-019~021 → Verified（AC-24~26）；020 / 021 按 PO 决定执行；021 测试先行：17d61eed 失败、c4c63c05 通过 | Michael Zhou |
