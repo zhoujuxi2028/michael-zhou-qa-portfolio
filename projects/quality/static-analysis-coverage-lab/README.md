@@ -86,6 +86,7 @@ HTTP_PROXY=http://<proxy-ip>:7890 bash scripts/verify-linux.sh
 | 用例索引 | `docs/qa/test-cases/README.md` | TC-001~021，按功能 / MC-DC / 异常分组 |
 | 缺陷台账 | `docs/qa/defects/register.md` | DEF-001~005，含状态、测评级别与问题类别、关闭条件；DEF-005 归零报告 |
 | 需求追溯 | `docs/qa/rtm.md` | 需求 → 用例 → 证据 |
+| 文档审查 | `docs/qa/doc-review/review-record.md` | 自拟需求规格样例的审查：检查单 C1~C6、DR-001~004、需求 → 用例映射 |
 | 测试报告 | `docs/qa/reports/static-coverage-report.md` | 数字由 `report.sh` 自动生成 |
 | 门禁配置 | `quality-gates.json` | A/B/C/D 四级阈值 |
 | 架构说明 | `docs/architecture/ARCHITECTURE.md` | 数据流、组件职责、设计决策 |

@@ -1,6 +1,6 @@
 # 需求追溯矩阵（项目内 RTM）
 
-> 需求来源：[QUAL 需求台账](../requirements/req-register.md)（QUAL-REQ-001~014）
+> 需求来源：[QUAL 需求台账](../requirements/req-register.md)（QUAL-REQ-001~015）
 > 用例来源：[用例索引](test-cases/README.md)（TC-001~021）
 > 维护规则：新增用例或需求时同步更新本表；证据列必须指向可复现的产物或命令。
 
@@ -21,6 +21,7 @@
 | QUAL-REQ-011 | 缺陷处置门禁 | 缺陷台账 DEF-001~005 | `gate.sh` 门禁 5/5 → `build/defect-blockers.txt`；台账改 Open 实测 FAIL | ✅ |
 | QUAL-REQ-012 | 用例编号同步 TC-001~021 | — | README、`requirements.md`、本文件头部 | ✅ |
 | QUAL-REQ-013 | 缺陷分级与问题类别映射 | 缺陷台账 DEF-001~005 | [测试计划 §7.1 / §7.2](test-plan.md)；台账「测评级别」「问题类别」列；加列后 `gate.sh` PASS | ✅ |
+| QUAL-REQ-015 | 文档审查样例 | 需求规格 SR-01~07 → TC-001~021 | [文档审查记录](doc-review/review-record.md)：检查单 C1~C6、DR-001~004、需求 → 用例映射 | ✅ |
 | QUAL-REQ-014 | DEF-005 归零报告 | TC-017、TC-019 | [缺陷台账 §二](defects/register.md)：复现命令 exit=139；公开接口指针入参排查表 | ✅ |
 
 ## 二、覆盖率缺口追溯（partial 模式）
@@ -48,3 +49,4 @@
 | 2026-12-04 | 新增 | QUAL-REQ-011 → 门禁 5/5 追溯 |
 | 2026-12-05 | 新增 | QUAL-REQ-009 → TC-020~021 追溯 |
 | 2026-12-05 | 新增 | QUAL-REQ-012~014 追溯；DEF-005 关联补 TC-017（举一反三） |
+| 2026-12-05 | 新增 | QUAL-REQ-015 → 文档审查记录追溯 |
