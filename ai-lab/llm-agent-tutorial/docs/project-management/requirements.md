@@ -23,12 +23,12 @@
 
 | ID | 需求 | 验收标准 |
 |----|------|---------|
-| LAT-01 | 新增 `requirements-dev.txt`（pytest，版本固定） | `pip install -r requirements-dev.txt && pytest -m "not integration"` 31 passed |
+| LAT-01 | 新增 `requirements-dev.txt`（pytest + ruff，版本固定） | `pip install -r requirements-dev.txt && pytest -m "not integration"`：Task 1 阶段 31 passed，Task 2 之后 32 passed |
 | LAT-02 | `mini_agent.py` 运行时仍零第三方依赖 | 不新增运行时 import；README 依赖说明不变 |
 | LAT-03 | `pytest.ini` 注册 `integration` marker，开启 `--strict-markers` | 未注册 marker 报错；默认 `-m "not integration"` |
 | LAT-04 | 新增真实 LLM 集成测试（计算器、read_file 两条链路） | 有 `OPENAI_API_KEY` 时 PASS；无 key 时 SKIP，不报错 |
 | LAT-05 | 集成测试断言结构而非文本（工具被调用、结果含关键值） | 不对模型措辞做精确匹配 |
-| LAT-06 | 离线单测不得因环境中存在 key 而联网 | 设置假 `OPENAI_API_KEY` 时 31 个离线测试仍 PASS 且不发请求 |
+| LAT-06 | 离线单测不得因环境中存在 key 而联网 | 设置假 `OPENAI_API_KEY` 时 32 个离线测试仍 PASS 且不发请求 |
 | LAT-07 | 新增 `.python-version`（3.11，遵循 #834）+ `llm-agent-tutorial-ci.yml`：路径过滤，`python-version-file` 读取版本，仅跑离线测试 | PR 触发绿灯；job 名 `LLM Agent Tutorial / Unit Tests` |
 | LAT-08 | CI 不使用 secrets、不调用真实 API | workflow 中无 `secrets.*`；无 `continue-on-error` |
 | LAT-09 | 文档：项目 CLAUDE.md/README 增加共享 `ai-lab/.env` 加载方式与 `OPENAI_MODEL=${LLM_MODEL}` 说明 | `check-markdown-links.sh` 通过 |
@@ -53,7 +53,7 @@
 |----|------|
 | 本机 Python | 3.15.2，**无 3.11** → 用 Docker `python:3.11-slim` 复现 CI 版本（2026-12-05 复审补充） |
 | 真实 API | `source ai-lab/.env` 已验证，DeepSeek 调用成功 ✅ |
-| CI 环境 | ubuntu + setup-python（`python-version-file`），仅需 pytest，无外部服务 ✅ |
+| CI 环境 | ubuntu + setup-python（`python-version-file`），仅需 pytest + ruff（`requirements-dev.txt`），无外部服务 ✅ |
 | worktree 中 `.env` | `.env` 不入库，worktree 无该文件 → 集成测试 source 主仓库路径 |
 | 成本 | 集成测试约 2 条用例 × 2~3 次调用/次，可忽略 |
 
@@ -61,6 +61,7 @@
 
 | 依赖 | 用途 | 引入方式 |
 |------|------|---------|
-| pytest | 测试框架 | `requirements-dev.txt`（新增） |
+| pytest 9.2.0 | 测试框架 | `requirements-dev.txt`（新增） |
+| ruff 0.17.6 | lint + format（LAT-13） | `requirements-dev.txt`（新增） |
 | actions/checkout、actions/setup-python | CI | 沿用仓库现有版本 |
 | `ai-lab/.env` | 本地集成测试 key | 已存在，不入库 |

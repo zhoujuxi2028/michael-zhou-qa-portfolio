@@ -94,7 +94,7 @@ Expected: 仅标准库（argparse/ast/json/os/time/urllib/dataclasses 等）。
 
 ```bash
 git -C $W add $P/requirements-dev.txt $P/.python-version $P/tests/test_mini_agent.py
-git -C $W commit -m "chore(llm-agent): add dev deps and python version (#974)"
+git -C $W commit -m "chore(llm-agent): add dev deps and fix import order (#974)"
 ```
 
 ---
@@ -106,6 +106,8 @@ git -C $W commit -m "chore(llm-agent): add dev deps and python version (#974)"
 > 说明：这是**特征化测试**——现状已满足（`Config()` 默认 key 为空，env 只在 `load_config()` 读取），预期首次即 PASS。RED 验证方式：临时把 `Config.api_key` 默认值改成 `os.environ.get("OPENAI_API_KEY", "")`，确认用例 FAIL，再还原。
 
 - [ ] **Step 1: 写用例**
+
+> 追加到文件末尾时，与上一个函数之间保留 **2 个空行**（否则 `ruff format --check` 失败，第 2 轮评审实测）。
 
 ```python
 # ---------- 离线保护（LAT-06） ----------
@@ -191,7 +193,9 @@ PROJECT_DIR = Path(__file__).resolve().parent.parent
 @pytest.fixture
 def agent(monkeypatch):
     monkeypatch.setattr(ma, "CONFIG", ma.Config())
-    ma.load_config(argparse.Namespace(api_key=None, base_url=None, model=None, no_stream=True))
+    ma.load_config(
+        argparse.Namespace(api_key=None, base_url=None, model=None, no_stream=True)
+    )
     assert ma.CONFIG.use_real_api
     monkeypatch.chdir(PROJECT_DIR)
     return ma.Agent(verbose=False)
@@ -285,11 +289,13 @@ on:
     paths:
       - 'ai-lab/llm-agent-tutorial/**'
       - '.github/workflows/llm-agent-tutorial-ci.yml'
+      - '.github/actions/setup-python-project/**'
   pull_request:
     branches: [main]
     paths:
       - 'ai-lab/llm-agent-tutorial/**'
       - '.github/workflows/llm-agent-tutorial-ci.yml'
+      - '.github/actions/setup-python-project/**'
 
 concurrency:
   group: llm-agent-tutorial-ci-${{ github.ref }}
@@ -370,7 +376,7 @@ python3 -m venv venv && source venv/bin/activate && pip install -r requirements-
 python -m pytest                    # 离线 32 个，默认排除 integration
 python -m pytest -m integration     # 真实 LLM 2 个，需先 source ../.env，无 key 自动 skip
 ```
-Files 表追加 `requirements-dev.txt`、`tests/test_integration_real_llm.py`、`docs/project-management/`（requirements / risks / implementation-plan）。
+Files 表 `tests/test_mini_agent.py` 行「31 个离线单测」→「32 个离线单测」；追加 `requirements-dev.txt`、`tests/test_integration_real_llm.py`、`docs/project-management/`（requirements / risks / implementation-plan）。
 
 - [ ] **Step 2: `$P/README.md`**
 
@@ -399,7 +405,7 @@ git -C $W commit -m "docs(llm-agent): document shared env and tests (#974)"
 
 ### Task 6: ai-testing-platform 共享 .env 说明（LAT-10）
 
-**Files:** Modify `ai-lab/ai-testing-platform/.env.example:1-2`、`ai-lab/ai-testing-platform/scripts/integration-test.sh:21-25`
+**Files:** Modify `ai-lab/ai-testing-platform/.env.example:1-2`、`ai-lab/ai-testing-platform/scripts/integration-test.sh:22-25`
 
 - [ ] **Step 1: `.env.example` 头部注释改为**
 
@@ -414,7 +420,7 @@ git -C $W commit -m "docs(llm-agent): document shared env and tests (#974)"
 OPENAI_MODEL=${LLM_MODEL}
 ```
 
-- [ ] **Step 2: `integration-test.sh` 缺 key 提示（当前约第 22–26 行）**
+- [ ] **Step 2: `integration-test.sh` 缺 key 提示（当前第 22–25 行）**
 
 原文：
 ```bash
@@ -423,7 +429,7 @@ OPENAI_MODEL=${LLM_MODEL}
     echo "  OPENAI_BASE_URL=https://api.deepseek.com"
     echo "  LLM_MODEL=deepseek-chat"
 ```
-改为（保留变量示例，只改位置说明）：
+改为（保留变量名，只改位置说明）：
 ```bash
     echo "Create the shared ai-lab/.env and link it (see .env.example):"
     echo "  cp .env.example ../.env && ln -s ../.env .env"
@@ -501,6 +507,8 @@ Expected: ruff 通过；`32 passed, 2 deselected`。
 
 `actionlint`、`check-workflow-doc-sync.sh`、`check-markdown-links.sh`、`bash -n` + `shellcheck integration-test.sh`。
 
+**PR 上的预期 CI**：`LLM Agent Tutorial CI`（新增）+ `AI Testing CI`（Task 6 改动 `ai-lab/ai-testing-platform/**` 会触发）+ 仓库通用检查。新 workflow 有路径过滤，**不加入 branch protection 的 required checks**（否则无关 PR 会因该 check 不运行而卡住）；doc-sync 脚本的 required-checks 提示按此处理。
+
 ### Stage 5：PR
 
 - [ ] **Step 1: PR 标题预检（PDEF-032）**
@@ -516,7 +524,7 @@ bash scripts/check-commit-guard.sh --title "feat(llm-agent): add dev deps, CI an
 
 | Subject | 长度 |
 |---------|------|
-| `chore(llm-agent): add dev deps and python version (#974)` | 56 |
+| `chore(llm-agent): add dev deps and fix import order (#974)` | 57 |
 | `test(llm-agent): guard offline tests against env key (#974)` | 59 |
 | `test(llm-agent): add real-LLM integration tests (#974)` | 54 |
 | `ci(llm-agent): add offline test workflow (#974)` | 47 |
@@ -556,4 +564,8 @@ bash scripts/check-commit-guard.sh --title "feat(llm-agent): add dev deps, CI an
 | 2 | 新规则 PDEF-032：建 PR 前须预检标题 | 新增 Stage 5 步骤，标题 59 字符 |
 | 2 | Stage 2 评审决定：补简短 ARCHITECTURE.md；ruff job 与脚本提示纳入范围 | 新增 LAT-13（ruff job）、LAT-14（ARCHITECTURE.md，Task 5 Step 4）；脚本提示并入 LAT-10 |
 | 2 | Stage 2 交付物缺口（对照 dev-process-checklist）：架构文档、test-plan 被排进 Stage 3；Docker 3.11 方案未做 PoC | ARCHITECTURE.md、test-plan.md 改在 Stage 2 产出；PoC 已跑（见 Task 8 Step 1 注） |
+| 3（2026-12-05 独立 reviewer，APPROVE WITH FIXES，无阻塞） | 🟡 requirements LAT-01/06 仍写 31；LAT-01/可行性/依赖表缺 ruff | 改为 32（LAT-01 分阶段写 31→32）；补 ruff 0.17.6 |
+| 3 | 🟡 集成测试片段 `load_config(...)` 一行 96 字符，ruff format 实测失败 | 片段改为格式化后的三行 |
+| 3 | 🟡 新增 3 条用例无 ID（checklist Stage 3 DoD 要求 ID 来自 Stage 2） | test-plan 加 TC-LAT-01~03 并对应函数名 |
+| 3 | 🟢 追加用例需 2 空行；脚本行号 21-25/22-26 不一致（实为 22-25）；「保留变量示例」措辞；Task 1 commit 标题漏 I001；项目 CLAUDE.md「31 个离线单测」未点名；复合 action 不在路径过滤；PR 会触发 AI Testing CI、新 check 不进 required | 逐项修正：加注、统一 22-25、改「保留变量名」、标题改 `add dev deps and fix import order`（57）、Task 5 点名该行、paths 加 `.github/actions/setup-python-project/**`、Task 8 写明预期 CI 与 required checks 策略 |
 | 2 | 已核对仍成立：pytest 9.2.0 / ruff 0.17.6 为最新且与其他项目一致；`checkout@v7` 全仓统一；`load_config` / `Context.messages` / assistant `tool_calls` 结构与集成测试片段一致；commitlint 无 scope 白名单；main 上无 llm-agent-tutorial 改动 | — |

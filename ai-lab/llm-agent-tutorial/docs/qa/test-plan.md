@@ -19,8 +19,8 @@
 | Mock LLM | 路由 | 算式 → calculator、读文件 → read_file、目录 → list_files、其他直接回答 |
 | Agent Loop | 端到端 | 计算链路 `结果是：54`；工具错误上报；连续失败后提示放弃并止于 max_steps；reset 清空 |
 | 真实 API 路径 | 非流式 / SSE 流式 / 重试 | content 与 tool_calls 分片累积；503 退避重试后成功；401 不重试；网络错误重试耗尽后报错 |
-| 离线保护（新增） | 环境存在 key | `Config()` 不读 env，`use_real_api` 为 False，不发起网络请求（LAT-06） |
-| 真实 LLM（新增，integration） | calculator / read_file | 调用了对应工具；答案含 3349 / 工具结果与答案含 `hello from data.txt`（忽略大小写）；不匹配措辞（LAT-04/05） |
+| 离线保护（新增，TC-LAT-01 → `test_env_key_does_not_trigger_real_api`） | 环境存在 key | `Config()` 不读 env，`use_real_api` 为 False，不发起网络请求（LAT-06） |
+| 真实 LLM（新增，integration；TC-LAT-02 → `test_real_llm_uses_calculator`，TC-LAT-03 → `test_real_llm_uses_read_file`） | calculator / read_file | 调用了对应工具；答案含 3349 / 工具结果与答案含 `hello from data.txt`（忽略大小写）；不匹配措辞（LAT-04/05） |
 
 ## 三、覆盖目标与门槛
 
