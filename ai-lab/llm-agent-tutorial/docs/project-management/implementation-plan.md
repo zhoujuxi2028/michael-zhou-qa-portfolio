@@ -24,9 +24,9 @@
 | `$P/tests/test_mini_agent.py` | Modify（追加 1 用例） | 环境有 key 时离线不联网 | LAT-06 |
 | `$P/tests/test_integration_real_llm.py` | Create | 真实 LLM：calculator、read_file 链路 | LAT-04/05 |
 | `.github/workflows/llm-agent-tutorial-ci.yml` | Create | code-quality → unit-tests | LAT-07/08/13 |
-| `$P/docs/architecture/ARCHITECTURE.md` | Create | 组件、数据流、测试边界（简短） | LAT-14 |
+| `$P/docs/architecture/ARCHITECTURE.md` | Create（**Stage 2 已完成**） | 组件、数据流、测试边界、设计决策 | LAT-14 |
 | `$P/CLAUDE.md`、`$P/README.md` | Modify | 依赖安装、共享 `.env`、集成测试命令 | LAT-09 |
-| `$P/docs/qa/test-plan.md` | Modify | 新增用例与数量 | LAT-12 |
+| `$P/docs/qa/test-plan.md` | Modify（**Stage 2 已完成**） | 测试类型、新增用例、数量、环境差异 | LAT-12 |
 | `ai-lab/ai-testing-platform/.env.example`、`scripts/integration-test.sh` | Modify | 共享 `.env` 位置说明 | LAT-10 |
 | `CLAUDE.md`、`README.md`（根） | Modify | 工作流表 + 项目表数量 | LAT-11 |
 
@@ -351,7 +351,9 @@ git -C $W commit -m "ci(llm-agent): add offline test workflow (#974)"
 
 ### Task 5: 项目文档（LAT-09/12）
 
-**Files:** Modify `$P/CLAUDE.md`、`$P/README.md`、`$P/docs/qa/test-plan.md`
+**Files:** Modify `$P/CLAUDE.md`、`$P/README.md`
+
+> test-plan.md 与 ARCHITECTURE.md 已在 Stage 2 产出（按 dev-process-checklist 属设计阶段交付物）；本 Task 只需在实现完成后**核对数量与实际运行一致**。
 
 - [ ] **Step 1: `$P/CLAUDE.md` Quick Start 替换为**
 
@@ -377,26 +379,19 @@ Files 表追加 `requirements-dev.txt`、`tests/test_integration_real_llm.py`、
 - File Structure 补 `requirements-dev.txt`、`tests/`、`docs/`。
 - 保留「零第三方依赖」表述，注明「运行时」。
 
-- [ ] **Step 3: `$P/docs/qa/test-plan.md`**
+- [ ] **Step 3: 核对 `$P/docs/qa/test-plan.md`（Stage 2 已写）**
 
-- 运行行改为：离线 `python -m pytest`（32 tests）；集成 `python -m pytest -m integration`（2 tests，需 key）。
-- 表格追加两行：
-  - `离线保护 | 环境存在 key | Config() 不读 env，不发起网络请求（LAT-06）`
-  - `真实 LLM（integration） | calculator / read_file | 调用了对应工具；答案含 3349 / 工具结果与答案含 hello from data.txt（忽略大小写）；不匹配措辞（LAT-04/05）`
+数量（32 / 2）与 Task 2–3 实际运行一致；不一致则以实际为准修正。
 
-- [ ] **Step 4: `$P/docs/architecture/ARCHITECTURE.md`（LAT-14，≤ 50 行）**
+- [ ] **Step 4: README / CLAUDE.md 链接 ARCHITECTURE.md（Stage 2 已写）**
 
-- 组件表：`Config` / `Context` / 工具（calculator、read_file、list_files）/ `call_llm`（真实 API ↔ Mock 分流）/ `Agent` 循环
-- 数据流：用户输入 → Context → call_llm → tool_calls → execute_tool → 回填 Context → 答案
-- 测试边界表：离线（Mock + 打桩 urlopen，CI 运行）vs 集成（真实 API，仅本地、需 key、默认排除）
-- 设计决策：运行时零依赖；不自动加载 `.env`（显式 `source`）；CI 不配置 secrets
-- README「File Structure」与 CLAUDE.md Files 表链接到该文档
+README「File Structure」与 CLAUDE.md Files 表各加一行链接；核对文中用例数量。
 
 - [ ] **Step 5: 校验 + Commit**
 
 ```bash
 bash scripts/check-markdown-links.sh
-git -C $W add $P/CLAUDE.md $P/README.md $P/docs/qa/test-plan.md $P/docs/architecture/ARCHITECTURE.md
+git -C $W add $P/CLAUDE.md $P/README.md $P/docs/qa/test-plan.md
 git -C $W commit -m "docs(llm-agent): document shared env and tests (#974)"
 ```
 
@@ -494,7 +489,9 @@ git -C $W commit -m "docs(repo): register llm-agent-tutorial CI (#974)"
 docker run --rm -v "$W/$P":/p -w /p python:3.11-slim bash -c \
   'pip install -q -r requirements-dev.txt && ruff format --check mini_agent.py tests && ruff check . && python -m pytest -v'
 ```
-Expected: ruff 通过；`32 passed, 2 deselected`。（本机容器被注入 HTTP_PROXY 时 pip 可能失败，参见 project_docker_proxy_injection；必要时 `-e HTTP_PROXY= -e HTTPS_PROXY=` 或使用国内镜像 `-i`。）
+Expected: ruff 通过；`32 passed, 2 deselected`。
+
+> **Stage 2 PoC（2026-12-05）已验证该命令可行**：容器被注入 `HTTP(S)_PROXY=host.docker.internal:7890`，但 pip 经代理安装正常（约 2–3 分钟）；Python 3.11.18、ruff 0.17.6 实测报 `I001 tests/test_mini_agent.py:3`（与 Task 1 Step 2 预期一致），`--fix` 后通过，现有 31 用例通过。
 
 - [ ] **Step 2: 本机全量**
 
@@ -558,4 +555,5 @@ bash scripts/check-commit-guard.sh --title "feat(llm-agent): add dev deps, CI an
 | 2 | `integration-test.sh` 实际原文与计划不符（4 行提示含变量示例） | Task 6 Step 2 写明原文 / 新文，保留变量提示 |
 | 2 | 新规则 PDEF-032：建 PR 前须预检标题 | 新增 Stage 5 步骤，标题 59 字符 |
 | 2 | Stage 2 评审决定：补简短 ARCHITECTURE.md；ruff job 与脚本提示纳入范围 | 新增 LAT-13（ruff job）、LAT-14（ARCHITECTURE.md，Task 5 Step 4）；脚本提示并入 LAT-10 |
+| 2 | Stage 2 交付物缺口（对照 dev-process-checklist）：架构文档、test-plan 被排进 Stage 3；Docker 3.11 方案未做 PoC | ARCHITECTURE.md、test-plan.md 改在 Stage 2 产出；PoC 已跑（见 Task 8 Step 1 注） |
 | 2 | 已核对仍成立：pytest 9.2.0 / ruff 0.17.6 为最新且与其他项目一致；`checkout@v7` 全仓统一；`load_config` / `Context.messages` / assistant `tool_calls` 结构与集成测试片段一致；commitlint 无 scope 白名单；main 上无 llm-agent-tutorial 改动 | — |
