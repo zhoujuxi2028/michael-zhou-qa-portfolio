@@ -27,7 +27,7 @@ src/*.c ─► mutate.py（逐个变异 → 编译 → 跑 full 用例）─► 
 | `gate.sh` | facts + `quality-gates.json` | 退出码 0/1/2 | 1 豁免治理 → 2 新增静态问题 → 3 覆盖率 → 4 增量 → 5 缺陷处置；任一失败退出 1 |
 | `diff-cover.py` | `git diff` + lcov | `diff-coverage.{txt,json}` | 改动行 ∩ 可执行行；无改动 = 不判定 |
 | `mutate.py` | `src/` | `mutation-report.md` | 3 类变异；等价变异体人工判定、不计分母 |
-| `sarif.py` | `findings-located.tsv` | `findings.sarif` | SARIF 2.1.0；与归一化清单职责分离 |
+| `sarif.py` | `findings-located.tsv` | `findings.sarif` | SARIF 2.1.0；URI 换算为相对仓库根（Code Scanning 才能跳转源码）；「未使用」类规则为 note |
 | `report.sh` | 产物 | 报告 `AUTO:facts` 区块 | `--check` 不一致即失败 |
 | `inject-defect.sh` | `src/`、豁免、台账 | 演练日志 | 5 个场景逐个注入 → 比对 gate「失败的门禁」集合 → 恢复 → PASS |
 | `check-partial-gap.py` | partial 覆盖率 JSON | 退出码 | CI 与 verify-linux 共用，防两份逻辑漂移 |
