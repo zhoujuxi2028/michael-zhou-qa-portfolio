@@ -29,8 +29,9 @@ src/*.c ─► mutate.py（逐个变异 → 编译 → 跑 full 用例）─► 
 | `mutate.py` | `src/` | `mutation-report.md` | 3 类变异；等价变异体人工判定、不计分母 |
 | `sarif.py` | `findings-located.tsv` | `findings.sarif` | SARIF 2.1.0；与归一化清单职责分离 |
 | `report.sh` | 产物 | 报告 `AUTO:facts` 区块 | `--check` 不一致即失败 |
-| `inject-defect.sh` | `src/` | 演练日志 | 注入 → gate FAIL → 恢复 → PASS |
-| `verify-linux.sh` | 仓库根 | `LOCAL LINUX VERIFY: PASS` | 本地镜像缓存工具链，复现 CI 的 7 步 |
+| `inject-defect.sh` | `src/`、豁免、台账 | 演练日志 | 5 个场景逐个注入 → 比对 gate「失败的门禁」集合 → 恢复 → PASS |
+| `check-partial-gap.py` | partial 覆盖率 JSON | 退出码 | CI 与 verify-linux 共用，防两份逻辑漂移 |
+| `verify-linux.sh` | 仓库根 | `LOCAL LINUX VERIFY: PASS` | 本地镜像缓存工具链，复现 CI 的 8 步 |
 
 ## 3. 设计决策
 
@@ -43,6 +44,8 @@ src/*.c ─► mutate.py（逐个变异 → 编译 → 跑 full 用例）─► 
 | 增量覆盖率单独设关 | 全局覆盖率可被无关用例"刷"高 | 依赖 git 历史（CI 需 full checkout） |
 | 变异测试人工判定等价体 | 等价变异体不可能被杀，计入分母会稀释真实杀伤率 | 需要人写理由 |
 | 缺陷处置进门禁（读台账） | 文档里的退出准则不执行就会被忽略（DEF-005 教训） | 台账表头与状态值成为契约，改格式需同步 `facts.py` |
+| 门禁自测断言失败集合而非退出码 | 门禁因别的原因失败（环境坏、其他关拦截）时，只看退出码会误判 PASS；实测把 4/5 改坏后旧演练仍 PASS | gate 输出「失败的门禁」一行成为契约 |
+| CI 独立检查用 `!cancelled()` | 一次运行暴露全部问题，避免修一个冒一个 | 依赖产物的步骤可能出次生报错 |
 | CI 固定 clang/llvm 18 | 告警文本随版本变，影响基线比对 | 升级需评审 |
 
 ## 4. 边界
