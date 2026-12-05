@@ -32,7 +32,9 @@ def load_waivers(path, approver_roles=DEFAULT_APPROVER_ROLES):
     for idx, line in enumerate(read_entries(path), 1):
         parts = [part.strip() for part in line.split("|")]
         if len(parts) != 4 or not all(parts):
-            errors.append(f"第 {idx} 条：需要 4 段（规则 | 理由 | 批准人 | 到期日）")
+            errors.append(
+                f"第 {idx} 条：需要 4 段（规则 | 理由 | 批准角色/批准人 | 到期日）"
+            )
             continue
         pattern, reason, approver, expiry = parts
         role, _, name = approver.partition("/")

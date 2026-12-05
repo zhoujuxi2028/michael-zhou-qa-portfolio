@@ -59,7 +59,7 @@ HTTP_PROXY=http://<proxy-ip>:7890 bash scripts/verify-linux.sh
 
 - **增量覆盖率**接在 `gate.sh` 的第 4 关（共 5 关，第 5 关为缺陷处置）：`git diff` 取改动行 ∩ lcov 命中行，低于 `quality-gates.json` 的 `diffCoverage`（默认 80%）即失败；无改动时打印"无需判定"。
 - **变异测试**只做三类可解释的变异（关系运算取反、逻辑运算取反、数值 +1），逐个编译并跑 full 用例集。**等价变异体必须人工判定并写明理由**，不计入分母——否则杀伤率会被"改不出差别的变异"稀释。
-- **SARIF** 走标准 2.1.0，CI 里用 `upload-sarif` 推到 Code Scanning，PR 中可直接看到问题行号。
+- **SARIF** 走标准 2.1.0，CI 里用 `upload-sarif` 推到 Code Scanning，PR 中可直接看到问题行号；每条规则带 CWE 标签与 CERT / MISRA 对照（数据源 `baseline/rule-map.json`，基线 / 豁免规则缺映射即失败）。
 
 > 现状：变异杀伤率 100%（23 killed / 23 计分；共 29 个有效变异体，6 个等价已判定）。L80 曾存活的变异体由 TC-020~021 补齐。
 
@@ -73,7 +73,7 @@ HTTP_PROXY=http://<proxy-ip>:7890 bash scripts/verify-linux.sh
 | 行覆盖 / MC-DC（partial，7 条用例） | 62.71% / 0% |
 | 门禁 | 默认 B 级 PASS；A 级 PASS；A 级 + partial 产物实测 FAIL |
 | 报告一致性 | `scripts/report.sh --check` 通过，篡改数字即报红 |
-| 门禁自测 | `scripts/inject-defect.sh`：豁免过期 / 静态告警 / 增量覆盖 / 全局覆盖 / 台账 Open 5 个场景，各自断言**恰好**是预期门禁失败（多一道少一道都算失败），CI 每次运行 |
+| 门禁自测 | `scripts/inject-defect.sh`：豁免过期 / 批准角色不独立 / 静态告警 / 增量覆盖 / 全局覆盖 / 台账 Open 6 个场景，各自断言**恰好**是预期门禁失败（多一道少一道都算失败），CI 每次运行 |
 | 跨平台 | macOS（clang 21）+ Ubuntu 24.04（clang 18.1.3 / cppcheck 2.13）结论一致 |
 
 完整分析见 [静态分析与结构覆盖率报告](docs/qa/reports/static-coverage-report.md)；计划与用例见 [测试计划](docs/qa/test-plan.md)、[用例索引](docs/qa/test-cases/README.md)；缺陷与追溯见 [缺陷台账](docs/qa/defects/register.md)、[RTM](docs/qa/rtm.md)。
@@ -86,6 +86,8 @@ HTTP_PROXY=http://<proxy-ip>:7890 bash scripts/verify-linux.sh
 | 用例索引 | `docs/qa/test-cases/README.md` | TC-001~021，按功能 / MC-DC / 异常分组 |
 | 缺陷台账 | `docs/qa/defects/register.md` | DEF-001~005，含状态、测评级别与问题类别、关闭条件；DEF-005 归零报告 |
 | 需求追溯 | `docs/qa/rtm.md` | 需求 → 用例 → 证据 |
+| 规则映射 | `docs/qa/rule-mapping.md` | 工具规则 → CWE / CERT C / MISRA C:2012；GJB 8114 待对照原文 |
+| 演示脚本 | `docs/demo-script.md` | 5 分钟演示：命令、真实输出、要点与追问备答 |
 | 文档审查 | `docs/qa/doc-review/review-record.md` | 自拟需求规格样例的审查：检查单 C1~C6、DR-001~004、需求 → 用例映射 |
 | 测试报告 | `docs/qa/reports/static-coverage-report.md` | 数字由 `report.sh` 自动生成 |
 | 门禁配置 | `quality-gates.json` | A/B/C/D 四级阈值 |
@@ -108,7 +110,7 @@ HTTP_PROXY=http://<proxy-ip>:7890 bash scripts/verify-linux.sh
 | `scripts/verify-linux.sh` + `Dockerfile.verify` | 本地 Docker 复现 CI |
 | `scripts/lib/facts.py` | 门禁与报告共用的事实计算 |
 | `quality-gates.json` | A/B/C/D 四级覆盖阈值 |
-| `baseline/` | 已评审基线、豁免记录（必须写理由/批准人/到期日） |
+| `baseline/` | 已评审基线、豁免记录（必须写理由 / 批准角色 / 到期日，测评方不能批准）、规则映射 `rule-map.json` |
 | `docs/` | 计划、用例、缺陷台账、RTM、报告 |
 
 ## 口径与边界
@@ -126,6 +128,8 @@ HTTP_PROXY=http://<proxy-ip>:7890 bash scripts/verify-linux.sh
 - [x] 分级门禁、豁免治理、报告一致性检查、缺陷注入演练
 - [x] 增量覆盖率、变异测试、SARIF 导出（PR #988）
 - [x] DEF-005 修复 + 缺陷处置门禁（门禁 5/5，QUAL-REQ-011）
+- [x] 测评口径补强：缺陷分级对照、DEF-005 归零报告、文档审查样例（QUAL-REQ-013~015）
+- [x] 规则映射、豁免批准独立性、演示脚本（QUAL-REQ-016~018）
 - [ ] 多配置项 / 版本化回归基线（P2）
 
 ## 已知限制

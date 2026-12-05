@@ -72,7 +72,7 @@ jobs:
             || git fetch --no-tags origin "+refs/heads/${DIFF_BASE#origin/}:refs/remotes/${DIFF_BASE}"
           bash scripts/gate.sh --level B
 
-      # 门禁自测：5 个场景各注入一次，断言「恰好是预期的门禁失败」，再恢复复验
+      # 门禁自测：6 个场景各注入一次，断言「恰好是预期的门禁失败」，再恢复复验
       # 依赖门禁先 PASS（复验要求 PASS），故不加 !cancelled()
       - name: Gate self-test (defect injection)
         env:
