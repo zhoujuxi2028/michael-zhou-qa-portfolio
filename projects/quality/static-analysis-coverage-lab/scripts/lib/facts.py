@@ -22,7 +22,11 @@ def read_entries(path):
     ]
 
 
-def load_waivers(path):
+DEFAULT_APPROVER_ROLES = ("研制方", "评审组", "委托方")
+
+
+def load_waivers(path, approver_roles=DEFAULT_APPROVER_ROLES):
+    """校验豁免：4 段齐全、批准角色合规（测评方不能批准，独立性要求）、未过期。"""
     entries = []
     errors = []
     for idx, line in enumerate(read_entries(path), 1):
@@ -31,6 +35,16 @@ def load_waivers(path):
             errors.append(f"第 {idx} 条：需要 4 段（规则 | 理由 | 批准人 | 到期日）")
             continue
         pattern, reason, approver, expiry = parts
+        role, _, name = approver.partition("/")
+        if not name.strip():
+            errors.append(f"第 {idx} 条：批准人应写成「角色/姓名」，如「研制方/张工」")
+            continue
+        if role.strip() not in approver_roles:
+            errors.append(
+                f"第 {idx} 条：批准角色「{role.strip()}」不在允许范围"
+                f"（{' / '.join(approver_roles)}）；测评方不能批准豁免，只能提出处理建议"
+            )
+            continue
         try:
             expiry_date = datetime.date.fromisoformat(expiry)
         except ValueError:
@@ -121,7 +135,10 @@ def main():
 
     findings = read_entries(root / "build" / "findings.txt")
     baseline = set(read_entries(root / "baseline" / "findings.baseline"))
-    waivers, waiver_errors = load_waivers(root / "baseline" / "waivers.txt")
+    waivers, waiver_errors = load_waivers(
+        root / "baseline" / "waivers.txt",
+        tuple(config.get("waiverApproverRoles", DEFAULT_APPROVER_ROLES)),
+    )
 
     def is_waived(finding):
         return any(w["pattern"] in finding for w in waivers)
