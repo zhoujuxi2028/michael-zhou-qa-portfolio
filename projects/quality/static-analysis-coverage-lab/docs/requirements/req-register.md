@@ -23,7 +23,7 @@
 | QUAL-REQ-011 | — | 缺陷处置门禁：台账存在未处置缺陷（如 Open 的 P1）即失败 | FR | P1 | 2026-12-04 | Verified | ✅ AC-17 | `scripts/lib/facts.py` `defect_blockers`、`gate.sh` 门禁 5/5 |
 | QUAL-REQ-013 | [#996](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/996) | 缺陷分级与类别映射：P1~P3 对照 致命 / 严重 / 一般 / 建议，并标注问题类别（程序 / 文档 / 设计） | DOC | P1 | 2026-12-05 | Verified | ✅ AC-18 | 测试计划 §7.1 / §7.2；缺陷台账「测评级别」「问题类别」列 |
 | QUAL-REQ-014 | [#996](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/996) | DEF-005 按归零五条重写：定位准确、机理清楚、问题复现、措施有效、举一反三 | DEMO | P1 | 2026-12-05 | Verified | ✅ AC-19 | 缺陷台账 §二 归零报告；TC-017、TC-019 |
-| QUAL-REQ-015 | [#996](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/996) | 文档审查样例：自拟一页需求规格 + 审查单，刻意含 2~3 个问题（不可测 / 矛盾 / 接口缺字段）；不复刻任何机构模板 | DEMO | P1 | 2026-12-05 | Proposed | ⬜ | — |
+| QUAL-REQ-015 | [#996](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/996) | 文档审查样例：自拟一页需求规格 + 审查单，刻意含 2~3 个问题（不可测 / 矛盾 / 接口缺字段）；不复刻任何机构模板 | DEMO | P1 | 2026-12-05 | Verified | ✅ AC-20 | `docs/qa/doc-review/`：DR-001~004；需求 → 用例映射 |
 | QUAL-REQ-016 | [#996](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/996) | 规则映射：每条发现对照 CWE / CERT 编号；GJB 8114 列标"待对照标准原文"，不凭记忆填条款 | DOC | P2 | 2026-12-05 | Proposed | ⬜ | — |
 | QUAL-REQ-017 | [#996](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/996) | 豁免批准独立性：批准人为研制方 / 评审组角色，测评方只提处理建议；`gate.sh` 校验批准人非测评方 | FR | P2 | 2026-12-05 | Proposed | ⬜ | — |
 | QUAL-REQ-018 | [#996](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/996) | 5 分钟演示脚本：analyze → partial 未覆盖分析 → gate A 级 → DEF-005（覆盖率 100% 仍漏报）主线 | DOC | P2 | 2026-12-05 | Proposed | ⬜ | — |
@@ -50,6 +50,7 @@ AC-16 SARIF 2.1.0 可解析，results 数等于 findings-located.tsv 行数；UR
 AC-17 缺陷台账任一缺陷状态不属于 Fixed / Accepted / Risk Accepted 时 gate 判 FAIL；DEF-005 改回 Open、DEF-002 改为 Open 两种情况均实测 FAIL
 AC-18 测试计划写明 P0~P3 判定标准及与"致命 / 严重 / 一般 / 建议"的对照；台账每条缺陷标注测评级别与问题类别；加列后 gate 门禁 5/5 仍 PASS，DEF-005 改 Open 实测 FAIL
 AC-19 DEF-005 按归零五条逐条给出结论与证据；复现命令原样执行得 exit=139；举一反三列出全部公开接口指针入参的实测结果
+AC-20 自拟需求规格 + 审查记录：检查单覆盖完整性 / 内部一致性 / 外部一致性 / 可测试性 / 可追溯性 / 术语；问题 ≥ 3 条，每条有位置、描述、检查项、级别、处理建议；至少 1 条须对照实现才能发现；附需求 → 用例映射；声明不对应任何标准或机构模板
 ```
 
 ## 3. 延期需求（Deferred）
@@ -100,3 +101,4 @@ AC-19 DEF-005 按归零五条逐条给出结论与证据；复现命令原样执
 | 2026-12-05 | 状态 | QUAL-REQ-012 → In Development（PR #997） | Michael Zhou |
 | 2026-12-05 | 关闭 | QUAL-REQ-012 随 PR #997 合并，迁移至 §4 | Michael Zhou |
 | 2026-12-05 | 状态 | QUAL-REQ-013 / 014 → Verified（AC-18 / AC-19 本地实测通过） | Michael Zhou |
+| 2026-12-05 | 状态 | QUAL-REQ-015 → Verified（AC-20：DR-001~004，其中 DR-004 须对照实现才能发现） | Michael Zhou |
