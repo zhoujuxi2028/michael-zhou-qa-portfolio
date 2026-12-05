@@ -32,15 +32,17 @@
 | LAT-07 | 新增 `.python-version`（3.11，遵循 #834）+ `llm-agent-tutorial-ci.yml`：路径过滤，`python-version-file` 读取版本，仅跑离线测试 | PR 触发绿灯；job 名 `LLM Agent Tutorial / Unit Tests` |
 | LAT-08 | CI 不使用 secrets、不调用真实 API | workflow 中无 `secrets.*`；无 `continue-on-error` |
 | LAT-09 | 文档：项目 CLAUDE.md/README 增加共享 `ai-lab/.env` 加载方式与 `OPENAI_MODEL=${LLM_MODEL}` 说明 | `check-markdown-links.sh` 通过 |
-| LAT-10 | 文档：`ai-testing-platform` 中 `.env` 位置说明同步为共享文件 | `source .env` 软链接用法保持可用 |
+| LAT-10 | 文档：`ai-testing-platform` 中 `.env` 位置说明同步为共享文件（含 `integration-test.sh` 缺 key 时的提示文字） | `source .env` 软链接用法保持可用；提示指向 `ai-lab/.env` |
 | LAT-11 | 根 CLAUDE.md 工作流表、项目表同步 | `check-workflow-doc-sync.sh` 通过 |
 | LAT-12 | test-plan 更新（新增集成用例 + 测试数量） | 数量与实际运行一致 |
+| LAT-13 | CI 增加 Code Quality job：`ruff format --check` + `ruff check`（版本取 `requirements-dev.txt`） | job 名 `LLM Agent Tutorial / Code Quality`；Unit Tests `needs` 它 |
+| LAT-14 | 新增 `docs/architecture/ARCHITECTURE.md`（简短）：组件、数据流、离线 / 集成测试边界 | 链接检查通过；README 链接到该文档 |
 
 ## Scope
 
 | In | Out |
 |----|-----|
-| 上述 LAT-01~12 | `mini_agent.py` 功能改动 |
+| 上述 LAT-01~14 | `mini_agent.py` 功能改动 |
 | | `mini_agent.py` 自动加载 `.env`（违背零依赖/显式配置） |
 | | CI 中调用真实 LLM（不配置 secrets） |
 | | `vibe-testing-demo`（用 Copilot CLI，不读该 key） |
@@ -49,7 +51,7 @@
 
 | 项 | 结论 |
 |----|------|
-| 本机 Python | 3.15.2；根 venv 已有 pytest，离线 31 passed ✅ |
+| 本机 Python | 3.15.2，**无 3.11** → 用 Docker `python:3.11-slim` 复现 CI 版本（2026-12-05 复审补充） |
 | 真实 API | `source ai-lab/.env` 已验证，DeepSeek 调用成功 ✅ |
 | CI 环境 | ubuntu + setup-python（`python-version-file`），仅需 pytest，无外部服务 ✅ |
 | worktree 中 `.env` | `.env` 不入库，worktree 无该文件 → 集成测试 source 主仓库路径 |

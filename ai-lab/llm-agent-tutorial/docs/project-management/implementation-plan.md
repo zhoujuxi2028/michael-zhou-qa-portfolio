@@ -2,11 +2,11 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** 为 `llm-agent-tutorial` 补齐开发依赖、离线 CI、可选真实 LLM 集成测试，并文档化共享 `ai-lab/.env`（Issue #974，LAT-01~12）。
+**Goal:** 为 `llm-agent-tutorial` 补齐开发依赖、离线 CI、可选真实 LLM 集成测试，并文档化共享 `ai-lab/.env`（Issue #974，LAT-01~14）。
 
 **Architecture:** `mini_agent.py` 不改动。离线单测保持在 `tests/test_mini_agent.py`；真实 LLM 用例放独立文件 `tests/test_integration_real_llm.py`，`integration` marker + 无 key 自动 skip。`pytest.ini` 默认排除 integration，CI 只跑离线用例且不使用 secrets。
 
-**Tech Stack:** Python 3.11（`.python-version`）、pytest 9.2.0、ruff 0.17.6、GitHub Actions（`actions/checkout@v7`、`actions/setup-python@v7`）
+**Tech Stack:** Python 3.11（`.python-version`）、pytest 9.2.0、ruff 0.17.6（与仓库其他项目同版本，2026-12-05 PyPI 最新）、GitHub Actions（`actions/checkout@v7` + 仓库复合 action `./.github/actions/setup-python-project`）
 
 **Worktree:** `~/.config/superpowers/worktrees/michael-zhou-qa-portfolio/llm-agent-ci`（分支 `feature/llm-agent-ci`）。
 
@@ -23,7 +23,8 @@
 | `$P/pytest.ini` | Modify | 注册 `integration`、`--strict-markers`、默认排除 | LAT-03 |
 | `$P/tests/test_mini_agent.py` | Modify（追加 1 用例） | 环境有 key 时离线不联网 | LAT-06 |
 | `$P/tests/test_integration_real_llm.py` | Create | 真实 LLM：calculator、read_file 链路 | LAT-04/05 |
-| `.github/workflows/llm-agent-tutorial-ci.yml` | Create | code-quality → unit-tests | LAT-07/08 |
+| `.github/workflows/llm-agent-tutorial-ci.yml` | Create | code-quality → unit-tests | LAT-07/08/13 |
+| `$P/docs/architecture/ARCHITECTURE.md` | Create | 组件、数据流、测试边界（简短） | LAT-14 |
 | `$P/CLAUDE.md`、`$P/README.md` | Modify | 依赖安装、共享 `.env`、集成测试命令 | LAT-09 |
 | `$P/docs/qa/test-plan.md` | Modify | 新增用例与数量 | LAT-12 |
 | `ai-lab/ai-testing-platform/.env.example`、`scripts/integration-test.sh` | Modify | 共享 `.env` 位置说明 | LAT-10 |
@@ -308,12 +309,11 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: ./.github/actions/setup-python-project
         with:
-          python-version-file: ai-lab/llm-agent-tutorial/.python-version
-          cache: pip
+          working-directory: ai-lab/llm-agent-tutorial
+          requirements-file: requirements-dev.txt
           cache-dependency-path: ai-lab/llm-agent-tutorial/requirements-dev.txt
-      - run: pip install -r requirements-dev.txt
       - run: ruff format --check mini_agent.py tests
       - run: ruff check .
 
@@ -324,12 +324,11 @@ jobs:
     needs: code-quality
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: ./.github/actions/setup-python-project
         with:
-          python-version-file: ai-lab/llm-agent-tutorial/.python-version
-          cache: pip
+          working-directory: ai-lab/llm-agent-tutorial
+          requirements-file: requirements-dev.txt
           cache-dependency-path: ai-lab/llm-agent-tutorial/requirements-dev.txt
-      - run: pip install -r requirements-dev.txt
       - name: Offline tests (integration deselected, no secrets)
         run: python -m pytest -v
 ```
@@ -385,11 +384,19 @@ Files 表追加 `requirements-dev.txt`、`tests/test_integration_real_llm.py`、
   - `离线保护 | 环境存在 key | Config() 不读 env，不发起网络请求（LAT-06）`
   - `真实 LLM（integration） | calculator / read_file | 调用了对应工具；答案含 3349 / 工具结果与答案含 hello from data.txt（忽略大小写）；不匹配措辞（LAT-04/05）`
 
-- [ ] **Step 4: 校验 + Commit**
+- [ ] **Step 4: `$P/docs/architecture/ARCHITECTURE.md`（LAT-14，≤ 50 行）**
+
+- 组件表：`Config` / `Context` / 工具（calculator、read_file、list_files）/ `call_llm`（真实 API ↔ Mock 分流）/ `Agent` 循环
+- 数据流：用户输入 → Context → call_llm → tool_calls → execute_tool → 回填 Context → 答案
+- 测试边界表：离线（Mock + 打桩 urlopen，CI 运行）vs 集成（真实 API，仅本地、需 key、默认排除）
+- 设计决策：运行时零依赖；不自动加载 `.env`（显式 `source`）；CI 不配置 secrets
+- README「File Structure」与 CLAUDE.md Files 表链接到该文档
+
+- [ ] **Step 5: 校验 + Commit**
 
 ```bash
 bash scripts/check-markdown-links.sh
-git -C $W add $P/CLAUDE.md $P/README.md $P/docs/qa/test-plan.md
+git -C $W add $P/CLAUDE.md $P/README.md $P/docs/qa/test-plan.md $P/docs/architecture/ARCHITECTURE.md
 git -C $W commit -m "docs(llm-agent): document shared env and tests (#974)"
 ```
 
@@ -412,13 +419,22 @@ git -C $W commit -m "docs(llm-agent): document shared env and tests (#974)"
 OPENAI_MODEL=${LLM_MODEL}
 ```
 
-- [ ] **Step 2: `integration-test.sh` 报错提示改为**
+- [ ] **Step 2: `integration-test.sh` 缺 key 提示（当前约第 22–26 行）**
 
+原文：
 ```bash
-    echo "Create ai-lab/.env (shared) and link it:"
-    echo "  cp .env.example ../.env && ln -s ../.env .env"
+    echo "Create ai-testing-platform/.env with:"
+    echo "  OPENAI_API_KEY=sk-xxx"
+    echo "  OPENAI_BASE_URL=https://api.deepseek.com"
+    echo "  LLM_MODEL=deepseek-chat"
 ```
-（加载逻辑不变：`$PROJECT_DIR/.env` 软链接可直接 `source`。）
+改为（保留变量示例，只改位置说明）：
+```bash
+    echo "Create the shared ai-lab/.env and link it (see .env.example):"
+    echo "  cp .env.example ../.env && ln -s ../.env .env"
+    echo "  then set OPENAI_API_KEY / OPENAI_BASE_URL / LLM_MODEL in ai-lab/.env"
+```
+（加载逻辑不变：`$PROJECT_DIR/.env` 软链接可直接 `source`。**不改动真实的 `ai-lab/.env`**，它已含 `OPENAI_MODEL` 行。）
 
 - [ ] **Step 3: 验证脚本语法与 ai-testing-platform 不受影响**
 
@@ -442,13 +458,13 @@ git -C $W commit -m "docs(ai-lab): point ai-testing-platform to shared env (#974
 
 - [ ] **Step 1: 根 `CLAUDE.md`**
 
-- Projects 表 `llm-agent-tutorial` 行：`(31 tests)` → `(32 offline + 2 integration)`
+- Projects 表 `llm-agent-tutorial` 行（按文本定位，不按行号）：`(31 tests)` → `(32 offline + 2 integration)`
 - GitHub Actions 表在 `av-testing-ci.yml` 行后插入：
   `| \`llm-agent-tutorial-ci.yml\` | llm-agent-tutorial | LLM Agent Tutorial CI: ruff → offline unit tests (32), integration deselected, no secrets |`
 
 - [ ] **Step 2: 根 `README.md`**
 
-- 第 66 行项目表：`31 tests` → `32 offline + 2 integration tests`
+- 项目表 `llm-agent-tutorial` 行（当前第 84 行，按文本定位）：`zero-dependency; 31 tests` → `zero runtime dependency; 32 offline + 2 integration tests`
 - 工作流表 `av-testing-ci.yml` 行后插入：
   `| \`llm-agent-tutorial-ci.yml\` | llm-agent-tutorial | Push/PR | LLM Agent Tutorial CI: ruff → offline unit tests (32), no secrets |`
 
@@ -467,6 +483,35 @@ Expected: 均通过。
 git -C $W add CLAUDE.md README.md
 git -C $W commit -m "docs(repo): register llm-agent-tutorial CI (#974)"
 ```
+
+---
+
+### Task 8: Stage 4 验证（CI 等价环境）
+
+- [ ] **Step 1: Python 3.11 容器复现 CI（本机无 3.11，RSK-LAT-006/008）**
+
+```bash
+docker run --rm -v "$W/$P":/p -w /p python:3.11-slim bash -c \
+  'pip install -q -r requirements-dev.txt && ruff format --check mini_agent.py tests && ruff check . && python -m pytest -v'
+```
+Expected: ruff 通过；`32 passed, 2 deselected`。（本机容器被注入 HTTP_PROXY 时 pip 可能失败，参见 project_docker_proxy_injection；必要时 `-e HTTP_PROXY= -e HTTPS_PROXY=` 或使用国内镜像 `-i`。）
+
+- [ ] **Step 2: 本机全量**
+
+`python -m pytest`、`OPENAI_API_KEY=sk-fake python -m pytest`（LAT-06）、Task 3 Step 7 真实调用一次。
+
+- [ ] **Step 3: 仓库级检查**
+
+`actionlint`、`check-workflow-doc-sync.sh`、`check-markdown-links.sh`、`bash -n` + `shellcheck integration-test.sh`。
+
+### Stage 5：PR
+
+- [ ] **Step 1: PR 标题预检（PDEF-032）**
+
+```bash
+bash scripts/check-commit-guard.sh --title "feat(llm-agent): add dev deps, CI and real-LLM tests (#974)"   # 59 字符
+```
+- [ ] **Step 2:** `gh pr create`（squash 合并，标题即上）→ CI 绿灯 → 等待评审合并。
 
 ---
 
@@ -492,6 +537,8 @@ git -C $W commit -m "docs(repo): register llm-agent-tutorial CI (#974)"
 | LAT-03/04/05 | 3 |
 | LAT-06 | 2 |
 | LAT-07/08 | 1、4 |
+| LAT-13 | 4 |
+| LAT-14 | 5 |
 | LAT-09/12 | 5 |
 | LAT-10 | 6 |
 | LAT-11 | 7 |
@@ -504,3 +551,11 @@ git -C $W commit -m "docs(repo): register llm-agent-tutorial CI (#974)"
 | 1 | 建议：LAT-06 验收需全量假 key 运行 | Task 2 Step 4 增加 `OPENAI_API_KEY=sk-fake python -m pytest` |
 | 1 | 建议：工作目录与 `$P` 未定义 | 新增「工作目录约定」，git 统一 `git -C $W` |
 | 1 | 建议：read_file 断言易受措辞/大小写影响 | 增加工具结果断言 + `answer.lower()` |
+| 2（2026-12-05 完整复审，rebase 到 #1005 后） | 🔴 本机无 Python 3.11（3.15.2），原 Task 0 退回本机版本 = 从未在 CI 版本上验证 | 新增 Task 8 Step 1：Docker `python:3.11-slim` 复现；RSK-LAT-006 上调为 🟡 |
+| 2 | 🔴 ruff 版本漂移：pre-commit 钩子用根 venv ruff 0.15.6（实测不报 I001），CI 固定 0.17.6 → 本地钩子过、CI 红 | 新增 RSK-LAT-008；提交前用项目 venv 固定版本 ruff；Task 8 容器复核 |
+| 2 | 仓库已有复合 action `setup-python-project`（k8s / security / sid-iam 在用），计划重复写 setup-python + pip install | Task 4 两个 job 改用复合 action（`requirements-file: requirements-dev.txt`） |
+| 2 | 根 README 行号过期（第 66 行 → 现第 84 行）；「zero-dependency」需注明运行时 | Task 7 改为按文本定位，措辞改「zero runtime dependency」 |
+| 2 | `integration-test.sh` 实际原文与计划不符（4 行提示含变量示例） | Task 6 Step 2 写明原文 / 新文，保留变量提示 |
+| 2 | 新规则 PDEF-032：建 PR 前须预检标题 | 新增 Stage 5 步骤，标题 59 字符 |
+| 2 | Stage 2 评审决定：补简短 ARCHITECTURE.md；ruff job 与脚本提示纳入范围 | 新增 LAT-13（ruff job）、LAT-14（ARCHITECTURE.md，Task 5 Step 4）；脚本提示并入 LAT-10 |
+| 2 | 已核对仍成立：pytest 9.2.0 / ruff 0.17.6 为最新且与其他项目一致；`checkout@v7` 全仓统一；`load_config` / `Context.messages` / assistant `tool_calls` 结构与集成测试片段一致；commitlint 无 scope 白名单；main 上无 llm-agent-tutorial 改动 | — |
