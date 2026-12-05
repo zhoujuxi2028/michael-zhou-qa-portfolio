@@ -8,6 +8,7 @@
 #
 # 场景（等级 / 注入 / 期望失败的门禁）：
 #   waiver   B  豁免到期日改为过去           -> 1/5
+#   approver B  豁免批准角色改为测评方       -> 1/5（独立性：测评方不能批准豁免）
 #   static   B  已覆盖的行旁加常量窄化转换   -> 2/5（不影响覆盖率，故 3/5、4/5 必须通过）
 #   diff     B  加一条走不到的分支           -> 4/5（全局覆盖率仍 ≥ 95%，只有增量覆盖率能拦）
 #   coverage A  同上，等级 A 阈值 100%       -> 3/5 4/5
@@ -23,7 +24,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SRC="src/gateway_log.c"
 WAIVERS="baseline/waivers.txt"
 REGISTER="docs/qa/defects/register.md"
-ALL_SCENARIOS="waiver static diff coverage defect"
+ALL_SCENARIOS="waiver approver static diff coverage defect"
 SCENARIOS="$ALL_SCENARIOS"
 KEEP=0
 
@@ -111,7 +112,8 @@ PY
 
 inject() {
   case "$1" in
-    waiver) replace_once "$WAIVERS" "左移溢出 | Michael Zhou | 2027-06-30" "左移溢出 | Michael Zhou | 2020-01-01" ;;
+    waiver) replace_once "$WAIVERS" "左移溢出 | 研制方/演示代表 | 2027-06-30" "左移溢出 | 研制方/演示代表 | 2020-01-01" ;;
+    approver) replace_once "$WAIVERS" "左移溢出 | 研制方/演示代表 | 2027-06-30" "左移溢出 | 测评方/Michael Zhou | 2027-06-30" ;;
     static) insert_in_clamp "    char narrow = 300; /* 演练注入：常量窄化转换 */
     (void)narrow;
 " ;;
@@ -127,7 +129,7 @@ level_of() { [ "$1" = coverage ] && echo A || echo B; }
 
 expected_of() {
   case "$1" in
-    waiver) echo "1/5" ;;
+    waiver | approver) echo "1/5" ;;
     static) echo "2/5" ;;
     diff) echo "4/5" ;;
     coverage) echo "3/5 4/5" ;;
@@ -139,6 +141,7 @@ expected_of() {
 evidence_of() {
   case "$1" in
     waiver) echo "过期" ;;
+    approver) echo "测评方不能批准" ;;
     static) echo "-Wconstant-conversion" ;;
     diff | coverage) echo "未覆盖的新增行" ;;
     defect) echo "DEF-005" ;;

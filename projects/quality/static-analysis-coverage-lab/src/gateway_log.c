@@ -68,7 +68,7 @@ int gw_clamp_score(int score)
 
 unsigned gw_mask_bit(void)
 {
-    int bit = 1 << 31; /* D4：有符号左移溢出（MISRA-C 12.2 / CERT INT34-C） */
+    int bit = 1 << 31; /* D4：有符号左移溢出（MISRA C:2012 Rule 10.1 / CERT INT34-C） */
     return (unsigned)bit;
 }
 

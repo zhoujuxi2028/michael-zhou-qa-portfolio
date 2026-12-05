@@ -1,0 +1,53 @@
+{
+  "_comment": "工具规则 ID → 编码规则映射。唯一数据源：sarif.py 读取生成 SARIF 标签并校验完整性；docs/qa/rule-mapping.md 为人读版本，须与本文件一致。verified=false 表示条款号需对照标准原文核对；GJB 8114 一律待对照原文，不凭记忆填写。",
+  "rules": {
+    "-Wsign-compare": {
+      "defect": "DEF-001",
+      "title": "有符号 / 无符号比较",
+      "cwe": ["CWE-195"],
+      "cert": ["INT02-C"],
+      "misra": { "id": "Rule 10.4", "verified": true },
+      "gjb8114": "待对照标准原文"
+    },
+    "-Wliteral-conversion": {
+      "defect": "DEF-002",
+      "title": "浮点字面量隐式截断为整数",
+      "cwe": ["CWE-681"],
+      "cert": [],
+      "misra": { "id": "Rule 10.3", "verified": true },
+      "gjb8114": "待对照标准原文"
+    },
+    "-Wunused-variable": {
+      "defect": "DEF-003",
+      "title": "未使用变量",
+      "cwe": ["CWE-563"],
+      "cert": ["MSC12-C"],
+      "misra": { "id": "Rule 2.2", "verified": false },
+      "gjb8114": "待对照标准原文"
+    },
+    "unreadVariable": {
+      "defect": "DEF-003",
+      "title": "变量赋值后未被读取（cppcheck）",
+      "cwe": ["CWE-563"],
+      "cert": ["MSC12-C"],
+      "misra": { "id": "Rule 2.2", "verified": false },
+      "gjb8114": "待对照标准原文"
+    },
+    "-Wshift-sign-overflow": {
+      "defect": "DEF-004",
+      "title": "有符号左移溢出",
+      "cwe": ["CWE-190"],
+      "cert": ["INT34-C"],
+      "misra": { "id": "Rule 10.1", "verified": true },
+      "gjb8114": "待对照标准原文"
+    },
+    "shiftTooManyBitsSigned": {
+      "defect": "DEF-004",
+      "title": "有符号数移位进入符号位（cppcheck）",
+      "cwe": ["CWE-190"],
+      "cert": ["INT34-C"],
+      "misra": { "id": "Rule 10.1", "verified": true },
+      "gjb8114": "待对照标准原文"
+    }
+  }
+}

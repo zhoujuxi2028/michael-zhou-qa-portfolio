@@ -1,8 +1,10 @@
 # 误报 / 风险接受（豁免）记录
-# 格式：<文件> :: <规则 ID> :: <消息摘要> | <理由> | <批准人> | <到期日 YYYY-MM-DD>
+# 格式：<文件> :: <规则 ID> :: <消息摘要> | <理由> | <批准角色>/<批准人> | <到期日 YYYY-MM-DD>
 # 规则：
 #   - 四段缺一不可；理由必须说明"为什么可以接受"，不能写"已知"
 #   - 到期日必须晚于今天；到期未续期由 scripts/gate.sh 直接判失败
+#   - 批准角色必须在 quality-gates.json 的 waiverApproverRoles 内（研制方 / 评审组 / 委托方）；
+#     测评方只提出处理建议，不能批准豁免（独立性要求），gate.sh 门禁 1/5 校验
 #   - 每季度复核；误报与风险接受统一管理，来源记入 docs/qa/defects/register.md
-src/gateway_log.c :: -Wshift-sign-overflow :: signed shift result (0x80000000) sets the sign bit of the shift expression's type ('int') and becomes negative | DEF-004 演示保留：仅存在于演示代码，1<<31 的行为用于展示有符号左移溢出 | Michael Zhou | 2027-06-30
-src/gateway_log.c :: shiftTooManyBitsSigned :: Shifting signed 32-bit value by 31 bits is implementation-defined behaviour | DEF-004 的 cppcheck 重复检出，与上一条同源 | Michael Zhou | 2027-06-30
+src/gateway_log.c :: -Wshift-sign-overflow :: signed shift result (0x80000000) sets the sign bit of the shift expression's type ('int') and becomes negative | DEF-004 演示保留：仅存在于演示代码，1<<31 的行为用于展示有符号左移溢出 | 研制方/演示代表 | 2027-06-30
+src/gateway_log.c :: shiftTooManyBitsSigned :: Shifting signed 32-bit value by 31 bits is implementation-defined behaviour | DEF-004 的 cppcheck 重复检出，与上一条同源 | 研制方/演示代表 | 2027-06-30

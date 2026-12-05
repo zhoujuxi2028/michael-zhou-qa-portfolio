@@ -29,7 +29,7 @@ src/*.c ─► mutate.py（逐个变异 → 编译 → 跑 full 用例）─► 
 | `mutate.py` | `src/` | `mutation-report.md` | 3 类变异；等价变异体人工判定、不计分母 |
 | `sarif.py` | `findings-located.tsv` | `findings.sarif` | SARIF 2.1.0；URI 换算为相对仓库根（Code Scanning 才能跳转源码）；「未使用」类规则为 note |
 | `report.sh` | 产物 | 报告 `AUTO:facts` 区块 | `--check` 不一致即失败 |
-| `inject-defect.sh` | `src/`、豁免、台账 | 演练日志 | 5 个场景逐个注入 → 比对 gate「失败的门禁」集合 → 恢复 → PASS |
+| `inject-defect.sh` | `src/`、豁免、台账 | 演练日志 | 6 个场景逐个注入 → 比对 gate「失败的门禁」集合 → 恢复 → PASS |
 | `check-partial-gap.py` | partial 覆盖率 JSON | 退出码 | CI 与 verify-linux 共用，防两份逻辑漂移 |
 | `verify-linux.sh` | 仓库根 | `LOCAL LINUX VERIFY: PASS` | 本地镜像缓存工具链，复现 CI 的 8 步 |
 

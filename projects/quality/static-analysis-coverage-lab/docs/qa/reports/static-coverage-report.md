@@ -45,15 +45,19 @@
 
 ## 二、静态分析结果
 
-### 2.1 规则与缺陷的对应关系（方法对照，非条款引用）
+### 2.1 规则与缺陷的对应关系
 
-| 规则 | 缺陷类别 | 可对照的方法学 |
-|------|----------|----------------|
-| `-Wsign-compare` | 有符号/无符号混用 | MISRA-C 10.x 类型规则族、CERT INT02-C |
-| `-Wliteral-conversion` | 隐式窄化转换 | MISRA-C 10.3、CERT FLP34-C |
-| `-Wshift-sign-overflow` | 位移溢出（UB） | MISRA-C 12.2、CERT INT34-C |
-| `-Wunused-variable` | 死代码/无效声明 | MISRA-C 2.x |
-| （人工）`NULL` 未检查 | 空指针解引用 | CWE-476、CERT EXP34-C |
+完整映射（含 cppcheck 规则、核对状态与判断依据）见 [规则映射](../rule-mapping.md)，数据源 `baseline/rule-map.json`。
+
+| 规则 | 缺陷类别 | CWE | CERT C | MISRA C:2012 |
+|------|----------|-----|--------|--------------|
+| `-Wsign-compare` | 有符号/无符号混用 | CWE-195 | INT02-C | Rule 10.4 |
+| `-Wliteral-conversion` | 隐式窄化转换 | CWE-681 | 无直接对应 | Rule 10.3 |
+| `-Wshift-sign-overflow` | 有符号左移溢出 | CWE-190 | INT34-C | Rule 10.1 |
+| `-Wunused-variable` | 死代码/无效声明 | CWE-563 | MSC12-C | Rule 2.2（待核对） |
+| （人工）`NULL` 未检查 | 空指针解引用 | CWE-476 | EXP34-C | Rule 1.3（待核对） |
+
+> 2026-12-05 更正：`-Wshift-sign-overflow` 原对照 MISRA 12.2、`-Wliteral-conversion` 原对照 CERT FLP34-C，均不准确，理由见规则映射 §三。
 
 ### 2.2 结果
 
@@ -62,7 +66,7 @@
 | 处置 | 对象 | 说明 |
 |------|------|------|
 | 基线接受 | DEF-001 ~ DEF-003 | 评审通过，写入 `baseline/findings.baseline`，门禁不阻断 |
-| 风险接受 | DEF-004 | 写入 `baseline/waivers.txt`，必须写理由、批准人、到期日 |
+| 风险接受 | DEF-004 | 写入 `baseline/waivers.txt`，必须写理由、批准角色（非测评方）、到期日 |
 | 已修复 | DEF-005 | 人工审查发现，工具漏报；入口 NULL 校验 + TC-019 回归 |
 
 误报为 0：本次所有检出项都能定位到真实缺陷，因此没有"误报豁免"；DEF-004 属于风险接受，不是误报。
@@ -73,7 +77,7 @@
 |------|------|------|
 | 标识 | `文件 :: 规则ID :: 消息摘要`（去掉行列号与平台括号说明如 `aka 'unsigned long'`） | 行号漂移、macOS/Linux 类型别名差异都不误报；同规则新实例仍可识别 |
 | 准入 | 只有评审通过的问题才写入 `baseline/findings.baseline` | 基线是"已接受"，不是"已忽略" |
-| 豁免 | `baseline/waivers.txt` 必须写理由、批准人、日期 | 误报与风险接受可追溯 |
+| 豁免 | `baseline/waivers.txt` 必须写理由、批准角色（非测评方）、日期 | 误报与风险接受可追溯 |
 | 门禁 | 新增问题数 = 当前 − 基线 − 豁免，必须为 0 | 增量质量不倒退 |
 
 ### 2.4 跨工具一致性（同一缺陷的两份证据）

@@ -28,8 +28,14 @@
     "C": "一般业务代码：行/分支为主，MC-DC 作为参考",
     "D": "低风险或工具链代码：不要求 MC-DC",
     "diffCoverage": "增量覆盖率阈值：本次改动涉及的可执行行中，被覆盖的比例不低于该值",
-    "mutationScore": "变异杀伤率下限：等价变异体经人工判定后不计入分母"
+    "mutationScore": "变异杀伤率下限：等价变异体经人工判定后不计入分母",
+    "waiverApproverRoles": "豁免批准角色白名单：测评方只提出处理建议，不在名单内（独立性要求）"
   },
   "diffCoverage": 80,
-  "mutationScore": 90
+  "mutationScore": 90,
+  "waiverApproverRoles": [
+    "研制方",
+    "评审组",
+    "委托方"
+  ]
 }
