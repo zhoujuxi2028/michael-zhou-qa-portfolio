@@ -1,6 +1,6 @@
 # 需求追溯矩阵（项目内 RTM）
 
-> 需求来源：[QUAL 需求台账](../requirements/req-register.md)（QUAL-REQ-001~011）
+> 需求来源：[QUAL 需求台账](../requirements/req-register.md)（QUAL-REQ-001~014）
 > 用例来源：[用例索引](test-cases/README.md)（TC-001~021）
 > 维护规则：新增用例或需求时同步更新本表；证据列必须指向可复现的产物或命令。
 
@@ -19,6 +19,9 @@
 | QUAL-REQ-009 | 变异测试：用例集有效性 | 全量（29 个有效变异体，6 个等价）；TC-020~021 杀死 L80 存活变异体 | `python3 scripts/mutate.py` → `build/mutation-report.md` | ✅ |
 | QUAL-REQ-010 | SARIF 导出与工具链消费 | 全量 | `python3 scripts/sarif.py` → `build/findings.sarif`；CI `upload-sarif` | ✅ |
 | QUAL-REQ-011 | 缺陷处置门禁 | 缺陷台账 DEF-001~005 | `gate.sh` 门禁 5/5 → `build/defect-blockers.txt`；台账改 Open 实测 FAIL | ✅ |
+| QUAL-REQ-012 | 用例编号同步 TC-001~021 | — | README、`requirements.md`、本文件头部 | ✅ |
+| QUAL-REQ-013 | 缺陷分级与问题类别映射 | 缺陷台账 DEF-001~005 | [测试计划 §7.1 / §7.2](test-plan.md)；台账「测评级别」「问题类别」列；加列后 `gate.sh` PASS | ✅ |
+| QUAL-REQ-014 | DEF-005 归零报告 | TC-017、TC-019 | [缺陷台账 §二](defects/register.md)：复现命令 exit=139；公开接口指针入参排查表 | ✅ |
 
 ## 二、覆盖率缺口追溯（partial 模式）
 
@@ -34,7 +37,7 @@
 | 缺陷 | 关联用例 | 说明 |
 |------|----------|------|
 | DEF-001 ~ DEF-004 | 全量回归 | 基线接受或豁免，门禁不阻断 |
-| DEF-005 | TC-019 | 人工审查发现，已修复；TC-019 回归通过 |
+| DEF-005 | TC-019、TC-017 | 人工审查发现，已修复并归零；TC-019 回归通过，TC-017 覆盖同类排查中的 `out` 入参 |
 
 ## 四、变更日志
 
@@ -44,3 +47,4 @@
 | 2026-12-04 | 修复 | DEF-005 Fixed，新增 TC-019 追溯 |
 | 2026-12-04 | 新增 | QUAL-REQ-011 → 门禁 5/5 追溯 |
 | 2026-12-05 | 新增 | QUAL-REQ-009 → TC-020~021 追溯 |
+| 2026-12-05 | 新增 | QUAL-REQ-012~014 追溯；DEF-005 关联补 TC-017（举一反三） |

@@ -21,9 +21,8 @@
 | REQ ID | GitHub Issue | 标题摘要 | 类型 | 优先级 | 提出日期 | 状态 | AC 编写 | 关联测试用例 |
 |--------|--------------|----------|------|--------|----------|------|---------|-------------|
 | QUAL-REQ-011 | — | 缺陷处置门禁：台账存在未处置缺陷（如 Open 的 P1）即失败 | FR | P1 | 2026-12-04 | Verified | ✅ AC-17 | `scripts/lib/facts.py` `defect_blockers`、`gate.sh` 门禁 5/5 |
-| QUAL-REQ-012 | [#996](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/996) | README 用例编号同步：「交付物一览」「目录」由 TC-001~019 改为 TC-001~021 | DOC | P1 | 2026-12-05 | In Development | — | [PR #997](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/pull/997) |
-| QUAL-REQ-013 | [#996](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/996) | 缺陷分级与类别映射：P1~P3 对照 致命 / 严重 / 一般 / 建议，并标注问题类别（程序 / 文档 / 设计） | DOC | P1 | 2026-12-05 | Proposed | ⬜ | — |
-| QUAL-REQ-014 | [#996](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/996) | DEF-005 按归零五条重写：定位准确、机理清楚、问题复现、措施有效、举一反三 | DEMO | P1 | 2026-12-05 | Proposed | ⬜ | — |
+| QUAL-REQ-013 | [#996](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/996) | 缺陷分级与类别映射：P1~P3 对照 致命 / 严重 / 一般 / 建议，并标注问题类别（程序 / 文档 / 设计） | DOC | P1 | 2026-12-05 | Verified | ✅ AC-18 | 测试计划 §7.1 / §7.2；缺陷台账「测评级别」「问题类别」列 |
+| QUAL-REQ-014 | [#996](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/996) | DEF-005 按归零五条重写：定位准确、机理清楚、问题复现、措施有效、举一反三 | DEMO | P1 | 2026-12-05 | Verified | ✅ AC-19 | 缺陷台账 §二 归零报告；TC-017、TC-019 |
 | QUAL-REQ-015 | [#996](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/996) | 文档审查样例：自拟一页需求规格 + 审查单，刻意含 2~3 个问题（不可测 / 矛盾 / 接口缺字段）；不复刻任何机构模板 | DEMO | P1 | 2026-12-05 | Proposed | ⬜ | — |
 | QUAL-REQ-016 | [#996](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/996) | 规则映射：每条发现对照 CWE / CERT 编号；GJB 8114 列标"待对照标准原文"，不凭记忆填条款 | DOC | P2 | 2026-12-05 | Proposed | ⬜ | — |
 | QUAL-REQ-017 | [#996](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/996) | 豁免批准独立性：批准人为研制方 / 评审组角色，测评方只提处理建议；`gate.sh` 校验批准人非测评方 | FR | P2 | 2026-12-05 | Proposed | ⬜ | — |
@@ -32,11 +31,11 @@
 | QUAL-REQ-020 | [#996](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/996) | README 口径中性化："军工第三方测评"改为"安全关键软件测评"（待 PO 决定） | DOC | P3 | 2026-12-05 | Proposed | ⬜ | — |
 | QUAL-REQ-021 | [#996](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/996) | 多配置项 / 版本化回归基线（原 README「后续」P2 项，补登编号；建议 Deferred，待 PO 确认） | FR | P3 | 2026-12-05 | Proposed | ⬜ | — |
 
-> QUAL-REQ-012~021 源自 2026-12-05 项目评审建议，进入 Refined 前补 AC（从 AC-18 起编）。QUAL-REQ-015 与 §5「军工文档模板复刻」不冲突：样例为自拟内容，只演示审查方法。
+> QUAL-REQ-012~021 源自 2026-12-05 项目评审建议（载体 Issue #996），进入 Refined 前补 AC（AC-18 起编）。QUAL-REQ-012 已关闭，见 §4。QUAL-REQ-015 与 §5「军工文档模板复刻」不冲突：样例为自拟内容，只演示审查方法。
 
 > QUAL-REQ-001~010 已全部关闭，见 §4。QUAL-REQ-011 源自 DEF-005 复盘：退出准则第 5 条从"评审核对"升级为门禁自动执行。证据列见 [RTM](../qa/rtm.md)。
 
-**AC 摘要（完整版见 Issue #984）：**
+**AC 摘要（AC-1~17 完整版见 Issue #984；AC-18 起见 Issue #996）：**
 
 ```
 AC-1  bash scripts/gate.sh 退出码 0；行覆盖 ≥ 90%、MC/DC ≥ 75%
@@ -49,6 +48,8 @@ AC-14 增量覆盖率：相对 base 的改动可执行行覆盖 ≥ 80%；插入
 AC-15 变异杀伤率 ≥ 90%（等价变异体须写明理由且不计入分母）；当前 100%（23/23，6 个等价已判定）
 AC-16 SARIF 2.1.0 可解析，results 数等于 findings-located.tsv 行数；URI 相对仓库根可解析；CI 上传 Code Scanning
 AC-17 缺陷台账任一缺陷状态不属于 Fixed / Accepted / Risk Accepted 时 gate 判 FAIL；DEF-005 改回 Open、DEF-002 改为 Open 两种情况均实测 FAIL
+AC-18 测试计划写明 P0~P3 判定标准及与"致命 / 严重 / 一般 / 建议"的对照；台账每条缺陷标注测评级别与问题类别；加列后 gate 门禁 5/5 仍 PASS，DEF-005 改 Open 实测 FAIL
+AC-19 DEF-005 按归零五条逐条给出结论与证据；复现命令原样执行得 exit=139；举一反三列出全部公开接口指针入参的实测结果
 ```
 
 ## 3. 延期需求（Deferred）
@@ -73,6 +74,7 @@ AC-17 缺陷台账任一缺陷状态不属于 Fixed / Accepted / Risk Accepted �
 | QUAL-REQ-008 | 增量覆盖率：本次改动的可执行行覆盖不足即失败 | FR | P1 | 2026-12-03 | [#988](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/pull/988) |
 | QUAL-REQ-009 | 变异测试：等价变异体人工判定，杀伤率低于阈值即失败 | FR | P2 | 2026-12-03 | [#988](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/pull/988) |
 | QUAL-REQ-010 | SARIF 导出：结果可被 Code Scanning / IDE 消费 | FR | P2 | 2026-12-03 | [#988](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/pull/988) |
+| QUAL-REQ-012 | README 与相关文档用例编号同步：TC-001~019 → TC-001~021 | DOC | P1 | 2026-12-05 | [#997](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/pull/997) |
 | — | 根 README / CLAUDE.md 项目注册、`proj:quality` label 同步（原 §3 延期项） | DOC | P2 | 2026-12-03 | [#985](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/pull/985) |
 
 ## 5. 已废弃需求（Dropped）
@@ -96,3 +98,5 @@ AC-17 缺陷台账任一缺陷状态不属于 Fixed / Accepted / Risk Accepted �
 | 2026-12-04 | 新增 | 录入 QUAL-REQ-011（缺陷处置门禁，AC-17），源自 DEF-005 复盘 | Michael Zhou |
 | 2026-12-05 | 新增 | 录入 QUAL-REQ-012~021（项目评审建议：测评口径、文档审查样例、豁免独立性、演示脚本等），状态 Proposed，载体 Issue #996 | Michael Zhou |
 | 2026-12-05 | 状态 | QUAL-REQ-012 → In Development（PR #997） | Michael Zhou |
+| 2026-12-05 | 关闭 | QUAL-REQ-012 随 PR #997 合并，迁移至 §4 | Michael Zhou |
+| 2026-12-05 | 状态 | QUAL-REQ-013 / 014 → Verified（AC-18 / AC-19 本地实测通过） | Michael Zhou |
