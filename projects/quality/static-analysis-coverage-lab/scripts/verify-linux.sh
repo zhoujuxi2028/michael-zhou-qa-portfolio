@@ -41,7 +41,7 @@ command -v docker > /dev/null || {
 }
 
 if [ "$REBUILD" -eq 1 ] || ! docker image inspect "$IMAGE" > /dev/null 2>&1; then
-  echo "== 0/8 构建工具链镜像 ${IMAGE}（仅首次需要，下载数百 MB）"
+  echo "== 0/10 构建工具链镜像 ${IMAGE}（仅首次需要，下载数百 MB）"
   BUILD_ARGS=(--build-arg "LLVM_MAJOR=$LLVM_MAJOR" --build-arg "APT_MIRROR=$APT_MIRROR")
   if [ -n "$PROXY" ]; then
     BUILD_ARGS+=(--build-arg "HTTP_PROXY=$PROXY" --build-arg "HTTPS_PROXY=$PROXY")
@@ -49,7 +49,7 @@ if [ "$REBUILD" -eq 1 ] || ! docker image inspect "$IMAGE" > /dev/null 2>&1; the
   fi
   docker build -t "$IMAGE" -f "$ROOT/scripts/Dockerfile.verify" "${BUILD_ARGS[@]}" "$ROOT/scripts"
 else
-  echo "== 0/8 命中工具链镜像 ${IMAGE}（重建用 --rebuild）"
+  echo "== 0/10 命中工具链镜像 ${IMAGE}（重建用 --rebuild）"
 fi
 
 # 挂载仓库根而不是项目目录：增量覆盖率需要 .git（git diff / merge-base）
@@ -64,37 +64,44 @@ fi
 docker run "${DOCKER_ARGS[@]}" "$IMAGE" bash -c '
 set -euo pipefail
 
-echo "== 1/8 版本"
+echo "== 1/10 版本"
 clang --version | head -1
 llvm-cov --version | head -1
 cppcheck --version
 
-echo "== 2/8 静态分析"
+echo "== 2/10 静态分析"
 bash scripts/analyze.sh
 
-echo "== 3/8 覆盖率（full）与门禁（等级 ${LEVEL}，含增量覆盖率）"
+echo "== 3/10 覆盖率（full）与门禁（等级 ${LEVEL}，含增量覆盖率）"
 bash scripts/cover.sh full
 bash scripts/gate.sh --level "$LEVEL"
 
-echo "== 4/8 覆盖率缺口守护（partial）"
+echo "== 4/10 覆盖率缺口守护（partial）"
 bash scripts/cover.sh partial > /dev/null
 python3 scripts/check-partial-gap.py
 
-echo "== 5/8 变异测试（用例集有效性）"
+echo "== 5/10 变异测试（用例集有效性）"
 if [ "${WITH_MUTATION}" = "1" ]; then
   python3 scripts/mutate.py
 else
   echo "   跳过（加 --with-mutation 启用；CI 每次都会跑）"
 fi
 
-echo "== 6/8 SARIF 导出"
+echo "== 6/10 SARIF 导出"
 python3 scripts/sarif.py
 
-echo "== 7/8 报告一致性"
+echo "== 7/10 报告一致性"
 bash scripts/report.sh --check --level "$LEVEL"
 
-echo "== 8/8 门禁自测（6 个注入场景）"
+echo "== 8/10 门禁自测（6 个注入场景）"
 bash scripts/inject-defect.sh
+
+echo "== 9/10 单元测试（回归工具）"
+python3 -m unittest discover -s tests -p "test_*.py"
+
+echo "== 10/10 版本回归（当前构建 vs 最新发布基线）"
+bash scripts/cover.sh full > /dev/null
+python3 scripts/regress.py compare
 
 echo "== 汇总"
 echo

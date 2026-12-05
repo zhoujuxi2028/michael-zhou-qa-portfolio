@@ -86,15 +86,11 @@ def coverage(path):
 DISPOSED = {"Fixed", "Accepted", "Risk Accepted"}
 
 
-def defect_blockers(path):
-    """退出准则 5：读缺陷台账首张表，状态不在 DISPOSED 内的缺陷即阻断。
-
-    按表头定位「严重度」「状态」列，列顺序调整不影响解析。
-    返回 (缺陷总数, 阻断描述列表)。
-    """
+def read_defect_table(path):
+    """读缺陷台账首张表：返回 (表头, DEF- 行)；按表头定位列，列顺序调整不影响解析。"""
     p = pathlib.Path(path)
     if not p.exists():
-        return 0, [f"缺陷台账不存在：{p.name}"]
+        return None, []
     header = None
     rows = []
     for line in p.read_text(encoding="utf-8").splitlines():
@@ -107,6 +103,28 @@ def defect_blockers(path):
             header = cells
         elif cells[0].startswith("DEF-"):
             rows.append(cells)
+    return header, rows
+
+
+def defect_statuses(path):
+    """{缺陷 ID: 状态}，供版本回归比对缺陷复发。"""
+    header, rows = read_defect_table(path)
+    if not header or "状态" not in header:
+        return {}
+    idx = header.index("状态")
+    return {r[0]: r[idx] for r in rows}
+
+
+def defect_blockers(path):
+    """退出准则 5：读缺陷台账首张表，状态不在 DISPOSED 内的缺陷即阻断。
+
+    按表头定位「严重度」「状态」列，列顺序调整不影响解析。
+    返回 (缺陷总数, 阻断描述列表)。
+    """
+    p = pathlib.Path(path)
+    if not p.exists():
+        return 0, [f"缺陷台账不存在：{p.name}"]
+    header, rows = read_defect_table(p)
     if not header or "严重度" not in header or "状态" not in header:
         return 0, ["缺陷台账首张表缺少「严重度」或「状态」列"]
     sev_idx, status_idx = header.index("严重度"), header.index("状态")

@@ -1,0 +1,115 @@
+{
+  "configItem": "CI-01",
+  "version": "v1.0",
+  "date": "2026-12-05",
+  "commit": "a7baa28e",
+  "sourceDigest": "2b0f5841023e16fd7d1eb36c47b1c5e1893318aa528549385e5e9d8f7db2d1f3",
+  "toolchain": "Apple clang version 21.0.0 (clang-2100.1.1.101)",
+  "analyzers": [
+    "clang"
+  ],
+  "findings": [
+    "src/gateway_log.c :: -Wliteral-conversion :: implicit conversion from 'double' to 'int' changes value from 100.5 to 100",
+    "src/gateway_log.c :: -Wshift-sign-overflow :: signed shift result (0x80000000) sets the sign bit of the shift expression's type ('int') and becomes negative",
+    "src/gateway_log.c :: -Wsign-compare :: comparison of integers of different signs: 'int' and 'size_t'",
+    "src/gateway_log.c :: -Wunused-variable :: unused variable 'legacy_mode'"
+  ],
+  "coverage": {
+    "line": 100,
+    "branch": 100,
+    "mcdc": 100
+  },
+  "tests": {
+    "TC-001": {
+      "name": "severity CRI",
+      "result": "PASS"
+    },
+    "TC-002": {
+      "name": "severity WRN",
+      "result": "PASS"
+    },
+    "TC-003": {
+      "name": "severity INF",
+      "result": "PASS"
+    },
+    "TC-004": {
+      "name": "severity unknown",
+      "result": "PASS"
+    },
+    "TC-005": {
+      "name": "severity too short",
+      "result": "PASS"
+    },
+    "TC-006": {
+      "name": "severity loop hit",
+      "result": "PASS"
+    },
+    "TC-011": {
+      "name": "classify TTT",
+      "result": "PASS"
+    },
+    "TC-012": {
+      "name": "classify FTT",
+      "result": "PASS"
+    },
+    "TC-013": {
+      "name": "classify TFT",
+      "result": "PASS"
+    },
+    "TC-014": {
+      "name": "classify TTF",
+      "result": "PASS"
+    },
+    "TC-007": {
+      "name": "clamp middle",
+      "result": "PASS"
+    },
+    "TC-008": {
+      "name": "clamp low",
+      "result": "PASS"
+    },
+    "TC-009": {
+      "name": "clamp high",
+      "result": "PASS"
+    },
+    "TC-010": {
+      "name": "mask bit",
+      "result": "PASS"
+    },
+    "TC-015": {
+      "name": "risk score",
+      "result": "PASS"
+    },
+    "TC-016": {
+      "name": "risk score value",
+      "result": "PASS"
+    },
+    "TC-017": {
+      "name": "risk score null out",
+      "result": "PASS"
+    },
+    "TC-018": {
+      "name": "risk score bad line",
+      "result": "PASS"
+    },
+    "TC-019": {
+      "name": "severity null line",
+      "result": "PASS"
+    },
+    "TC-020": {
+      "name": "risk score unknown prefix",
+      "result": "PASS"
+    },
+    "TC-021": {
+      "name": "risk score unknown value",
+      "result": "PASS"
+    }
+  },
+  "defects": {
+    "DEF-001": "Accepted",
+    "DEF-002": "Accepted",
+    "DEF-003": "Accepted",
+    "DEF-004": "Risk Accepted",
+    "DEF-005": "Fixed"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "_comment": "配置项清单：版本化回归基线按配置项存快照（releases/<id>/<version>.json）。当前只有一个配置项，结构支持扩展。",
+  "configItems": [
+    {
+      "id": "CI-01",
+      "name": "网关日志模块",
+      "sources": ["src/gateway_log.c", "src/gateway_log.h"],
+      "driver": "tests/driver.c",
+      "testBinary": "build/gw_test",
+      "coverageReport": "build/coverage-full-report.json",
+      "findings": "build/findings.txt",
+      "defectRegister": "docs/qa/defects/register.md"
+    }
+  ]
+}
