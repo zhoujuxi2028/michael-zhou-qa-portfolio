@@ -1,6 +1,6 @@
 # 需求追溯矩阵（项目内 RTM）
 
-> 需求来源：[QUAL 需求台账](../requirements/req-register.md)（QUAL-REQ-001~018）
+> 需求来源：[QUAL 需求台账](../requirements/req-register.md)（QUAL-REQ-001~021）
 > 用例来源：[用例索引](test-cases/README.md)（TC-001~021）
 > 维护规则：新增用例或需求时同步更新本表；证据列必须指向可复现的产物或命令。
 
@@ -26,6 +26,9 @@
 | QUAL-REQ-016 | 规则映射 | 全部工具规则（clang 4 + cppcheck 2）+ DEF-005 | `python3 scripts/sarif.py`：规则带 CWE 标签；删文档 CWE 实测退出码 2；[规则映射](rule-mapping.md) | ✅ |
 | QUAL-REQ-017 | 豁免批准独立性 | inject-defect 场景 approver | `bash scripts/inject-defect.sh --scenario approver` → 门禁 1/5 FAIL，命中「测评方不能批准」；[TDD 记录](../tdd.md) | ✅ |
 | QUAL-REQ-018 | 演示脚本 | ①~⑤ 环节命令 | [演示脚本](../demo-script.md)：命令逐条实测 | ✅ |
+| QUAL-REQ-019 | 汇编视角 MC/DC | TC-011~014 | `bash scripts/asm-view.sh [--opt O2] [--target aarch64-linux-gnu]`；[说明](mcdc-assembly.md) | ✅ |
+| QUAL-REQ-020 | 说法中性化 | — | README、需求说明、测试计划、报告 | ✅ |
+| QUAL-REQ-021 | 版本化回归基线 | TC-001~021（逐条比对） | `python3 scripts/regress.py compare`；`tests/test_regress.py` 13 条；[说明](regression-baseline.md) | ✅ |
 
 ## 二、覆盖率缺口追溯（partial 模式）
 
@@ -54,3 +57,4 @@
 | 2026-12-05 | 新增 | QUAL-REQ-012~014 追溯；DEF-005 关联补 TC-017（举一反三） |
 | 2026-12-05 | 新增 | QUAL-REQ-015 → 文档审查记录追溯 |
 | 2026-12-05 | 新增 | QUAL-REQ-016~018 追溯 |
+| 2026-12-05 | 新增 | QUAL-REQ-019~021 追溯 |

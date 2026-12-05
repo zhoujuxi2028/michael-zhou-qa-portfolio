@@ -9,7 +9,7 @@
 | 规则集 | 编译器 12 项严格告警 + cppcheck `warning,style,portability` |
 | 结论 | 见下方「事实」区块（由构建产物自动生成，非手写） |
 
-> **边界声明**：本报告是等价工具链演练（clang/llvm-cov），不是 Testbed（LDRA）或 Klocwork 的实操记录，也不是军工测评交付物。标准条款仅作方法对照，不引用原文。
+> **边界声明**：本报告是等价工具链演练（clang/llvm-cov），不是 Testbed（LDRA）或 Klocwork 的实操记录，也不是第三方测评交付物。标准条款仅作方法对照，不引用原文。
 
 ## 事实（自动生成）
 
@@ -150,7 +150,7 @@
 
 ## 六、限制
 
-1. 单模块、单语言，未覆盖多配置项、多版本并行与回归基线管理。
+1. 单模块、单语言；版本回归基线已建立（见 [版本回归基线](../regression-baseline.md)），但只有一个配置项。
 2. 本地已验证 Linux（Ubuntu 24.04 + clang 18.1.3）链路；GitHub Actions 首跑随 PR 确认。
 3. cppcheck 已在 Linux 环境执行；macOS 本机无 cppcheck，基线按两套规则的并集维护（见 `baseline/findings.baseline` 头部）。
 4. 覆盖率阈值按等级分级（A/B/C/D），示例值不可直接作为交付标准。

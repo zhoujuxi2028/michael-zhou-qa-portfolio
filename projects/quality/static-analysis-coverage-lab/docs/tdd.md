@@ -33,3 +33,24 @@
 | 1. 校验先行 | `python3 scripts/sarif.py`（已有 `rule-map.json`，未写 `rule-mapping.md`） | **FAIL**：退出码 2，6 条"缺少规则" |
 | 2. 补文档 | `python3 scripts/sarif.py` | **PASS**：4 条规则全部带 CWE 标签 |
 | 3. 反向 | 删除文档中 `CWE-195` 后重跑 | **FAIL**（符合预期）：退出码 2，「缺少 CWE-195」 |
+
+## QUAL-REQ-021 版本化回归基线（2026-12-05）
+
+| 步骤 | 提交 | 命令 | 结果 |
+|------|------|------|------|
+| 1. 测试 | `17d61eed` | `python3 -m unittest discover -s tests -p 'test_*.py'` | **FAIL**：`regress` 模块不存在（ImportError） |
+| 2. 实现 | `c4c63c05` | 同上 | **PASS**：13 / 13 |
+| 3. 端到端反向 | 未提交（改后还原） | `CRI` 返回值 5 → 4，`cover.sh full` + `regress.py compare` | **FAIL**（符合预期）：`TC-001（severity CRI）PASS → FAIL` |
+
+### 用例覆盖的判定
+
+| 判定 | 用例 |
+|------|------|
+| 无变化不报回归 | `test_identical_has_no_regression` |
+| 用例 PASS → FAIL / 缺失 | `test_test_pass_to_fail_is_regression`、`test_missing_test_is_regression` |
+| 覆盖率下降 | `test_coverage_drop_is_regression` |
+| 新增 / 消除静态问题 | `test_new_finding_is_regression`、`test_removed_finding_is_improvement` |
+| 分析器不一致只比共同规则 | `test_analyzer_mismatch_only_compares_common_rules` |
+| 缺陷复发 / 修复 | `test_fixed_defect_reopened_is_regression`、`test_defect_fixed_is_improvement` |
+| 配置项不一致拒绝比对 | `test_different_config_item_is_rejected` |
+| 运行输出解析 | `test_parse_test_results_*`（2 条） |

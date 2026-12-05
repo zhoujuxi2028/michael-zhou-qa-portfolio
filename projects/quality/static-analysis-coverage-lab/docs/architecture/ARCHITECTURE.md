@@ -27,6 +27,8 @@ src/*.c ─► mutate.py（逐个变异 → 编译 → 跑 full 用例）─► 
 | `gate.sh` | facts + `quality-gates.json` | 退出码 0/1/2 | 1 豁免治理 → 2 新增静态问题 → 3 覆盖率 → 4 增量 → 5 缺陷处置；任一失败退出 1 |
 | `diff-cover.py` | `git diff` + lcov | `diff-coverage.{txt,json}` | 改动行 ∩ 可执行行；无改动 = 不判定 |
 | `mutate.py` | `src/` | `mutation-report.md` | 3 类变异；等价变异体人工判定、不计分母 |
+| `regress.py` | 用例程序输出、覆盖率、findings、缺陷台账 | `releases/<配置项>/<版本>.json`、`regression-report.md` | 快照与比对；用例失败 / 覆盖率下降 / 新增问题 / 缺陷复发即回归 |
+| `asm-view.sh` | `src/gateway_log.c` | 汇编（stdout） | 只编译 `gw_classify`，统计条件跳转数 |
 | `sarif.py` | `findings-located.tsv` | `findings.sarif` | SARIF 2.1.0；URI 换算为相对仓库根（Code Scanning 才能跳转源码）；「未使用」类规则为 note |
 | `report.sh` | 产物 | 报告 `AUTO:facts` 区块 | `--check` 不一致即失败 |
 | `inject-defect.sh` | `src/`、豁免、台账 | 演练日志 | 6 个场景逐个注入 → 比对 gate「失败的门禁」集合 → 恢复 → PASS |
@@ -50,5 +52,5 @@ src/*.c ─► mutate.py（逐个变异 → 编译 → 跑 full 用例）─► 
 
 ## 4. 边界
 
-- 单模块、单语言；不含多版本回归基线（P2 待办）
+- 单模块、单语言；版本回归基线只有一个配置项（CI-01）
 - 等价工具链演练，**不代表** Testbed（LDRA）/ Klocwork 实操
