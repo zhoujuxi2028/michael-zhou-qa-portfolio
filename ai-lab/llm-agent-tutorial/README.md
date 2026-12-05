@@ -1,13 +1,13 @@
 # LLM Agent Tutorial | 最小 LLM Agent 工程教程
 
-A single-file, zero-dependency Python tutorial that demonstrates the core
+A single-file Python tutorial (zero runtime dependencies) that demonstrates the core
 engineering methodology for building LLM agents — **Prompt / Context / Harness / Loop**
 (四件套) — plus multi-tool dispatch, self-reflection, and native function-calling.
 
-单文件、零依赖的 Python 教程，展示 LLM agent 工程的核心方法论 **Prompt / Context / Harness / Loop**，
+单文件、运行时零依赖的 Python 教程，展示 LLM agent 工程的核心方法论 **Prompt / Context / Harness / Loop**，
 以及多工具分发、自我反思和原生 function-calling。
 
-> **Tech Stack:** Python 3.10+, 标准库 only | **Dependencies:** 无第三方依赖
+> **Tech Stack:** Python 3.10+, 标准库 only | **Dependencies:** 运行时无第三方依赖（测试依赖见 `requirements-dev.txt`）
 
 ---
 
@@ -50,12 +50,40 @@ python3 mini_agent.py --api-key sk-xxx --base-url https://api.deepseek.com/v1 --
 
 环境变量亦可：`OPENAI_API_KEY` / `OPENAI_BASE_URL` / `OPENAI_MODEL`。
 
+## Shared Config | 共享配置
+
+`ai-lab/.env` 是 ai-lab 下 AI 项目共用的配置（不入库）；`ai-testing-platform/.env` 是指向它的软链接。本项目**不会自动加载** `.env`，需显式 `source`：
+
+```bash
+set -a; source ../.env; set +a
+python3 mini_agent.py
+```
+
+| 变量 | 说明 |
+|------|------|
+| `OPENAI_API_KEY` | API key；为空时自动使用 Mock |
+| `OPENAI_BASE_URL` | OpenAI 兼容接口地址 |
+| `OPENAI_MODEL` | 模型名；共享文件中写作 `OPENAI_MODEL=${LLM_MODEL}`，依赖 shell 展开，仅支持 `source` |
+
+## Tests | 测试
+
+```bash
+python3 -m venv venv && source venv/bin/activate && pip install -r requirements-dev.txt
+python -m pytest                                          # 离线 32 个（Mock / 打桩），不联网
+set -a; source ../.env; set +a; python -m pytest -m integration   # 真实 LLM 2 个，无 key 自动 skip
+```
+
+CI：`LLM Agent Tutorial CI`（ruff + 离线单测，不使用 secrets）。测试策略见 [test-plan](docs/qa/test-plan.md)。
+
 ## File Structure | 文件结构
 
 ```
 llm-agent-tutorial/
-├── mini_agent.py   # 教程主体（四件套 + 多工具 + 反思 + function-calling）
-├── data.txt        # read_file 工具的示例数据
+├── mini_agent.py          # 教程主体（四件套 + 多工具 + 反思 + function-calling），运行时零第三方依赖
+├── data.txt               # read_file 工具的示例数据
+├── requirements-dev.txt   # 测试 / 开发依赖（pytest、ruff）
+├── tests/                 # 离线单测 + 真实 LLM 集成测试
+├── docs/                  # 架构（ARCHITECTURE.md）、测试计划、需求 / 风险 / 实施计划
 └── README.md
 ```
 
