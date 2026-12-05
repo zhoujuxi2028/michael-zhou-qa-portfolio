@@ -72,7 +72,7 @@ lint-staged → bash scripts/lint-staged-ruff.sh <files...>
 | `package.json` | `*.py` 改为调用脚本 |
 | `.husky/pre-commit` | 注释同步 |
 | `.github/workflows/repo-meta-ci.yml` | bats 步骤增加新测试文件 |
-| `CLAUDE.md`、`defect-register.md` | 钩子说明；登记 PDEF-033 |
+| `docs/process/git-hooks.md`、`AGENTS.md`、`defect-register.md` | 钩子说明（实施时确认钩子文档在这两处，CLAUDE.md 无相关段落）；登记 PDEF-033 |
 
 ## 4. 任务
 
@@ -81,7 +81,7 @@ lint-staged → bash scripts/lint-staged-ruff.sh <files...>
 | 0 | 本计划文档 | `docs(repo): plan per-project ruff in pre-commit (#1010)` |
 | 1 | 先写 bats 测试（失败），再写脚本让测试通过 | `fix(repo): run ruff per project in pre-commit (#1010)` |
 | 2 | 接入 package.json / husky 注释 / repo-meta-ci | `ci(repo): wire per-project ruff hook and bats (#1010)` |
-| 3 | 文档：CLAUDE.md、登记 PDEF-033 | `docs(repo): record PDEF-033 hook ruff drift (#1010)` |
+| 3 | 文档：git-hooks.md / AGENTS.md、登记 PDEF-033 | `docs(repo): record PDEF-033 hook ruff drift (#1010)` |
 
 ## 5. 风险
 

@@ -83,6 +83,7 @@
 | PDEF-030 | [#972](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/972) | QUALITY-METRICS 的历史数据被标记为当前状态，维护频率声明无对应自动化（OPT-055） | 仓库级 / 质量指标文档 | P2 | 2026-12-01 | 标注为截至 2026-05-25 的历史快照并撤销每周刷新声明；自动化另列 OPT-056 / #976 | PR #973 `663c8a24` + Batch E 收口 PR |
 | PDEF-031 | [#981](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/981) | Copilot 平台自动 commit（`Initial plan` 等）使 PR #979 `Commit Guard` 报红；PR #980 docs-only 跳过校验，`Initial plan (#980)` 进入 main；PDEF-019 同模式第四次 | 仓库级 / CI + 仓库设置 | P2 | 2026-12-03 | Commit Guard 改校验 PR 标题（copilot/* 跳过逐 commit）、移除 paths-ignore；仓库仅允许 squash 且标题取 PR 标题 | Issue #981 / [RCA](../postmortems/RCA-2026-12-03-PDEF-031-copilot-platform-commits.md) |
 | PDEF-032 | [#1001](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/1001) | PR #1000 标题长度 73 > 72，`Commit Guard` 报红；本地 `check-commit-guard.sh` 只校验 commit，`gh pr create` 无预检；改标题后 rerun 旧 run 沿用旧标题再次失败；同模式第五次 | 仓库级 / CI + 流程 | P2 | 2026-12-05 | `check-commit-guard.sh --title` + bats 7 条（repo-meta-ci 运行）；CLAUDE.md / checklist 规定开 PR 与改标题前预检、改标题后不 rerun 旧 run | Issue #1001 / [RCA](../postmortems/RCA-2026-12-05-PDEF-032-pr-title-length.md) |
+| PDEF-033 | [#1010](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/1010) | pre-commit `*.py` 钩子在仓库根用根 venv ruff 0.15.6，项目 CI 用固定 0.17.6：默认规则不含 `I001` 漏检（#974 复现）；根目录运行还会误判第一方模块 | 仓库级 / 本地钩子 | P3 | 2026-12-05 | `scripts/lint-staged-ruff.sh`：按项目 venv ruff 在项目目录检查，无项目 ruff 时保持原行为；版本与 `ruff==` 不一致时警告；bats 13 条（repo-meta-ci 运行） | Issue #1010 / [计划](../../design/plans/2026-12-05-issue-1010-precommit-ruff.md) |
 
 ---
 
@@ -124,6 +125,7 @@
 
 | 日期 | 变更内容 | 操作人 |
 |------|----------|--------|
+| 2026-12-05 | 登记 PDEF-033（Issue #1010）：pre-commit ruff 与项目固定版本漂移；新增 `lint-staged-ruff.sh` 按项目检查 + bats 用例 | QA |
 | 2026-12-05 | 登记 PDEF-032（Issue #1001）：PR #1000 标题超长；新增 `check-commit-guard.sh --title` + bats 用例 + repo-meta-ci 自测；更新模式追踪为 5 次 | QA |
 | 2026-12-03 | 登记并关闭 PDEF-031（Issue #981）：Commit Guard 改校验 PR 标题、移除 paths-ignore，仓库仅允许 squash merge；更新 Copilot commit 模式追踪 | QA |
 | 2026-12-02 | 核对 #973 修复并关闭 PDEF-027~030；PDEF-028 补改 Playwright README / DESIGN §7.1；Batch E 收口 | QA |
