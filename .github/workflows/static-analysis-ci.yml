@@ -7,7 +7,8 @@ name: Static Analysis & Coverage Lab CI
 on:
   workflow_dispatch:
   push:
-    branches: [main, "feat/*", "chore/*", "test/*", "feature/*"]
+    # fix/* 与 docs/* 由 pull_request 触发覆盖，不再重复挂 push（避免同一提交跑两次）
+    branches: [main, "feature/*", "chore/*", "test/*"]
     paths:
       - "projects/quality/static-analysis-coverage-lab/**"
       - ".github/workflows/static-analysis-ci.yml"
@@ -44,6 +45,7 @@ jobs:
           fetch-depth: 0
 
       - name: Install pinned toolchain
+        id: toolchain
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
@@ -70,14 +72,26 @@ jobs:
             || git fetch --no-tags origin "+refs/heads/${DIFF_BASE#origin/}:refs/remotes/${DIFF_BASE}"
           bash scripts/gate.sh --level B
 
+      # 门禁自测：5 个场景各注入一次，断言「恰好是预期的门禁失败」，再恢复复验
+      # 依赖门禁先 PASS（复验要求 PASS），故不加 !cancelled()
+      - name: Gate self-test (defect injection)
+        env:
+          DIFF_BASE: origin/${{ github.base_ref || 'main' }}
+        run: bash scripts/inject-defect.sh
+
+      # 以下检查互相独立：前一步失败也继续跑，一次运行暴露全部问题（任一失败 job 仍为红）
       # 用例集有效性：注入小错误，看用例集能不能抓住（等价变异体已人工判定）
       - name: Mutation testing
+        if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
         run: python3 scripts/mutate.py
 
       # 静态结果导出为 SARIF，供 Code Scanning 在 PR 里内联标注
       - name: SARIF export
+        if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
         run: python3 scripts/sarif.py
 
+      # continue-on-error：上传失败（如 fork PR 无 security-events 写权限）不应否定门禁结论；
+      # 判定由 gate.sh 负责，Code Scanning 只负责展示
       - name: Upload SARIF
         if: always()
         continue-on-error: true
@@ -88,32 +102,13 @@ jobs:
 
       # AC-3：partial 用例集必须出现可解释缺口，防止「覆盖率永远是 100%」的自欺
       - name: Coverage gap guard (partial)
+        if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
         run: |
           bash scripts/cover.sh partial
-          python3 - <<'PY'
-          import json
-          import sys
-
-          with open("build/coverage-partial-report.json", encoding="utf-8") as f:
-              data = json.load(f)
-
-          summary = None
-          for entry in data.get("data", []):
-              for item in entry.get("files", []):
-                  if item.get("filename", "").endswith("src/gateway_log.c"):
-                      summary = item["summary"]
-          if summary is None:
-              sys.exit("未找到 src/gateway_log.c 的覆盖率数据")
-
-          line = summary.get("lines", {}).get("percent", 0.0)
-          mcdc = summary.get("mcdc", {}).get("percent", 0.0)
-          print(f"partial: line={line:.2f}% mcdc={mcdc:.2f}%")
-
-          if not (line < 90 and mcdc < 75):
-              sys.exit("partial 模式未出现预期缺口，用例集可能被意外补全")
-          PY
+          python3 scripts/check-partial-gap.py
 
       - name: Report drift check
+        if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
         run: bash scripts/report.sh --check --level B
 
       - name: Upload reports

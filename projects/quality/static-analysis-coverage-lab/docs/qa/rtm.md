@@ -8,7 +8,7 @@
 
 | 需求 ID | 需求摘要 | 关联用例 | 证据（产物 / 命令） | 状态 |
 |---------|----------|----------|---------------------|:----:|
-| QUAL-REQ-001 | 静态分析闭环：规则集 → 基线 → 新增拦截 → 误报/风险豁免 | TC-001~021（全量回归） | `bash scripts/analyze.sh` → `build/findings.txt`；`bash scripts/inject-defect.sh` 验证拦截 | ✅ |
+| QUAL-REQ-001 | 静态分析闭环：规则集 → 基线 → 新增拦截 → 误报/风险豁免 | TC-001~021（全量回归） | `bash scripts/analyze.sh` → `build/findings.txt`；`bash scripts/inject-defect.sh` 5 场景门禁自测 | ✅ |
 | QUAL-REQ-002 | 结构覆盖率可量化：语句 / 分支 / MC-DC | TC-001~014（功能与 MC-DC） | `bash scripts/cover.sh full` → `build/coverage-full-report.json` | ✅ |
 | QUAL-REQ-003 | 质量门禁：新增 = 0 且覆盖率达标 | 全量 + partial 对照 | `bash scripts/gate.sh --level B`；`build/new-findings.txt` | ✅ |
 | QUAL-REQ-004 | 报告与口径：缺陷定级、未覆盖分析、豁免理由、工具边界 | 报告引用 TC 与台账 | `bash scripts/report.sh --check`；[报告](reports/static-coverage-report.md) | ✅ |

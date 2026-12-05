@@ -69,6 +69,7 @@ if [ "$WAIVER_ERRORS" -gt 0 ]; then
   sed 's/^/  ✗ /' "$ROOT/build/waiver-errors.txt"
   echo "  - 豁免清单不可信，跳过门禁 2~5"
   echo
+  echo "失败的门禁：1/5"
   echo "GATE FAIL（等级 ${LEVEL}）"
   exit 1
 fi
@@ -127,6 +128,14 @@ if [ "$STATIC_FAIL" -eq 0 ] && [ "$COVER_FAIL" -eq 0 ] && [ "$DIFF_FAIL" -eq 0 ]
   exit 0
 fi
 
+# 机器可读的失败汇总：inject-defect.sh 据此断言「恰好是预期的门禁失败」
+FAILED=""
+[ "$STATIC_FAIL" -eq 1 ] && FAILED="$FAILED 2/5"
+[ "$COVER_FAIL" -eq 1 ] && FAILED="$FAILED 3/5"
+[ "$DIFF_FAIL" -eq 1 ] && FAILED="$FAILED 4/5"
+[ "$DEFECT_FAIL" -eq 1 ] && FAILED="$FAILED 5/5"
+
 echo
+echo "失败的门禁：${FAILED# }"
 echo "GATE FAIL（等级 ${LEVEL}）"
 exit 1

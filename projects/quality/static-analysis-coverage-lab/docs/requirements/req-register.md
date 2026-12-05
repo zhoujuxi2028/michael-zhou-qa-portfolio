@@ -30,7 +30,7 @@
 AC-1  bash scripts/gate.sh 退出码 0；行覆盖 ≥ 90%、MC/DC ≥ 75%
 AC-2  full 用例集：行 100%、分支 100%、MC/DC 100%
 AC-3  partial 用例集：行 < 90%、MC/DC 0%，缺口可逐项解释为「用例缺失」
-AC-4  引入新静态缺陷后 gate 报新增并 FAIL；修复后恢复 PASS
+AC-4  引入新静态缺陷后 gate 报新增并 FAIL；修复后恢复 PASS；inject-defect.sh 5 个场景各自只触发预期门禁（CI 每次运行）
 AC-5  报告含定级/处置/未覆盖分析/豁免理由/工具映射/边界声明
 AC-6  README 与报告显式声明「等价工具链演练，非 Testbed/Klocwork 实操」
 AC-14 增量覆盖率：相对 base 的改动可执行行覆盖 ≥ 80%；插入 4 行未调用探针后 gate 判 FAIL

@@ -23,7 +23,7 @@ bash scripts/gate.sh                       # 门禁（默认 B 级）
 bash scripts/gate.sh --level A             # 按 A 级判定（100% / 100% / 100%）
 bash scripts/report.sh                     # 重写报告事实区块
 bash scripts/report.sh --check             # 校验报告与产物一致（CI 用）
-bash scripts/inject-defect.sh              # 缺陷注入演练：注入 → 拦截 → 恢复
+bash scripts/inject-defect.sh              # 门禁自测：5 个注入场景，断言恰好是预期门禁失败 → 恢复
 python3 scripts/diff-cover.py              # 增量覆盖率：只判定本次改动的可执行行
 python3 scripts/mutate.py                  # 变异测试：验证用例集抓不抓得住注入的错误
 python3 scripts/sarif.py                   # 导出 SARIF（Code Scanning / IDE 可消费）
@@ -41,7 +41,7 @@ bash scripts/verify-linux.sh --rebuild      # 强制重建工具链镜像
 HTTP_PROXY=http://<proxy-ip>:7890 bash scripts/verify-linux.sh
 ```
 
-在 Ubuntu 24.04 容器里按 7 步跑：版本 → 静态分析 → full 覆盖率 + 门禁（含增量覆盖率）→ partial 缺口守护 → 变异测试（可选）→ SARIF 导出 → 报告一致性，输出 `LOCAL LINUX VERIFY: PASS`。
+在 Ubuntu 24.04 容器里按 8 步跑：版本 → 静态分析 → full 覆盖率 + 门禁（含增量覆盖率）→ partial 缺口守护 → 变异测试（可选）→ SARIF 导出 → 报告一致性 → 门禁自测，输出 `LOCAL LINUX VERIFY: PASS`。
 
 工具链（clang/llvm 18 + cppcheck）装在本地镜像 `static-analysis-coverage-lab:verify-llvm18` 里（见 `scripts/Dockerfile.verify`），**只在首次构建时下载**；改了 Dockerfile、`LLVM_MAJOR` 或 `APT_MIRROR` 后用 `--rebuild` 重建。
 
@@ -73,7 +73,7 @@ HTTP_PROXY=http://<proxy-ip>:7890 bash scripts/verify-linux.sh
 | 行覆盖 / MC-DC（partial，7 条用例） | 62.71% / 0% |
 | 门禁 | 默认 B 级 PASS；A 级 PASS；A 级 + partial 产物实测 FAIL |
 | 报告一致性 | `scripts/report.sh --check` 通过，篡改数字即报红 |
-| 演练 | `scripts/inject-defect.sh` 一条命令完成"注入 → 拦截 → 恢复" |
+| 门禁自测 | `scripts/inject-defect.sh`：豁免过期 / 静态告警 / 增量覆盖 / 全局覆盖 / 台账 Open 5 个场景，各自断言**恰好**是预期门禁失败（多一道少一道都算失败），CI 每次运行 |
 | 跨平台 | macOS（clang 21）+ Ubuntu 24.04（clang 18.1.3 / cppcheck 2.13）结论一致 |
 
 完整分析见 [静态分析与结构覆盖率报告](docs/qa/reports/static-coverage-report.md)；计划与用例见 [测试计划](docs/qa/test-plan.md)、[用例索引](docs/qa/test-cases/README.md)；缺陷与追溯见 [缺陷台账](docs/qa/defects/register.md)、[RTM](docs/qa/rtm.md)。

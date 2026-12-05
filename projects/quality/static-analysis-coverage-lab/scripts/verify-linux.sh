@@ -41,7 +41,7 @@ command -v docker > /dev/null || {
 }
 
 if [ "$REBUILD" -eq 1 ] || ! docker image inspect "$IMAGE" > /dev/null 2>&1; then
-  echo "== 0/7 构建工具链镜像 ${IMAGE}（仅首次需要，下载数百 MB）"
+  echo "== 0/8 构建工具链镜像 ${IMAGE}（仅首次需要，下载数百 MB）"
   BUILD_ARGS=(--build-arg "LLVM_MAJOR=$LLVM_MAJOR" --build-arg "APT_MIRROR=$APT_MIRROR")
   if [ -n "$PROXY" ]; then
     BUILD_ARGS+=(--build-arg "HTTP_PROXY=$PROXY" --build-arg "HTTPS_PROXY=$PROXY")
@@ -49,7 +49,7 @@ if [ "$REBUILD" -eq 1 ] || ! docker image inspect "$IMAGE" > /dev/null 2>&1; the
   fi
   docker build -t "$IMAGE" -f "$ROOT/scripts/Dockerfile.verify" "${BUILD_ARGS[@]}" "$ROOT/scripts"
 else
-  echo "== 0/7 命中工具链镜像 ${IMAGE}（重建用 --rebuild）"
+  echo "== 0/8 命中工具链镜像 ${IMAGE}（重建用 --rebuild）"
 fi
 
 # 挂载仓库根而不是项目目录：增量覆盖率需要 .git（git diff / merge-base）
@@ -64,54 +64,37 @@ fi
 docker run "${DOCKER_ARGS[@]}" "$IMAGE" bash -c '
 set -euo pipefail
 
-echo "== 1/7 版本"
+echo "== 1/8 版本"
 clang --version | head -1
 llvm-cov --version | head -1
 cppcheck --version
 
-echo "== 2/7 静态分析"
+echo "== 2/8 静态分析"
 bash scripts/analyze.sh
 
-echo "== 3/7 覆盖率（full）与门禁（等级 ${LEVEL}，含增量覆盖率）"
+echo "== 3/8 覆盖率（full）与门禁（等级 ${LEVEL}，含增量覆盖率）"
 bash scripts/cover.sh full
 bash scripts/gate.sh --level "$LEVEL"
 
-echo "== 4/7 覆盖率缺口守护（partial）"
+echo "== 4/8 覆盖率缺口守护（partial）"
 bash scripts/cover.sh partial > /dev/null
-python3 - <<"PY"
-import json
-import sys
+python3 scripts/check-partial-gap.py
 
-with open("build/coverage-partial-report.json", encoding="utf-8") as f:
-    data = json.load(f)
-
-summary = None
-for entry in data.get("data", []):
-    for item in entry.get("files", []):
-        if item.get("filename", "").endswith("src/gateway_log.c"):
-            summary = item["summary"]
-if summary is None:
-    sys.exit("未找到 src/gateway_log.c 的覆盖率数据")
-
-line = summary.get("lines", {}).get("percent", 0.0)
-mcdc = summary.get("mcdc", {}).get("percent", 0.0)
-print(f"partial: line={line:.2f}% mcdc={mcdc:.2f}%")
-if not (line < 90 and mcdc < 75):
-    sys.exit("partial 模式未出现预期缺口，用例集可能被意外补全")
-PY
-
-echo "== 5/7 变异测试（用例集有效性）"
+echo "== 5/8 变异测试（用例集有效性）"
 if [ "${WITH_MUTATION}" = "1" ]; then
   python3 scripts/mutate.py
 else
   echo "   跳过（加 --with-mutation 启用；CI 每次都会跑）"
 fi
 
-echo "== 6/7 SARIF 导出"
+echo "== 6/8 SARIF 导出"
 python3 scripts/sarif.py
 
-echo "== 7/7 报告一致性"
+echo "== 7/8 报告一致性"
 bash scripts/report.sh --check --level "$LEVEL"
+
+echo "== 8/8 门禁自测（5 个注入场景）"
+bash scripts/inject-defect.sh
 
 echo "== 汇总"
 echo
