@@ -166,6 +166,7 @@ Test automation, performance testing, and DevOps demonstration projects.
 | `diag-log-triage-ci.yml` | diagnostics-log-triage-lab | Push/PR | Diagnostics Log Triage CI: code quality ∥ unit tests → integration → demo (167 tests, Python 3.11/3.12 matrix) |
 | `av-testing-ci.yml` | av-testing-demo | Push/PR | AV Testing Demo CI: unit tests (19, bundled ffmpeg) |
 | `llm-agent-tutorial-ci.yml` | llm-agent-tutorial | Push/PR | LLM Agent Tutorial CI: ruff → offline unit tests (35, coverage ≥ 80%), no secrets |
+| `llm-agent-integration.yml` | llm-agent-tutorial | Weekly, manual | Real-LLM integration tests (2), environment secret (main only), failure → auto Issue |
 | `static-analysis-ci.yml` | static-analysis-coverage-lab | Push/PR | Static Analysis & Coverage CI: 严格告警 + 基线/豁免门禁 + 行/分支/MC-DC + 增量覆盖率（clang/llvm 18 固定版本）+ 变异测试 + SARIF → Code Scanning |
 | `vibe-testing-ci.yml` | vibe-testing-demo | Push/PR | Vibe Testing CI：基线 + 覆盖率 + 生成用例 v1 (7) + 7 组精确变异 + 断言守卫 + 自愈 v2 (7)，不调用 AI |
 | `playwright-ci.yml` | playwright-demo | Push/PR | Playwright Demo CI: Chromium E2E/API/visual/a11y (38 tests) |

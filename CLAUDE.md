@@ -217,6 +217,7 @@ All workflows are in root `.github/workflows/` (GitHub ignores subdirectory work
 | `diag-log-triage-ci.yml` | diagnostics-log-triage-lab | Diagnostics Log Triage CI: code quality ∥ unit tests (163, coverage ≥ 85%) → integration (eval thresholds + adversarial) → demo (Python 3.11/3.12 matrix) |
 | `av-testing-ci.yml` | av-testing-demo | AV Testing Demo CI: unit tests (19, bundled ffmpeg via imageio-ffmpeg) |
 | `llm-agent-tutorial-ci.yml` | llm-agent-tutorial | LLM Agent Tutorial CI: ruff → offline unit tests (35, coverage ≥ 80%), integration deselected, no secrets |
+| `llm-agent-integration.yml` | llm-agent-tutorial | LLM Agent Tutorial / Weekly Integration: real-LLM integration tests (2) weekly + manual, environment `llm-integration` (main only), failure → auto Issue |
 | `static-analysis-ci.yml` | static-analysis-coverage-lab | Static Analysis & Coverage CI: 严格告警 + 基线/豁免门禁 + 行/分支/MC-DC + 增量覆盖率（clang/llvm 18 固定版本），变异测试 + SARIF 上传 Code Scanning，partial 缺口守护，门禁自测（6 场景注入）、规则映射（CWE / CERT / MISRA）、版本回归（releases/ 基线比对） |
 | `vibe-testing-ci.yml` | vibe-testing-demo | Vibe Testing CI：基线 + 覆盖率 + 生成用例 v1 (7) + 7 组精确变异 + 断言守卫 + 自愈 v2 (7)，不调用 AI |
 | `playwright-ci.yml` | playwright-demo | Playwright Demo CI: E2E/API/visual/a11y on Chromium (38 tests) |

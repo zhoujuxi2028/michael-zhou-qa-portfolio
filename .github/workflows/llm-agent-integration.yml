@@ -1,0 +1,125 @@
+name: LLM Agent Tutorial / Weekly Integration
+
+# 真实 LLM 集成测试（#1009）：仅定时 + 手动触发；key 在 environment llm-integration（只允许 main 使用）。
+# PR CI（llm-agent-tutorial-ci.yml）仍不使用 secrets（LAT-08）。
+
+on:
+  schedule:
+    - cron: '0 5 * * 1' # 每周一 05:00 UTC
+  workflow_dispatch:
+    inputs:
+      model:
+        description: 'Override OPENAI_MODEL (empty = environment variable)'
+        required: false
+        default: ''
+      notify_test:
+        description: 'Dry-run failure-issue automation with a simulated result (skips tests, no API call)'
+        type: choice
+        options: [none, failure, success]
+        default: none
+
+concurrency:
+  group: llm-agent-integration
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  integration-tests:
+    name: LLM Agent Tutorial / Real LLM Integration
+    if: ${{ !inputs.notify_test || inputs.notify_test == 'none' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: llm-integration
+    defaults:
+      run:
+        working-directory: ai-lab/llm-agent-tutorial
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-python-project
+        with:
+          working-directory: ai-lab/llm-agent-tutorial
+          requirements-file: requirements-dev.txt
+          cache-dependency-path: ai-lab/llm-agent-tutorial/requirements-dev.txt
+      # secret 只注入以下两个 step（LAT-17）
+      - name: Require LLM config (fail, not skip)
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_BASE_URL: ${{ vars.OPENAI_BASE_URL }}
+          OPENAI_MODEL: ${{ inputs.model || vars.OPENAI_MODEL }}
+        run: bash scripts/require-llm-env.sh
+      - name: Real LLM integration tests
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_BASE_URL: ${{ vars.OPENAI_BASE_URL }}
+          OPENAI_MODEL: ${{ inputs.model || vars.OPENAI_MODEL }}
+        # skip 也会让 pytest 退出 0：必须看到 2 passed 才算成功（LAT-19）
+        run: |
+          python -m pytest -m integration -v -rs | tee pytest.log
+          grep -Eq '^=+ 2 passed' pytest.log || { echo '::error::预期 2 passed（有用例被 skip 或未收集）'; exit 1; }
+
+  notify:
+    name: Notify / Weekly Integration Failure Issue
+    needs: integration-tests
+    if: ${{ always() && (github.event_name == 'schedule' || (inputs.notify_test && inputs.notify_test != 'none')) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - name: Create, update or close failure issue
+        uses: actions/github-script@v9
+        env:
+          TEST_RESULT: ${{ inputs.notify_test }}
+          JOB_RESULT: ${{ needs.integration-tests.result }}
+        with:
+          script: |
+            const testMode = !!process.env.TEST_RESULT && process.env.TEST_RESULT !== 'none';
+            const result = testMode ? process.env.TEST_RESULT : process.env.JOB_RESULT;
+            const title = `${testMode ? '[notify-test] ' : ''}🔴 LLM Agent Tutorial / Weekly Integration scheduled failure`;
+            const { owner, repo } = context.repo;
+            const runUrl = `${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId}`;
+            core.info(`result=${result} testMode=${testMode}`);
+            if (result !== 'failure' && result !== 'success') {
+              core.info('Neither failure nor success (cancelled/skipped); nothing to do');
+              return;
+            }
+            const open = await github.paginate(github.rest.issues.listForRepo, {
+              owner, repo, state: 'open', labels: 'bug/ci', per_page: 100,
+            });
+            const existing = open.find(i => i.title === title && !i.pull_request);
+            if (result === 'failure') {
+              if (existing) {
+                await github.rest.issues.createComment({
+                  owner, repo, issue_number: existing.number,
+                  body: `❌ Scheduled run failed again: ${runUrl}`,
+                });
+                core.info(`Commented on #${existing.number}`);
+              } else {
+                const { data: issue } = await github.rest.issues.create({
+                  owner, repo, title, labels: ['bug/ci', 'proj:llm-agent'],
+                  body: [
+                    '## LLM Agent Tutorial / Weekly Integration — scheduled failure',
+                    '',
+                    `First failure: ${runUrl}`,
+                    '',
+                    'Check: model renamed or retired (`OPENAI_MODEL`), model stopped calling tools, API balance / key expiry, runner network (#1009).',
+                    '',
+                    'Further failures are appended as comments; the next successful scheduled run closes this issue automatically.',
+                  ].join('\n'),
+                });
+                core.info(`Created #${issue.number}`);
+              }
+            } else if (existing) {
+              await github.rest.issues.createComment({
+                owner, repo, issue_number: existing.number,
+                body: `✅ Scheduled run succeeded: ${runUrl} — closing.`,
+              });
+              await github.rest.issues.update({
+                owner, repo, issue_number: existing.number, state: 'closed', state_reason: 'completed',
+              });
+              core.info(`Closed #${existing.number}`);
+            } else {
+              core.info('No open failure issue; nothing to close');
+            }
