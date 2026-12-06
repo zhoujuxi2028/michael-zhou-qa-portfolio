@@ -1,3 +1,4 @@
 # 仅测试/开发用；mini_agent.py 运行时零第三方依赖
 pytest==9.2.0
+pytest-cov==7.1.0
 ruff==0.17.6

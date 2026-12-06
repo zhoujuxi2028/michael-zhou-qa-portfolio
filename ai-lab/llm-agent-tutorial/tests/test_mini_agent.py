@@ -1,5 +1,6 @@
 """mini_agent 单元测试（OPT-050）。全部离线：Mock LLM 或打桩 urlopen。"""
 
+import argparse
 import io
 import json
 import urllib.error
@@ -279,6 +280,51 @@ def test_openai_network_error_after_retries(monkeypatch):
     monkeypatch.setattr(ma.urllib.request, "urlopen", down)
     with pytest.raises(RuntimeError, match="网络错误"):
         ma.call_llm([])
+
+
+# ---------- 配置加载（OPT-061：让离线覆盖率覆盖 load_config） ----------
+
+
+def test_load_config_reads_env(monkeypatch):
+    monkeypatch.setenv("OPENAI_API_KEY", "sk-env")
+    monkeypatch.setenv("OPENAI_BASE_URL", "https://env.example/v1")
+    monkeypatch.setenv("OPENAI_MODEL", "env-model")
+
+    ma.load_config(
+        argparse.Namespace(api_key=None, base_url=None, model=None, no_stream=False)
+    )
+
+    assert ma.CONFIG.api_key == "sk-env"
+    assert ma.CONFIG.base_url == "https://env.example/v1"
+    assert ma.CONFIG.model == "env-model"
+    assert ma.CONFIG.stream is True
+
+
+def test_load_config_cli_args_override_env(monkeypatch):
+    monkeypatch.setenv("OPENAI_API_KEY", "sk-env")
+    monkeypatch.setenv("OPENAI_BASE_URL", "https://env.example/v1")
+    monkeypatch.setenv("OPENAI_MODEL", "env-model")
+
+    ma.load_config(
+        argparse.Namespace(
+            api_key="sk-arg",
+            base_url="https://arg.example/v1",
+            model="arg-model",
+            no_stream=True,
+        )
+    )
+
+    assert ma.CONFIG.api_key == "sk-arg"
+    assert ma.CONFIG.base_url == "https://arg.example/v1"
+    assert ma.CONFIG.model == "arg-model"
+    assert ma.CONFIG.stream is False
+
+
+def test_context_repr_is_json():
+    ctx = ma.Context("system")
+    ctx.append({"role": "user", "content": "你好"})
+
+    assert json.loads(repr(ctx))[0] == {"role": "system", "content": "system"}
 
 
 # ---------- 离线保护（LAT-06 / TC-LAT-01） ----------
