@@ -69,11 +69,12 @@ python3 mini_agent.py
 
 ```bash
 python3 -m venv venv && source venv/bin/activate && pip install -r requirements-dev.txt
-python -m pytest                                          # 离线 32 个（Mock / 打桩），不联网
+python -m pytest                                          # 离线 35 个（Mock / 打桩），不联网
+python -m pytest --cov=mini_agent --cov-fail-under=80     # 覆盖率门禁（与 CI 一致）
 set -a; source ../.env; set +a; python -m pytest -m integration   # 真实 LLM 2 个，无 key 自动 skip
 ```
 
-CI：`LLM Agent Tutorial CI`（ruff + 离线单测，不使用 secrets）。测试策略见 [test-plan](docs/qa/test-plan.md)。
+CI：`LLM Agent Tutorial CI`（ruff + 离线单测 + 覆盖率 ≥ 80%，不使用 secrets）。测试策略见 [test-plan](docs/qa/test-plan.md)。
 
 ## File Structure | 文件结构
 
@@ -81,7 +82,7 @@ CI：`LLM Agent Tutorial CI`（ruff + 离线单测，不使用 secrets）。测�
 llm-agent-tutorial/
 ├── mini_agent.py          # 教程主体（四件套 + 多工具 + 反思 + function-calling），运行时零第三方依赖
 ├── data.txt               # read_file 工具的示例数据
-├── requirements-dev.txt   # 测试 / 开发依赖（pytest、ruff）
+├── requirements-dev.txt   # 测试 / 开发依赖（pytest、pytest-cov、ruff）
 ├── tests/                 # 离线单测 + 真实 LLM 集成测试
 ├── docs/                  # 架构（ARCHITECTURE.md）、测试计划、需求 / 风险 / 实施计划
 └── README.md

@@ -56,5 +56,5 @@ jobs:
           working-directory: ai-lab/llm-agent-tutorial
           requirements-file: requirements-dev.txt
           cache-dependency-path: ai-lab/llm-agent-tutorial/requirements-dev.txt
-      - name: Offline tests (integration deselected, no secrets)
-        run: python -m pytest -v
+      - name: Offline tests with coverage gate (integration deselected, no secrets)
+        run: python -m pytest -v --cov=mini_agent --cov-report=term-missing --cov-fail-under=80

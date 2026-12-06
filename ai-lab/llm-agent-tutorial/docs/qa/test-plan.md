@@ -6,7 +6,7 @@
 
 | 类型 | 命令 | 数量 | LLM / 网络 | 运行位置 |
 |------|------|:--:|------|----------|
-| 离线单测 | `python -m pytest` | 32 | Mock LLM 或打桩 `urlopen`；不联网 | 本地 + CI（Python 3.11） |
+| 离线单测 | `python -m pytest` | 35 | Mock LLM 或打桩 `urlopen`；不联网 | 本地 + CI（Python 3.11） |
 | 真实 LLM 集成 | `set -a; source ../.env; set +a; python -m pytest -m integration` | 2 | 真实 API | 仅本地；默认排除，无 key 自动 skip |
 | 代码质量 | `ruff format --check mini_agent.py tests && ruff check .` | — | — | 本地 + CI（版本取 `requirements-dev.txt`，在项目目录运行） |
 
@@ -19,6 +19,7 @@
 | Mock LLM | 路由 | 算式 → calculator、读文件 → read_file、目录 → list_files、其他直接回答 |
 | Agent Loop | 端到端 | 计算链路 `结果是：54`；工具错误上报；连续失败后提示放弃并止于 max_steps；reset 清空 |
 | 真实 API 路径 | 非流式 / SSE 流式 / 重试 | content 与 tool_calls 分片累积；503 退避重试后成功；401 不重试；网络错误重试耗尽后报错 |
+| 配置加载（新增，OPT-061） | `load_config` / `Context.__repr__` | 读取 `OPENAI_API_KEY` / `OPENAI_BASE_URL` / `OPENAI_MODEL`；CLI 参数优先于环境变量；`--no-stream` 关闭流式；`repr(context)` 为 JSON |
 | 离线保护（新增，TC-LAT-01 → `test_env_key_does_not_trigger_real_api`） | 环境存在 key | `Config()` 不读 env，`use_real_api` 为 False，不发起网络请求（LAT-06） |
 | 真实 LLM（新增，integration；TC-LAT-02 → `test_real_llm_uses_calculator`，TC-LAT-03 → `test_real_llm_uses_read_file`） | calculator / read_file | 调用了对应工具；答案含 3349 / 工具结果与答案含 `hello from data.txt`（忽略大小写）；不匹配措辞（LAT-04/05） |
 
@@ -26,9 +27,9 @@
 
 | 项 | 目标 |
 |----|------|
-| 离线用例 | 32 全部通过；`OPENAI_API_KEY=sk-fake` 时仍 32 通过（LAT-06） |
+| 离线用例 | 35 全部通过；`OPENAI_API_KEY=sk-fake` 时仍 35 通过（LAT-06） |
 | 集成用例 | 有 key：2 通过；无 key：2 skip，不报错（LAT-04） |
-| 行覆盖率 | 离线 **80%**（与 #1007 前基线一致，未下降）；含集成 81%（`load_config` 仅集成覆盖）。未覆盖：CLI 入口、交互循环、verbose 打印。不设 CI 门槛（2026-12-05 `pytest --cov=mini_agent` 实测） |
+| 行覆盖率 | 离线 **≥ 80%**（CI 门禁 `--cov-fail-under=80`；2026-12-06 实测 81.50%，新增 `load_config` 与 `Context.__repr__` 用例）。未覆盖：CLI 入口、交互循环、verbose 打印 |
 | CI 报红验证 | 2026-12-05 临时分支植入失败断言，`workflow_dispatch` 运行：Code Quality ✓、Unit Tests ✗（`test_ci_red_probe`），确认 CI 能检出失败；分支已删除 |
 | CI | Code Quality + Unit Tests 绿灯；无 `secrets.*`、无 `continue-on-error`（LAT-08） |
 
