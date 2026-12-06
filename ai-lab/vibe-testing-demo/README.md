@@ -28,9 +28,9 @@ npm run test:integration
 npm run test:coverage
 npm run test:smoke
 APP_VERSION=v2 npx playwright test tests/variants/v2.spec.ts --project=chromium
-APP_VERSION=mutant npx playwright test tests/variants/mutant.spec.ts --project=chromium
+APP_VERSION=mutant-03 npx playwright test tests/variants/mutant.spec.ts --project=chromium
 npm test                                   # 生成用例 v1（7）
-npm run test:mutant                        # 精确变异门禁：仅 VT-INT-03 失败
+npm run test:mutant                        # 7 组精确变异：每组只让目标用例失败
 node scripts/check-assertions.mjs tests/generated/v1 tests/generated/v2
 APP_VERSION=v2 npx playwright test tests/generated/v2 --project=chromium
 ```
@@ -43,7 +43,7 @@ Node.js 依赖只安装在本项目的 `node_modules`；Python `venv` 不隔离 
 
 用户已接受 [RSK-VT-009](docs/project-management/risks.md) 残余风险：正常环境只使用本地演示应用和演示账号；限制必要工具权限，执行前后检查 Git 状态并人工复核 diff。这些措施无法限制 MCP 进程或检查仓库外访问。组织若要求 sandbox，必须遵守其策略。
 
-CI 运行手写基线、生成用例 v1、精确 mutant 门禁、断言守卫和 v2 自愈用例，不调用 AI；报红验证见 [CI 报红记录](docs/runs/2026-11-28-ci-red-check.md)。
+CI 运行手写基线、生成用例 v1、7 组精确变异门禁、断言守卫和 v2 自愈用例，不调用 AI；报红验证见 [CI 报红记录](docs/runs/2026-11-28-ci-red-check.md)。
 
 ## 文档
 

@@ -2,9 +2,11 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { dirname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { applyMutant, findMutant } from './mutants.mjs';
 
 const version = process.argv[2] ?? 'v1';
-if (!['v1', 'v2', 'mutant'].includes(version)) {
+const mutant = findMutant(version);
+if (!['v1', 'v2'].includes(version) && !mutant) {
   throw new Error(`Unsupported APP_VERSION: ${version}`);
 }
 
@@ -13,7 +15,7 @@ if (!Number.isInteger(port) || port < 0 || port > 65535) {
   throw new Error(`Invalid port: ${process.argv[3]}`);
 }
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'app', version);
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'app', mutant ? 'v1' : version);
 const server = createServer(async (request, response) => {
   let pathname;
   try {
@@ -33,7 +35,10 @@ const server = createServer(async (request, response) => {
     return;
   }
   try {
-    const body = await readFile(file);
+    let body = await readFile(file);
+    if (mutant && (pathname === '/' || pathname === '/index.html')) {
+      body = Buffer.from(applyMutant(body.toString('utf8'), mutant.id));
+    }
     response.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }).end(body);
   } catch (error) {
     if (error.code === 'ENOENT' || error.code === 'EISDIR') {

@@ -19,7 +19,7 @@
 npm ci && npx playwright install chromium
 npm run lint && npm run typecheck && npm run test:coverage
 npm test                     # 生成用例 v1（7）
-npm run test:mutant          # 精确变异门禁
+npm run test:mutant          # 7 组精确变异：每组只让目标用例失败
 node scripts/check-assertions.mjs tests/generated/v1 tests/generated/v2
 APP_VERSION=v2 npx playwright test tests/generated/v2 --project=chromium
 bash scripts/generate.sh VT-INT-NN   # 需 Copilot 账号，工作区须干净

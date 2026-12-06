@@ -53,7 +53,7 @@ CI：只跑已提交用例 + 精确变异门禁 + 断言守卫，不调用 AI
 | 护栏 | 作用 | 本项目实现 |
 |------|------|-----------|
 | 生成后立即执行 | 发现 Agent 无法运行测试导致的缺陷 | `generate.sh` 之后 `npm test` |
-| 精确变异门禁 | 证明断言能检出缺陷，且失败原因正确 | `scripts/check-mutant.mjs` |
+| 精确变异门禁 | 每个用例一个变异，证明断言能检出对应缺陷且失败原因正确 | `scripts/check-mutant.mjs` + `scripts/mutants.mjs` |
 | AST 断言守卫 | 自愈不能削弱断言 | `scripts/check-assertions.mjs` |
 | 工具白名单 + Git 前后检查 | 限制写入范围（不等同进程隔离） | `--allow-tool`、`--deny-tool`、`git status` |
 | 人工复核 | 守卫查不到的 helper、控制流、页面篡改 | [复核清单](../qa/ai-code-review-checklist.md) |

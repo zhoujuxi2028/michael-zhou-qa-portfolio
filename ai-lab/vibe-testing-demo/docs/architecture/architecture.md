@@ -17,7 +17,7 @@ scripts/generate.sh ──► GitHub Copilot CLI（copilot -p）
           人工复核（docs/qa/ai-code-review-checklist.md）后提交
                             │
                             ▼
-npm test（v1）/ 分别指定 v2 或 mutant 命令 ──► 对应 app ──► HTML 报告
+npm test（v1）/ 分别指定 v2 或 mutant-0N 命令 ──► 对应 app ──► HTML 报告
 ```
 
 ## 自愈流程（VT-07）
@@ -50,8 +50,8 @@ diff 记录 docs/runs/<日期>-heal-diff.md
 |------|------|
 | `app/v1/index.html` | 被测应用：登录（3 次失败锁定）+ 待办（新增、完成、删除、空输入校验） |
 | `app/v2/index.html` | 改版：选择器和非断言文案变化，被断言文案及业务逻辑不变 |
-| `app/mutant/index.html` | 变异版：锁定阈值 3 → 5（VT-10） |
-| `scripts/serve.mjs` | Node 原生 `http` 静态服务，按 `APP_VERSION` 提供目录，零依赖 |
+| `scripts/mutants.mjs` | 7 组精确变异定义（每个生成用例一个缺陷），由 `serve.mjs` 在 `mutant-01~07` 下注入到 v1 |
+| `scripts/serve.mjs` | Node 原生 `http` 静态服务，按 `APP_VERSION` 提供目录或注入变异，零依赖 |
 | `intents/` | 自然语言意图（VT-02） |
 | `prompts/generate.md`、`prompts/heal.md` | 生成 / 修复提示词模板 |
 | `scripts/generate.sh`、`scripts/heal.sh` | 调用 `copilot -p`；限制必要工具权限并检查 Git 变化（RSK-VT-009） |
@@ -65,7 +65,7 @@ diff 记录 docs/runs/<日期>-heal-diff.md
 
 | 接口 | 定义 |
 |------|------|
-| `APP_VERSION` | `v1`（默认）/ `v2` / `mutant` |
+| `APP_VERSION` | `v1`（默认）/ `v2` / `mutant-01` ~ `mutant-07`（每组注入一个缺陷） |
 | `scripts/generate.sh <VT-INT-NN>` | 读意图 → 调用 Copilot → 生成对应的 `tests/generated/v1/VT-INT-NN.spec.ts`；失败返回非零 |
 | `scripts/heal.sh <failure-file>` | 保留 v1 用例，读取已有 v2 副本及失败输出；不覆盖副本，修复后执行守卫及人工复核；副本或失败记录缺失时报错 |
 | `node scripts/check-assertions.mjs <before-dir> <after-dir>` | 按文件和测试完整名称比较 TypeScript AST 中的 matcher、修饰符、参数与数量；允许被测 locator 变化，不一致或不支持的语法返回非零 |
@@ -77,14 +77,14 @@ diff 记录 docs/runs/<日期>-heal-diff.md
 - matcher 参数只接受可静态比较的字面量（字符串、数字、布尔、null、正则）、无插值模板字符串及其嵌套的数组和对象；变量、导入值、调用、展开、计算属性及其他表达式均报错，不能仅比较标识符文本。无参数 matcher 允许使用。修复前后逐项比较参数及其顺序。
 - 工具权限规则限制 Copilot 的工具请求，不等同于 MCP 进程的操作系统隔离；Git 检查不能限制或检测仓库外访问。用户接受本地演示的残余风险，进程隔离不再是生成或自愈的验收门禁；组织要求 sandbox 时必须遵守。
 - 本地服务仅绑定回环地址；未知 `APP_VERSION`、不存在的资源及越界路径返回错误，不回退到其他应用版本。
-- v1 和 mutant 始终使用 `tests/generated/v1/`；v2 使用自愈后的 `tests/generated/v2/` 副本。v2 只改选择器和非断言文案，不改变被断言文案或业务行为；分别执行两套测试，避免重复发现。
+- v1 和 mutant-0N 始终使用 `tests/generated/v1/`；v2 使用自愈后的 `tests/generated/v2/` 副本。v2 只改选择器和非断言文案，不改变被断言文案或业务行为；分别执行两套测试，避免重复发现。
 - 创建 v2 副本时若目录已存在则报错，不覆盖已有文件；复核后再选择如何处理现有副本。
 
 ## 关键决策
 
 | # | 决策 | 理由 |
 |---|------|------|
-| D1 | 被测应用自己写（静态 HTML） | 可控：能精确制造改版（v2）和缺陷（mutant）；零外部依赖 |
+| D1 | 被测应用自己写（静态 HTML） | 可控：能精确制造改版（v2）和缺陷（mutant-0N）；零外部依赖 |
 | D2 | CI 不调用 AI | 生成结果不确定且有成本；CI 只验证已提交、已复核的用例 |
 | D3 | MCP 只用于生成 / 修复，执行用稳定版 `@playwright/test` | 隔离 MCP 的 alpha 依赖（RSK-VT-008） |
 | D4 | 断言守卫脚本化 | 不依赖人工记忆，防止 Agent 削弱断言（RSK-VT-002） |
