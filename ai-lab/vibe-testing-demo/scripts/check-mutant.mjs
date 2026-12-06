@@ -1,10 +1,9 @@
 import { spawnSync } from 'node:child_process';
 import { basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { MUTANTS } from './mutants.mjs';
 
 const INTENTS = ['01', '02', '03', '04', '05', '06', '07'].map((n) => `VT-INT-${n}`);
-const TARGET = 'VT-INT-03';
-const TARGET_MESSAGE = 'Account locked';
 
 function collectSpecs(suite, out = []) {
   for (const spec of suite.specs ?? []) out.push(spec);
@@ -12,7 +11,7 @@ function collectSpecs(suite, out = []) {
   return out;
 }
 
-export function evaluateMutant(report) {
+export function evaluateMutant(report, mutant) {
   if (!Array.isArray(report?.suites)) return ['无法识别的 Playwright JSON 报告'];
   const byIntent = new Map();
   for (const spec of report.suites.flatMap((suite) => collectSpecs(suite))) {
@@ -31,18 +30,19 @@ export function evaluateMutant(report) {
       continue;
     }
     const [spec] = specs;
-    if (id !== TARGET) {
-      if (!spec.ok) problems.push(`${id}：在 mutant 上失败，应通过`);
+    if (id !== mutant.intent) {
+      if (!spec.ok) problems.push(`${id}：在 ${mutant.id} 上失败，应通过`);
       continue;
     }
     if (spec.ok) {
-      problems.push(`${id}：在 mutant 上未失败，变异未被检出`);
+      problems.push(`${id}：在 ${mutant.id} 上未失败，变异未被检出`);
       continue;
     }
+    if (!mutant.failureText) continue;
     const messages = (spec.tests ?? []).flatMap((t) => t.results ?? [])
       .flatMap((r) => r.errors ?? []).map((e) => e.message ?? '');
-    if (!messages.some((m) => m.includes(TARGET_MESSAGE))) {
-      problems.push(`${id}：失败原因不是 ${TARGET_MESSAGE} 断言`);
+    if (!messages.some((m) => m.includes(mutant.failureText))) {
+      problems.push(`${id}：失败原因不是 ${mutant.failureText} 断言`);
     }
   }
   for (const id of byIntent.keys()) {
@@ -51,9 +51,9 @@ export function evaluateMutant(report) {
   return problems;
 }
 
-function main() {
+function runMutant(mutant) {
   const run = spawnSync('npx', ['playwright', 'test', 'tests/generated/v1', '--project=chromium', '--reporter=json'], {
-    env: { ...process.env, APP_VERSION: 'mutant' },
+    env: { ...process.env, APP_VERSION: mutant.id },
     encoding: 'utf8',
     maxBuffer: 64 * 1024 * 1024,
   });
@@ -63,11 +63,15 @@ function main() {
     report = JSON.parse(run.stdout);
   } catch {
     process.stderr.write(run.stderr);
-    throw new Error('无法解析 Playwright JSON 报告');
+    throw new Error(`无法解析 ${mutant.id} 的 Playwright JSON 报告`);
   }
-  const problems = evaluateMutant(report);
-  if (problems.length) throw new Error(problems.join('\n'));
-  console.log(`Mutant gate passed: only ${TARGET} failed on ${TARGET_MESSAGE}`);
+  const problems = evaluateMutant(report, mutant);
+  if (problems.length) throw new Error(`[${mutant.id}] ${problems.join('\n')}`);
+}
+
+function main() {
+  for (const mutant of MUTANTS) runMutant(mutant);
+  console.log(`Mutant gate passed: ${MUTANTS.length} mutants, each failed only its target case`);
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

@@ -1,7 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
 const version = process.env.APP_VERSION ?? 'v1';
-if (!['v1', 'v2', 'mutant'].includes(version)) {
+if (!/^(v1|v2|mutant-0[1-7])$/.test(version)) {
   throw new Error(`Unsupported APP_VERSION: ${version}`);
 }
 

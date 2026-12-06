@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test('mutant 在第五次失败后而非第三次锁定', async ({ page }) => {
+test('mutant-03 在第五次失败后而非第三次锁定', async ({ page }) => {
   await page.goto('/');
   await page.getByLabel('Username').fill('demo');
   await page.getByLabel('Password').fill('wrong');
