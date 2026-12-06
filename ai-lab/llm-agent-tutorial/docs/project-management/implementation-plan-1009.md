@@ -20,9 +20,9 @@
 | 文件 | 变更 | 需求 |
 |------|------|------|
 | `ai-lab/llm-agent-tutorial/scripts/require-llm-env.sh` | 新增：预检 key / base_url / model 均非空 | LAT-18/22 |
-| `ai-lab/llm-agent-tutorial/tests/test_require_llm_env.py` | 新增：离线测试 4 条（TC-LAT-04~07） | LAT-18/22 |
+| `ai-lab/llm-agent-tutorial/tests/test_require_llm_env.py` | 新增：离线测试 7 个（TC-LAT-04~07，见下） | LAT-18/22 |
 | `.github/workflows/llm-agent-integration.yml` | 新增 | LAT-15~17/19~21 |
-| 根 `CLAUDE.md`、根 `README.md` | workflow 表各加 1 行（共 28 个，**两处都须在 Task 2 的同一次提交中加**：`check-workflow-doc-sync.sh` 两个文件都检查，pre-push 会运行）；llm-agent 用例数 35 → 39 | LAT-23 |
+| 根 `CLAUDE.md`、根 `README.md` | workflow 表各加 1 行（共 28 个，**两处都须在 Task 2 的同一次提交中加**：`check-workflow-doc-sync.sh` 两个文件都检查，pre-push 会运行）；llm-agent 用例数 35 → 42 | LAT-23 |
 | 项目 `README.md` / `CLAUDE.md` | 定时集成说明；用例数 | LAT-23 |
 | `docs/qa/test-plan.md` | 新增用例 ID 与 Stage 4 结果 | LAT-23 |
 | Wiki `CI-CD-Pipeline.md` | 概览表与定时表各加 1 行（Stage 5） | LAT-23 |
@@ -52,7 +52,7 @@ echo "base_url=${OPENAI_BASE_URL} model=${OPENAI_MODEL}"
 | TC-LAT-04 | `test_precheck_passes_when_all_set` | 退出码 0；输出含 base_url 和 model；**不含 key 值** |
 | TC-LAT-05~07 | `test_precheck_fails_when_missing[OPENAI_API_KEY / OPENAI_BASE_URL / OPENAI_MODEL]` | 变量为空或未设置时退出码 1；输出含缺失的变量名；不含 key 值 |
 
-用 `subprocess.run(["bash", script], env=...)` 调用，只依赖标准库，在 PR CI 中自动运行。env 基于 `os.environ.copy()`，**先删除**这三个变量（开发者可能已 source 过 `ai-lab/.env`），再按用例设置；key 用假值 `sk-test-SENTINEL`，并断言它不出现在 **stdout 和 stderr** 中。离线用例数 35 → 39。
+用 `subprocess.run(["bash", script], env=...)` 调用，只依赖标准库，在 PR CI 中自动运行。env 基于 `os.environ.copy()`，**先删除**这三个变量（开发者可能已 source 过 `ai-lab/.env`），再按用例设置；key 用假值 `sk-test-SENTINEL`，并断言它不出现在 **stdout 和 stderr** 中。离线用例数 35 → 42（实施时每个变量都测「未设置」和「空字符串」两种情况：TC-LAT-05~07 共 6 个参数组合 + TC-LAT-04 = 7 个）。
 
 ## Workflow（草案）
 
@@ -169,7 +169,7 @@ jobs:
 | V4 | 通知路径 | notify 的 `if` 改为 `always()`，`TEST_RESULT` 依次设为 `failure` / `success` | 创建 `[notify-test]` Issue，然后关闭它 |
 | V5 | environment 保护 | 把探针分支从部署分支策略中移除后再推送一次 | integration-tests 被拒绝（分支不允许使用该 environment），拿不到 secret |
 | V6 | key 不泄露 | — | 在 V1、V2 的完整日志中搜索 key 的前 8 个字符，结果为 0（只在本地比对，不输出 key） |
-| V7 | 离线回归 | — | 项目 venv 与 Docker `python:3.11-slim`：39 passed；覆盖率 ≥ 80%；PR CI 绿灯 |
+| V7 | 离线回归 | — | 项目 venv 与 Docker `python:3.11-slim`：42 passed；覆盖率 ≥ 80%；PR CI 绿灯 |
 
 **合并后（Stage 5）**：
 

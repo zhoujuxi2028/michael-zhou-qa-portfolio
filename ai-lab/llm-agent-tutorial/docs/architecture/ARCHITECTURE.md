@@ -26,7 +26,7 @@
 
 | 层 | 文件 | LLM | 网络 | 运行位置 |
 |----|------|-----|------|----------|
-| 离线单测（39） | `tests/test_mini_agent.py`、`tests/test_require_llm_env.py` | Mock / 打桩 `urlopen` | 禁止（LAT-06 用例守护） | 本地 + CI |
+| 离线单测（42） | `tests/test_mini_agent.py`、`tests/test_require_llm_env.py` | Mock / 打桩 `urlopen` | 禁止（LAT-06 用例守护） | 本地 + CI |
 | 集成（2） | `tests/test_integration_real_llm.py` | 真实 API | 需要 | 本地（无 key 自动 skip）+ **每周定时 workflow**（缺 key 直接失败，见下）；PR CI 中 `integration` marker 默认排除 |
 
 ### 定时集成（#1009）
