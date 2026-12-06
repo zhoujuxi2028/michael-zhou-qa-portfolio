@@ -10,8 +10,8 @@
 | CodeScanner | 18 | 18 | 0 | `scanner` | ≥ 85% |
 | RAGTester | 47 | 47 | 0 | `rag` | ≥ 80% |
 | VisionKGTester | 39 | 39 | 0 | `vision` / `knowledge_graph` | ≥ 80% |
-| LLMEvaluator | 33 | 16 | 17 | `llm` | ≥ 80% |
-| **合计** | **191** | **174** | **17** | — | ≥ 80% |
+| LLMEvaluator | 36 | 19 | 17 | `llm` | ≥ 80% |
+| **合计** | **194** | **177** | **17** | — | ≥ 80% |
 
 ---
 
@@ -173,6 +173,8 @@
 | 单元测试 | 验证 wrapper 逻辑、数据类、参数校验、正则扫描 | ✅ 始终 |
 | LLM 集成测试 | 通过 DeepEval 调用 gpt-4o-mini 验证评测指标 | ❌ 仅本地（需 API Key） |
 
+`QualityEvaluator` 的编排逻辑（GEval / AnswerRelevancy / ContextualPrecision 的构造与调用）由 `TestQualityOfflineMetrics` 用 mock 覆盖，不需要 API Key（OPT-060）。
+
 ### F1. 运行策略
 
 ```bash
@@ -191,12 +193,12 @@ pytest tests/ -v -m "not llm"
 
 | 模块 | 测试数 | 单元 | LLM | 覆盖率目标 |
 |------|--------|------|-----|-----------|
-| QualityEvaluator | 10 | 2 | 8 | ≥ 85% |
+| QualityEvaluator | 13 | 5 | 8 | ≥ 85% |
 | HallucinationEvaluator | 8 | 1 | 7 | ≥ 85% |
 | SecurityEvaluator | 8 | 4 | 4 | ≥ 80% |
 | BiasEvaluator | 6 | 1 | 5 | ≥ 80% |
 | 数据类/工具函数 | 8 | 8 | 0 | ≥ 90% |
-| **合计** | **40** | **16** | **24** | **≥ 80%** |
+| **合计** | **43** | **19** | **24** | **≥ 80%** |
 
 ### F3. 阈值定义
 

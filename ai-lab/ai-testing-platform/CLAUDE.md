@@ -61,5 +61,5 @@ python scripts/scan_and_predict.py --path src/
 
 Workflow: `.github/workflows/ai-testing-ci.yml`
 - code-quality（ruff format/isort/flake8）
-- unit-tests（245 tests：CI 运行 220，`-m "not llm"` 排除 25 个真实 API 测试；总覆盖率门禁 ≥ 85%）
+- unit-tests（248 tests：CI 运行 223，`-m "not llm"` 排除 25 个真实 API 测试；总覆盖率门禁 ≥ 85%）
 - verify-by-module（按模块分组验证，RAG / Vision-KG 模块覆盖率门禁 ≥ 80%）

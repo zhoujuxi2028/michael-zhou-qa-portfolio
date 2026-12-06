@@ -23,11 +23,11 @@
 
 | 指标 | 数值 |
 |------|------|
-| 测试用例 | 245 |
+| 测试用例 | 248 |
 | 核心模块 | 7（TestCaseGenerator / DefectPredictor / ScriptGenerator / CodeScanner / LLMEvaluator / RAGTester / VisionKGTester）|
-| 测试覆盖率 | 92.7%（CI 门禁：总体 ≥ 85%，RAG / Vision-KG ≥ 80%）|
+| 测试覆盖率 | 94.4%（CI 门禁：总体 ≥ 85%，RAG / Vision-KG ≥ 80%）|
 | 外部依赖 | radon（圈复杂度分析）、deepeval（LLM 评测，可选）|
-| 全部通过 | 220 PASSED + 25 DESELECTED（`-m "not llm"`）；真实 API 见 [llm-metrics](docs/qa/llm-metrics.md) |
+| 全部通过 | 223 PASSED + 25 DESELECTED（`-m "not llm"`）；真实 API 见 [llm-metrics](docs/qa/llm-metrics.md) |
 
 ---
 
