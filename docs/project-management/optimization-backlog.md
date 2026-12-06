@@ -107,7 +107,7 @@
 |-----|------|-----------|------|------|------|
 | OPT-059 | vibe-testing-demo | 变异门禁只注入一种缺陷（账号锁定阈值 5），仅 VT-INT-03 失败；其余 6 条生成用例在 mutant 版本下照常通过，从未被证明能抓缺陷（[test-plan](../../ai-lab/vibe-testing-demo/docs/qa/test-plan.md)、[check-mutant.mjs](../../ai-lab/vibe-testing-demo/scripts/check-mutant.mjs)） | 为 7 条 v1 用例各配一个对应变异（登录成功文案、错误密码提示、新增、完成、删除、空输入校验），逐条执行并汇总 | 每个变异只让目标用例失败、其余通过；`npm run test:mutant` 输出 7 组结果；`check-mutant.mjs` 的失败路径有单测 | Planned |
 | OPT-060 | ai-testing-platform | `src/llm_evaluator/quality.py` 覆盖率 28.00%（25 行中 18 行未覆盖，12–68 行），`evaluate()` 只被 25 个 `llm` 用例覆盖，而 CI 用 `-m "not llm"` 排除它们（[quality.py](../../ai-lab/ai-testing-platform/src/llm_evaluator/quality.py)、[CI](../../.github/workflows/ai-testing-ci.yml)） | 用 mock 的 `GEval` / `AnswerRelevancyMetric` / `ContextualPrecisionMetric` 补离线单测：无 key、无 context、有 context、reason 传递、阈值字段 | `pytest -m "not llm"` 下 quality.py 覆盖率 ≥ 90%；总覆盖率保持 ≥ 85%；不联网、不需要 API key | Planned |
-| OPT-061 | llm-agent-tutorial | `requirements-dev.txt` 只有 pytest/ruff，没有 `pytest-cov`；CI 未运行 `--cov`。test-plan 中"离线 80% 行覆盖率"是一次性手工测量值，回归无门禁（[requirements-dev.txt](../../ai-lab/llm-agent-tutorial/requirements-dev.txt)、[CI](../../.github/workflows/llm-agent-tutorial-ci.yml)、[test-plan](../../ai-lab/llm-agent-tutorial/docs/qa/test-plan.md)） | 增加固定版本 `pytest-cov`；CI 运行 `python -m pytest --cov=mini_agent --cov-fail-under=80` | CI 输出覆盖率并在低于 80% 时红灯；本地一条命令可复现 | Planned |
+| OPT-061 | llm-agent-tutorial | `requirements-dev.txt` 只有 pytest/ruff，没有 `pytest-cov`；CI 未运行 `--cov`。test-plan 中"离线 80% 行覆盖率"是一次性手工测量值，回归无门禁（[requirements-dev.txt](../../ai-lab/llm-agent-tutorial/requirements-dev.txt)、[CI](../../.github/workflows/llm-agent-tutorial-ci.yml)、[test-plan](../../ai-lab/llm-agent-tutorial/docs/qa/test-plan.md)） | 增加固定版本 `pytest-cov`；CI 运行 `python -m pytest --cov=mini_agent --cov-fail-under=80` | CI 输出覆盖率并在低于 80% 时红灯；本地一条命令可复现 | Done（[#1016](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/pull/1016)） |
 
 ## 变更日志
 
@@ -120,4 +120,5 @@
 
 | 2026-12-02 | Batch E 收口：OPT-053/054/055/057 → Done（PDEF-027~030 关闭）；OPT-056 → #976；OPT-058 实跑 `capacity:test` 发现 k6 先于服务器运行且退出 0，→ Blocked（#977） |
 | 2026-12-03 | OPT-058：#977 已由 PR #979 修复并本地验证（退出码透传），Blocked → In progress；根 README 移除已知问题提示，补充默认 5000 VUs 超出安全容量说明 |
-| 2026-12-06 | AUDIT-2026-12-06：三项目自测复查，登记 Batch F（OPT-059 ~ OPT-061，均为 Planned）；本次仅记录，不改代码 |
+| 2026-12-06 | AUDIT-2026-12-06：三项目自测复查，登记 Batch F（OPT-059 ~ OPT-061）；初始均为 Planned，按项推进 |
+| 2026-12-06 | OPT-061 → Done（#1016）：llm-agent 增加 `pytest-cov` 与 CI ≥80% 覆盖率门禁，新增 3 个离线用例（35 passed，81.50%） |
