@@ -84,6 +84,7 @@
 | PDEF-031 | [#981](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/981) | Copilot 平台自动 commit（`Initial plan` 等）使 PR #979 `Commit Guard` 报红；PR #980 docs-only 跳过校验，`Initial plan (#980)` 进入 main；PDEF-019 同模式第四次 | 仓库级 / CI + 仓库设置 | P2 | 2026-12-03 | Commit Guard 改校验 PR 标题（copilot/* 跳过逐 commit）、移除 paths-ignore；仓库仅允许 squash 且标题取 PR 标题 | Issue #981 / [RCA](../postmortems/RCA-2026-12-03-PDEF-031-copilot-platform-commits.md) |
 | PDEF-032 | [#1001](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/1001) | PR #1000 标题长度 73 > 72，`Commit Guard` 报红；本地 `check-commit-guard.sh` 只校验 commit，`gh pr create` 无预检；改标题后 rerun 旧 run 沿用旧标题再次失败；同模式第五次 | 仓库级 / CI + 流程 | P2 | 2026-12-05 | `check-commit-guard.sh --title` + bats 7 条（repo-meta-ci 运行）；CLAUDE.md / checklist 规定开 PR 与改标题前预检、改标题后不 rerun 旧 run | Issue #1001 / [RCA](../postmortems/RCA-2026-12-05-PDEF-032-pr-title-length.md) |
 | PDEF-033 | [#1010](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/1010) | pre-commit `*.py` 钩子在仓库根用根 venv ruff 0.15.6，项目 CI 用固定 0.17.6：默认规则不含 `I001` 漏检（#974 复现）；根目录运行还会误判第一方模块 | 仓库级 / 本地钩子 | P3 | 2026-12-05 | `scripts/lint-staged-ruff.sh`：按项目 venv ruff 在项目目录检查，无项目 ruff 时保持原行为；版本与 `ruff==` 不一致时警告；bats 13 条（repo-meta-ci 运行） | Issue #1010 / [计划](../../design/plans/2026-12-05-issue-1010-precommit-ruff.md) |
+| PDEF-034 | [#1020](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/1020) | PR #1019 用网页 *Compare & pull request* 按钮创建，多 commit 时默认标题为分支名 `Feature/llm agent scheduled integration`，`Commit Guard` 报红；PDEF-032 的 `--title` 预检依赖人工执行，网页创建绕过所有本地检查；同模式第六次 | 仓库级 / CI + 流程 | P2 | 2026-12-07 | `scripts/create-pr.sh` 包装 `gh pr create`（预检标题，拒绝 `--fill` / `--web` / `--editor`）；Commit Guard 打开 PR 时把不合规标题自动改为合规的 commit subject（`suggest-pr-title.sh`）；bats 27 条（repo-meta-ci 运行） | Issue #1020 / [RCA](../postmortems/RCA-2026-12-07-PDEF-034-web-pr-title.md) |
 
 ---
 
@@ -94,7 +95,7 @@
 | 模式 | 触发次数（本季度） | 季度 | 关联 Defect IDs | 关联 Postmortem | 状态 |
 |------|--------------------|------|-----------------|-----------------|------|
 | Markdown 断链（相对路径错误） | 3 | 2026-Q2 | PDEF-001、PDEF-004（label-strategy）、PDEF-005 | [RCA-PDEF-005](../postmortems/RCA-2026-05-26-PDEF-005-rca-broken-links.md)（含模式分析） | 🟡 AI-1/2 待落地（本地检查工具缺失） |
-| Commit subject / PR 标题不合规（超长 / 平台自动 commit） | **5 次跨季度累计** | Q2–Q4 2026 | DEF-022、PDEF-003、PDEF-019、PDEF-031、PDEF-032 | [RCA-PDEF-019](../postmortems/RCA-2026-11-04-PDEF-019-copilot-commit-subject-length.md)、[RCA-PDEF-031](../postmortems/RCA-2026-12-03-PDEF-031-copilot-platform-commits.md)、[RCA-PDEF-032](../postmortems/RCA-2026-12-05-PDEF-032-pr-title-length.md) | 🟡 CI 已根治（#981）；本地 PR 标题预检 `--title`（#1001）依赖流程执行，再发 1 次考虑 `gh` 包装脚本强制 |
+| Commit subject / PR 标题不合规（超长 / 平台自动 commit / 网页默认标题） | **6 次跨季度累计** | Q2–Q4 2026 | DEF-022、PDEF-003、PDEF-019、PDEF-031、PDEF-032、PDEF-034 | [RCA-PDEF-019](../postmortems/RCA-2026-11-04-PDEF-019-copilot-commit-subject-length.md)、[RCA-PDEF-031](../postmortems/RCA-2026-12-03-PDEF-031-copilot-platform-commits.md)、[RCA-PDEF-032](../postmortems/RCA-2026-12-05-PDEF-032-pr-title-length.md)、[RCA-PDEF-034](../postmortems/RCA-2026-12-07-PDEF-034-web-pr-title.md) | 🟡 CI 已根治（#981）；`create-pr.sh` 强制预检 + Commit Guard 打开 PR 时自动修正标题（#1020）；剩余缺口：手动改成不合规标题、commit subject 全部不合规 → 仍由 CI 报红 |
 | CI 长期红灯无人感知（静默失败） | 2 | 2026-Q4 | PDEF-021（44 次）、PDEF-022（1244 次） | [RCA-PDEF-022](../postmortems/RCA-2026-11-11-PDEF-022-codeql-workflow-invalid.md) | 🟡 #861 告警仅覆盖 Docker Nightly；actionlint 已入 repo-meta-ci |
 | E2E 断言第三方外部站点 DOM（example.com） | 2 | 2026-Q4 | PDEF-020、PDEF-021 | [RCA-PDEF-020](../postmortems/RCA-2026-11-04-PDEF-020-robot-framework-external-url-smoke.md)、[RCA-PDEF-021](../postmortems/RCA-2026-11-11-PDEF-021-docker-nightly-example-com.md) | 🟡 观察中（再发 1 次触发专项 Postmortem）；robot-framework 根治跟踪 #862 |
 
@@ -125,6 +126,7 @@
 
 | 日期 | 变更内容 | 操作人 |
 |------|----------|--------|
+| 2026-12-07 | 登记 PDEF-034（Issue #1020）：PR #1019 网页创建默认标题为分支名；新增 `create-pr.sh` 包装脚本 + Commit Guard 打开 PR 时自动修正标题 + bats 用例；更新模式追踪为 6 次 | QA |
 | 2026-12-05 | 登记 PDEF-033（Issue #1010）：pre-commit ruff 与项目固定版本漂移；新增 `lint-staged-ruff.sh` 按项目检查 + bats 用例 | QA |
 | 2026-12-05 | 登记 PDEF-032（Issue #1001）：PR #1000 标题超长；新增 `check-commit-guard.sh --title` + bats 用例 + repo-meta-ci 自测；更新模式追踪为 5 次 | QA |
 | 2026-12-03 | 登记并关闭 PDEF-031（Issue #981）：Commit Guard 改校验 PR 标题、移除 paths-ignore，仓库仅允许 squash merge；更新 Copilot commit 模式追踪 | QA |
