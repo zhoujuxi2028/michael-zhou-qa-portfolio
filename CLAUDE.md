@@ -123,14 +123,18 @@ python3 -m venv venv && source venv/bin/activate
 
 **合并策略（PDEF-031 / #981）**：仓库**仅允许 squash merge**，squash commit 标题 = **PR 标题**。`Commit Guard` 对所有 PR 校验 PR 标题（格式 / ≤ 72 / 无句号）；`copilot/*` 分支跳过逐 commit 校验（`Initial plan` 等平台自动 commit 不再阻塞），其他分支仍逐 commit 校验。**Copilot PR 标题不合规时，直接改 PR 标题即可重跑，无需 force-push。**
 
-**PR 标题预检（PDEF-032 / #1001）**：`gh pr create` 与 `gh pr edit --title` 前**必须**先跑 `bash scripts/check-commit-guard.sh --title "<PR 标题>"`，通过后再创建 / 修改。改标题后重跑由 `edited` 事件触发的 run；**不要 rerun 旧 run**——rerun 沿用旧事件里的旧标题，会再次失败，并因 concurrency 取消新 run。
+**创建 PR（PDEF-034 / #1020）**：一律用 `bash scripts/create-pr.sh --title "<PR 标题>" ...`（参数与 `gh pr create` 相同；先预检标题，拒绝 `--fill` / `--web` / `--editor` 和缺少标题），**不要用网页 *Compare & pull request* 按钮**（多 commit 时默认标题是分支名）。如果已在网页创建，Commit Guard 会在打开 PR 时从 commit subject 中选一个合规的自动改为标题并留言；没有合规 subject 时仍报红，需手动改。
+
+**改 PR 标题（PDEF-032 / #1001）**：`gh pr edit --title` 前**必须**先跑 `bash scripts/check-commit-guard.sh --title "<PR 标题>"`，通过后再修改。改标题后重跑由 `edited` 事件触发的 run；**不要 rerun 旧 run**——rerun 沿用旧事件里的旧标题，会再次失败，并因 concurrency 取消新 run。
 
 `Commit Guard` workflow 强制校验 subject ≤ 72 字符，违规直接 PR 红灯阻塞合并。
 
 | 提交路径 | 是否触发 Husky 客户端防线 | 兜底 |
 |----------|---------------------------|------|
 | 本地 `git push` | ✅ `.husky/pre-push` 自动跑 `scripts/check-commit-guard.sh` | CI |
-| `gh pr create` / 改 PR 标题 | ❌ 无钩子，须手动跑 `scripts/check-commit-guard.sh --title` | CI |
+| `bash scripts/create-pr.sh` | ✅ 创建前自动预检标题（#1020） | CI |
+| 网页创建 PR | ❌ 无本地检查 | CI：打开时自动修正标题（#1020），无合规 subject 时报红 |
+| 改 PR 标题（`gh pr edit --title` / 网页） | ❌ 无钩子，须手动跑 `scripts/check-commit-guard.sh --title` | CI |
 | **Cloud Agent `report_progress`** | ❌ **不经过 Husky，客户端防线全部失效** | 仅 CI 事后拦截 |
 
 **Cloud Agent 提交规则（防 PDEF-003 / DEF-022 复发）**：
@@ -225,7 +229,7 @@ All workflows are in root `.github/workflows/` (GitHub ignores subdirectory work
 | `codeql-analysis.yml` | repository (JS+Python) | CodeQL Analysis: 代码语义漏洞扫描 (XSS, SQLi, path traversal) |
 | `security-scan.yml` | cicd-demo | Security / Scan: Trivy fs + Docker + IaC + npm audit → SARIF |
 | `repo-meta-ci.yml` | repository root | PR 级轻量 lint（docs / workflow / JSON / shell / Markdown links）+ actionlint 语义检查 |
-| `commit-guard.yml` | repository | PR 标题 + Conventional Commits 格式校验（`copilot/*` 仅校验标题）+ secret scan CI 兜底 |
+| `commit-guard.yml` | repository | PR 标题 + Conventional Commits 格式校验（`copilot/*` 仅校验标题；打开 PR 时不合规标题自动改为合规的 commit subject）+ secret scan CI 兜底 |
 | `setup-labels.yml` | repository | 手动触发：一键创建/更新 18 个 `proj:xxx` labels |
 | `copilot-setup-steps.yml` | repository | 预热 Node.js/Python 依赖缓存供 Copilot 使用 |
 

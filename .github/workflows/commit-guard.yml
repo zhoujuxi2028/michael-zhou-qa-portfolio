@@ -24,6 +24,10 @@ jobs:
     name: Conventional Commits (subject rules)
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    # 仅本 job 可改 PR 标题 / 评论（#1020 自动修正）；来自 fork 的 PR 拿到的仍是只读 token
+    permissions:
+      contents: read
+      pull-requests: write
     steps:
       - name: Checkout PR range
         uses: actions/checkout@v7
@@ -31,13 +35,56 @@ jobs:
           fetch-depth: 0
           ref: ${{ github.event.pull_request.head.sha }}
 
+      # #1020 / PDEF-034：网页创建的 PR 在多 commit 时以分支名为标题。打开 PR 时从 commit subject 中选一个合规的作为标题。
+      # 用 GITHUB_TOKEN 改标题不会触发新的 run，所以下一个 step 直接用改后的标题校验。
+      # edited / synchronize 不修正（尊重人工修改）；无合规 subject 或改标题失败时只告警，由下一个 step 报红。
+      - name: Auto-fix noncompliant PR title on open
+        id: autofix
+        if: >-
+          github.event_name == 'pull_request'
+          && (github.event.action == 'opened' || github.event.action == 'reopened')
+          && !startsWith(github.event.pull_request.head.ref, 'dependabot/')
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          set -euo pipefail
+          if bash scripts/check-commit-guard.sh --title "$PR_TITLE" >/dev/null 2>&1; then
+            echo "PR title OK, nothing to fix."
+            exit 0
+          fi
+          if ! NEW=$(git log --reverse --no-merges --format=%s "$BASE..$HEAD" | bash scripts/suggest-pr-title.sh); then
+            echo "::warning::PR 标题不合规，且没有可用作标题的合规 commit subject，未自动修正"
+            exit 0
+          fi
+          if ! gh api -X PATCH "repos/$REPO/pulls/$PR_NUMBER" -f title="$NEW" --silent; then
+            echo "::warning::自动修正 PR 标题失败（来自 fork 的 PR 只有只读 token）"
+            exit 0
+          fi
+          echo "title=$NEW" >>"$GITHUB_OUTPUT"
+          echo "Auto-fixed PR title: $PR_TITLE -> $NEW"
+          # shellcheck disable=SC2016 # 评论中的反引号是 Markdown，不是命令替换
+          BODY=$(printf '%s\n\n%s\n%s\n\n%s' \
+            '🔧 **Commit Guard** 已自动修正 PR 标题（squash 后即 main 上的 commit subject，#1020）' \
+            "- 原标题：\`$PR_TITLE\`" \
+            "- 新标题：\`$NEW\`（取自 PR 中的 commit subject）" \
+            '如需更贴切的标题可直接修改；修改后会重新校验。创建 PR 请用 `bash scripts/create-pr.sh`，不要用网页按钮。')
+          gh api "repos/$REPO/issues/$PR_NUMBER/comments" -f body="$BODY" --silent \
+            || echo "::warning::评论失败（标题已修正）"
+
       - name: Validate PR title and commit subjects
         shell: bash
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
           HEAD: ${{ github.event.pull_request.head.sha }}
           HEAD_REF: ${{ github.event.pull_request.head.ref }}
-          PR_TITLE: ${{ github.event.pull_request.title }}
+          # 自动修正后用新标题校验（同一个 run 内）
+          PR_TITLE: ${{ steps.autofix.outputs.title || github.event.pull_request.title }}
         run: |
           set -euo pipefail
           PATTERN='^(feat|fix|docs|style|refactor|test|chore|ci|perf|build|revert)(\([a-z0-9._/-]+\))?!?: .+'
