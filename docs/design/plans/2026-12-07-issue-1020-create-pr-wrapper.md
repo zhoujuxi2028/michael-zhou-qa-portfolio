@@ -161,3 +161,25 @@ if: action ∈ {opened, reopened} 且 head_ref 不是 dependabot/*
 | 静态 | `bash -n`、shellcheck、actionlint、workflow 与文档同步检查、Markdown 链接检查 |
 | 自动修正（真实 PR） | 探针 PR 3 个场景：分支名标题 → 自动修正并绿灯；没有合规的 subject → 报红；手动改成不合规的标题（`edited`）→ 不修正，报红。验证后关闭探针 PR 并删除分支 |
 | CI | PR 中 repo-meta-ci 绿灯；用临时分支植入变异，确认 CI 报红 |
+
+## 7. Stage 3+4 结果（2026-12-07）
+
+| 项 | 结果 |
+|----|------|
+| TDD | `create-pr.bats` 16 条、`suggest-pr-title.bats` 11 条：实现前全部失败（RED），实现后全部通过（GREEN） |
+| 单元 | bats 48/48（新 27 + `check-commit-guard` 8 + `lint-staged-ruff` 13）；`TEST_BASH=/bin/bash`（macOS bash 3.2）48/48 |
+| 变异检查 | 13 个人工变异全部被检出。包装脚本 8 个：不预检 / 允许 `--fill*` / 允许 `--web` / 取值参数不跳过 / 吞掉 gh 退出码 / 允许多个标题 / 允许合并短参数 / 允许 `--editor`、`--recover`。选标题脚本 5 个：无类型优先级 / 取最晚 / 不校验合规 / docs 不降级 / 保留行尾 `\r` |
+| step 本地回放 | 从 `commit-guard.yml` 取出自动修正 step，用桩 gh 回放 4 种情况：分支名标题 → PATCH + 评论 + 输出新标题；合规标题 → 不调用 gh；改标题失败 → 告警、无输出；没有合规 subject → 告警 |
+| 端到端（真实 gh） | `create-pr.sh --dry-run`：合规标题原样转发；PDEF-034 标题 → 退出 1；`--web` → 退出 2；未创建 PR |
+| 探针 PR（真实 Commit Guard） | 场景 1 #1041 标题 `Fix/pr title probe a 1020` → 自动改为 `feat(repo): add create-pr wrapper with title precheck (#1020)`，留言 1 条，同一 run 用新标题校验通过（run 47806442865），**没有**产生额外的 run。场景 2 #1042 只有 `WIP probe` commit → 告警「没有可用作标题的合规 commit subject」，报红（run 47806455171）。场景 3 #1041 手动改为 `Probe a edited by hand` → 自动修正 step 跳过，报红（run 47806624895）。探针 PR 已关闭，分支已删除 |
+| 静态 | shellcheck（新增文件）、`bash -n`（bash 5 / 3.2）、actionlint（CI 同参数，28 个 workflow；改动的 2 个含 shellcheck）、workflow 与文档同步（变更 + 全量 28）、Markdown 链接、Commit Guard（6 个 commit）全部通过 |
+| CI 绿灯 | repo-meta-ci（`workflow_dispatch`，run 47806378818）：bats 48/48，success |
+| CI 报红验证 | 探针分支植入变异 M1（不预检标题），repo-meta-ci run 47806806422：bats 失败 3 条（与本地变异结果一致） |
+| 覆盖率 | 不适用（bash 脚本无覆盖率工具），以变异检查代替 |
+
+**实施偏差**：
+
+| 计划 | 实际 | 原因 |
+|------|------|------|
+| `gh pr edit --title` 改标题 | `gh api -X PATCH repos/.../pulls/N`，评论用 `gh api .../issues/N/comments` | 部分 gh 版本的 `pr edit` 会因 Projects (classic) 弃用报错；REST 调用更稳定，且 `-f` 按原样传字符串，不读取 `@文件` |
+| 无 | 修正了一处 bash 中文紧跟 `$a` 的问题（`${a}`） | 与 #1010 同类：变量名后紧跟全角字符会被当作变量名的一部分；bats 首次运行即检出 |
