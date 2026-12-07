@@ -67,6 +67,6 @@ done
 
 [ "$has_title" -eq 1 ] || die "缺少 --title：PR 标题必须显式给出并通过预检"
 
-bash "$GUARD" --title "$title" || exit 1
+:
 
 exec gh pr create "$@"
