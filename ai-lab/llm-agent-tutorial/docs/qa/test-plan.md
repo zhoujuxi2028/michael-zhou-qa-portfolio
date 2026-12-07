@@ -35,6 +35,9 @@
 | CI 报红验证 | 2026-12-05 临时分支植入失败断言，`workflow_dispatch` 运行：Code Quality ✓、Unit Tests ✗（`test_ci_red_probe`），确认 CI 能检出失败；分支已删除 |
 | CI | Code Quality + Unit Tests 绿灯；PR CI 无 `secrets.*`、无 `continue-on-error`（LAT-08） |
 | 定时集成验证（#1009，Stage 4） | V1 手动触发 → 2 passed；V2 `model=<不存在>` → 红灯，失败信息含模型名；V3 预检脚本 `scripts/require-llm-env.sh` 本地测试：任一项为空 → 退出 1 并指明缺哪一项，且不输出 key；V4 `notify_test=failure` 创建 Issue、`=success` 将其关闭；V5 从非 main 分支触发 → 被 environment 拒绝；V6 运行日志不含 key |
+| 定时集成结果（2026-12-07，探针分支 `feature/llm-agent-integration-probe`，已删除） | V1 run 47724282461（第 2 次尝试）：`deepseek-flash` **2 passed**（3.70s）。首次尝试因 secret 被写成空值，预检报「缺少配置：OPENAI_API_KEY」后失败，正是 LAT-18 要拦截的情况，CI 实测有效。V2 run 47732546874：`no-such-model` → 红灯，错误信息 `you passed no-such-model`。V3：本地 7/7，macOS bash 3.2 下行为一致。V4 run 47723444976 / 47723519931 / 47723563889：首次失败创建 #1021，再次失败只追加评论，成功后关闭。V5 run 47732738246：从探针分支触发被拒绝（`not allowed to deploy to llm-integration`），0 个 step 执行。V6：V1 与 V2 共 840 行日志中，形似 key 的字符串为 0，`OPENAI_API_KEY` 显示为 `***`。V7：CI 3.11.18 42 passed，覆盖率 81.50%，PR #1019 检查全绿 |
+| 合并后验证（2026-12-07，Stage 5） | V8 run 47737400798：在 main（`bdfebc8c`）手动触发，**2 passed**（3.54s），notify 按设计跳过。V9 run 47737549244：从临时分支用 `--ref` 手动触发，被 environment 拒绝，0 个 step 执行；临时分支已删除 |
+| 合并前确认 | 手动触发要求 workflow 已在默认分支：`gh workflow run --ref <feature>` 返回 404 `not found on the default branch`（RSK-LAT-014 实测） |
 
 ## 四、环境差异
 
