@@ -138,11 +138,13 @@ jobs:
 
       # PDEF-032：本地 PR 标题预检（--title）与 commit 校验共用一套规则，防止脚本漂移
       # PDEF-033：pre-commit 按项目 venv ruff 检查（lint-staged-ruff.sh）
+      # PDEF-034：create-pr.sh 包装 gh pr create；suggest-pr-title.sh 供 Commit Guard 自动修正标题
       - name: Hook scripts self-test (bats)
         shell: bash
         run: |
           command -v bats >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq bats; }
-          bats scripts/tests/check-commit-guard.bats scripts/tests/lint-staged-ruff.bats
+          bats scripts/tests/check-commit-guard.bats scripts/tests/lint-staged-ruff.bats \
+            scripts/tests/create-pr.bats scripts/tests/suggest-pr-title.bats
 
       - name: Check workflow docs sync (changed files)
         shell: bash
