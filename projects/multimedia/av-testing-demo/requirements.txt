@@ -1,2 +1,2 @@
-imageio-ffmpeg==0.8.1
+imageio-ffmpeg==0.8.2
 pytest==9.2.0
