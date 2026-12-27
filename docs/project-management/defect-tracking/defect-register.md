@@ -26,7 +26,7 @@
 
 | Defect ID | GitHub Issue | 标题摘要 | 项目 / 范围 | 严重度 | Blocking? | 发现日期 | 状态 | 关联 Waiver | 关联 RCA / Postmortem |
 |-----------|--------------|----------|-------------|--------|-----------|----------|------|-------------|------------------------|
-| _(暂无 Portfolio 级活跃缺陷)_ | | | | | | | | | |
+| PDEF-037 | [#1159](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/1159) | 两项目 lockfile 通过 `newman-reporter-htmlextra` / `postman-runtime` 固定了易受攻击的 Handlebars 4.7.7 / 4.7.8；原 issue 记录 20 条开放告警 | `api-testing-demo` + `cicd-demo` / dev dependencies | P0 | Yes | 2026-12-27 | Fixing | — | DEF-025 / [RCA](../postmortems/RCA-2026-12-27-PDEF-037-handlebars-security-alerts.md) |
 
 > 已存在的项目级活跃缺陷请见对应项目登记表（见第 6 节"项目级登记入口"）。
 >
@@ -129,6 +129,7 @@
 
 | 日期 | 变更内容 | 操作人 |
 |------|----------|--------|
+| 2026-12-27 | 登记 PDEF-037 / DEF-025（Issue #1159）：两个项目通过 npm `overrides` 将 Handlebars 固定到 4.7.10；CI 与合并后告警状态仍待验证 | QA |
 | 2026-12-18 | 关闭 Issue #1102（PDEF-036 遗留项）：`k8s/job-newman.yaml` 的 `postman-config` 由 emptyDir 占位改为挂载 `postman-collection` ConfigMap（内嵌 `postman/api-collection.json`）；新增 `scripts/tests/k8s-manifests.test.js` 并接入 `cicd-demo-pr.yml` | QA |
 | 2026-12-18 | 登记并关闭 PDEF-036：cicd-demo Helm chart newman Job 的 `postman-config` 使用 emptyDir 占位，真实 K3s 部署报 `api-collection.json` EISDIR；改为 ConfigMap 注入 chart 内嵌 collection，新增渲染回归测试并接入 PR 流水线（PR 待合并） | QA |
 | 2026-12-17 | 登记并关闭 PDEF-035：PR #1064 `scikit-learn 1.10.0`（`Requires-Python >=3.12`）在 diag-lab CI 3.11 安装失败；同类第 3 次（补记 #736 2026-09-28 创建 / 09-30 关闭未入册、#824 DEF-002 2026-11-03）；diag-lab workflow 三个 job 改读 `.python-version`（3.13）；新增模式追踪「CI Python 版本落后于依赖 `Requires-Python`」 | QA |
