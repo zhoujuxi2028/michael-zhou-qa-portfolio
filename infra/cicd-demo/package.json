@@ -60,5 +60,8 @@
     "*.{json,md,yml,yaml}": [
       "echo 'Formatting not available without prettier'"
     ]
+  },
+  "overrides": {
+    "handlebars": "4.7.10"
   }
 }

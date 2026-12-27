@@ -49,5 +49,8 @@
     "type": "git",
     "url": "https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio.git",
     "directory": "postman-demo"
+  },
+  "overrides": {
+    "handlebars": "4.7.10"
   }
 }

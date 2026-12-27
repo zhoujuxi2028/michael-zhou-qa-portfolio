@@ -9,7 +9,7 @@
 
 ## 1. 系统总览
 
-本系统由 **三个入口 + 六份文档 + 一套工作流** 构成：
+本系统由 **三个入口 + 七份文档 + 一套工作流** 构成：
 
 ```text
 ┌─────────────────────────────────────────────────────────────┐
@@ -18,6 +18,7 @@
 │   docs/project-management/defect-tracking/                  │
 │   ├── README.md                  ← 制度、流程、角色（本文）  │
 │   ├── defect-register.md         ← Portfolio 跨项目活跃登记 │
+│   ├── cicd-defects-log.md        ← 跨项目 CI / 依赖事件笔记 │
 │   ├── defect-register-template.md← 项目级模板（可复制）     │
 │   ├── waiver-policy.md           ← Waiver 政策与审批流程    │
 │   ├── flaky-register.md          ← Flaky 分级与处置跟踪     │
@@ -34,6 +35,7 @@
 | 入口 | 位置 | 用途 |
 |------|------|------|
 | 缺陷登记主表（Portfolio） | `defect-register.md` | 跨项目 Active / Closed / Waiver 全景 |
+| 跨项目 CI / 依赖事件笔记 | [`cicd-defects-log.md`](cicd-defects-log.md) | `DEF-NNN` 记录，与 PDEF / Issue 互引 |
 | 缺陷登记表（项目级） | 各项目 `docs/qa/defect-register.md` | 项目内细节、Stage Gate 联动 |
 | GitHub Issues | 仓库 Issues | 讨论、修复关联、PR / Commit 追踪 |
 | RCA / Postmortem | `docs/project-management/postmortems/` | 根因、时间线、改进项闭环 |
@@ -163,6 +165,7 @@
 | 类型 | 链接 |
 |------|------|
 | Portfolio 缺陷登记主表 | [defect-register.md](defect-register.md) |
+| 跨项目 CI / 依赖事件笔记 | [cicd-defects-log.md](cicd-defects-log.md) |
 | 项目级登记模板 | [defect-register-template.md](defect-register-template.md) |
 | Waiver 政策 | [waiver-policy.md](waiver-policy.md) |
 | Flaky 治理登记表 | [flaky-register.md](flaky-register.md) |
