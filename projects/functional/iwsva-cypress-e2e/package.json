@@ -8,7 +8,7 @@
     "cypress:run": "cypress run",
     "test": "cypress run --spec 'cypress/e2e/system-updates-verification.cy.js'",
     "test:headed": "cypress run --spec 'cypress/e2e/system-updates-verification.cy.js' --headed --browser firefox",
-    "test:ci": "cypress run --spec 'cypress/e2e/ci-offline-smoke.cy.js' --browser chrome",
+    "test:ci": "cypress run --config-file cypress.ci.config.js --spec 'cypress/e2e/ci-offline-smoke.cy.js' --browser chrome",
     "test:firefox": "cypress run --browser firefox",
     "test:all": "cypress run"
   },

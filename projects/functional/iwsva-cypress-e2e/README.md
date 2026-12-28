@@ -188,7 +188,7 @@ End-to-end verification of the IWSVA System Updates page, including kernel versi
 
 ### `ci-offline-smoke.cy.js`
 
-Offline Cypress smoke test that exercises a browser assertion without navigating to IWSVA. Run it with `npm run test:ci`.
+Offline Cypress smoke test that exercises a browser assertion without navigating to IWSVA. Run it with `npm run test:ci`; its dedicated `cypress.ci.config.js` disables `baseUrl`, including any `CYPRESS_BASE_URL` override.
 
 ### Helper Functions
 
@@ -293,6 +293,7 @@ npm run test:all          # Run all tests
 
 - `npm ci`：通过，安装 179 个 packages。当前本地 npm 11 提示 Cypress 与 SSH2 的 install scripts 尚未获准，因此该结果不代表 CI install scripts 已验证。
 - `npm run test:ci`：通过，Chrome headless 下 1/1 个离线 smoke 用例通过；不访问 IWSVA。
+- `CYPRESS_BASE_URL=http://127.0.0.1:1 npm run test:ci`：修复前因服务不可达失败；使用离线配置后 1/1 通过。
 - `npm audit --json`：退出码 1；共 4 项其他依赖告警（1 moderate、3 high），critical 为 0；audit 结果中无 `cross-spawn` 告警。其他依赖告警不属于本 issue 的修复范围。
 
 GitHub Actions 使用 Node.js 22 执行 `npm ci` 与 `npm run test:ci`；该 CI 结果是标准安装与离线 smoke 的合并验证。上述离线检查不能替代依赖真实 IWSVA、凭据、SSH 和网络的完整 E2E。
