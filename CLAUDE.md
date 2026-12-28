@@ -213,6 +213,7 @@ All workflows are in root `.github/workflows/` (GitHub ignores subdirectory work
 | `microservice-ci.yml` | microservice-testing-platform | Microservice Testing CI: code quality + unit/contract/integration/e2e/observability tests (138 tests) |
 | `robot-framework-ci.yml` | robot-framework-demo | Robot Framework / Pabot parallel + Selenium Grid + Rebot merge (9 tests) |
 | `selenium-demo-ci.yml` | selenium-demo | Selenium Demo CI: lint + offline headless Chrome smoke test (no IWSVA required) |
+| `iwsva-cypress-e2e-ci.yml` | iwsva-cypress-e2e | IWSVA Cypress E2E CI: offline Chrome smoke test (no IWSVA required) |
 | `cicd-demo-pr.yml` | cicd-demo | PR Gate: lint + unit/contract tests + Docker build + quick security scan |
 | `cicd-demo-deploy.yml` | cicd-demo | Deploy Pipeline: Helm package + SBOM + Newman image push to ACR → staging (auto) → smoke test → production (manual approval) |
 | `cicd-demo-terraform.yml` | cicd-demo | Terraform CI: fmt-check + validate + Trivy IaC security scan + tf-gate |

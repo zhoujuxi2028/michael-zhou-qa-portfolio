@@ -44,10 +44,13 @@ cp cypress.env.json.example cypress.env.json
 
 ```bash
 # Install dependencies
-npm install
+npm ci
 
 # Run main test (recommended)
 npm test
+
+# Run offline CI smoke test (does not require IWSVA)
+npm run test:ci
 
 # Open interactive mode
 npm run cypress:open
@@ -65,7 +68,7 @@ This test suite demonstrates **enterprise-grade test automation** architecture:
 ### Framework Structure
 
 ```
-Test Layer (verify_kernel_version.cy.js)
+Test Layer (system-updates-verification.cy.js)
     ↓ imports
 Workflow Layer (SetupWorkflow)
     ↓ orchestrates
@@ -177,14 +180,15 @@ verifyKernelVersion()        // ✓ Token maintained in session
 
 ## 📋 Main Test File
 
-### `verify_kernel_version.cy.js` ⭐
+### `system-updates-verification.cy.js`
 
-Complete automated verification test with 2 test cases:
-
-1. ✅ Find target kernel version
-2. ✅ Verify page structure (3 frames)
+End-to-end verification of the IWSVA System Updates page, including kernel version and frameset checks. This spec requires a reachable IWSVA instance and configured credentials.
 
 **Test Path**: Administration → System Updates → Current IWSVA Information
+
+### `ci-offline-smoke.cy.js`
+
+Offline Cypress smoke test that exercises a browser assertion without navigating to IWSVA. Run it with `npm run test:ci`; its dedicated `cypress.ci.config.js` disables `baseUrl`, including any `CYPRESS_BASE_URL` override.
 
 ### Helper Functions
 
@@ -247,9 +251,9 @@ cy.getCSRFToken().then(token => {
 cypress-tests/
 ├── cypress/
 │   ├── e2e/
-│   │   ├── verify_kernel_version.cy.js  ⭐ Main test
-│   │   ├── csrf_token_demo.cy.js         Demo script
-│   │   └── example.cy.js                 Reference
+│   │   ├── ci-offline-smoke.cy.js
+│   │   ├── system-updates-verification.cy.js
+│   │   └── 01-normal-update/
 │   ├── fixtures/                         Test data
 │   ├── screenshots/                      Test screenshots
 │   ├── support/
@@ -271,28 +275,28 @@ cypress-tests/
 npm run cypress:open      # Open test interface
 npm run cypress:run       # Run headless
 npm test                  # Run main test
+npm run test:ci           # Offline smoke test; no IWSVA required
 npm run test:firefox      # Run with Firefox
 npm run test:headed       # Run with visible browser
 npm run test:all          # Run all tests
 ```
 
+## CI 验证边界
+
+`.github/workflows/iwsva-cypress-e2e-ci.yml` 在项目目录或 workflow 变更时运行 `npm run test:ci`。该门禁验证 Cypress/Chrome 可启动并执行断言，不访问 IWSVA；完整 UI/SSH E2E 仍需真实服务、凭据与网络。
+
 ---
 
 ## 🧪 Test Results
 
-```
-IWSVA Kernel Version Verification
-  ✓ should find target kernel version (17.1s)
-  ✓ should have correct page structure with 3 frames (9.2s)
+本地验证记录（2026-12-27）：
 
-2 passing (26s)
-```
+- `npm ci`：通过，安装 179 个 packages。当前本地 npm 11 提示 Cypress 与 SSH2 的 install scripts 尚未获准，因此该结果不代表 CI install scripts 已验证。
+- `npm run test:ci`：通过，Chrome headless 下 1/1 个离线 smoke 用例通过；不访问 IWSVA。
+- `CYPRESS_BASE_URL=http://127.0.0.1:1 npm run test:ci`：修复前因服务不可达失败；使用离线配置后 1/1 通过。
+- `npm audit --json`：退出码 1；共 4 项其他依赖告警（1 moderate、3 high），critical 为 0；audit 结果中无 `cross-spawn` 告警。其他依赖告警不属于本 issue 的修复范围。
 
-**System Information Verified:**
-- Host Name: `iwsva-65-sp4-10-206-201-9`
-- **OS Version**: `5.14.0-427.24.1.el9_4.x86_64` ✅
-- Application Version: `6.5-SP4_Build_Linux_5124`
-- Last Updated: `09/23/2024 16:01:30`
+GitHub Actions 使用 Node.js 22 执行 `npm ci` 与 `npm run test:ci`；该 CI 结果是标准安装与离线 smoke 的合并验证。上述离线检查不能替代依赖真实 IWSVA、凭据、SSH 和网络的完整 E2E。
 
 ---
 

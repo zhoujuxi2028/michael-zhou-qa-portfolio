@@ -6,18 +6,21 @@
 
 ## 常用命令
 ```bash
-npm install
+npm ci
 cp cypress.env.json.example cypress.env.json
 npm test
 npm run test:all
 npm run cypress:open
+npm run test:ci
 ```
 
 ## 提交前检查
 ```bash
-npm test
+npm run test:ci
 ```
 
 ## 注意事项
 - `cypress.env.json` 含环境凭据，只保留本地，不提交
-- 默认目标为 IWSVA HTTPS 页面，证书与连通性需先确认
+- `npm run test:ci` 运行不访问 IWSVA 的 headless Chrome smoke test。
+- `npm test` / `npm run test:all` 访问真实 IWSVA；完整 E2E 需要配置凭据、SSH 与网络。
+- GitHub Actions 的 `IWSVA Cypress E2E CI` 运行离线 smoke test，不能作为完整 IWSVA E2E 已通过的证据。

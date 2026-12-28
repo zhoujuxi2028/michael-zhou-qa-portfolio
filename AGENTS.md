@@ -43,7 +43,7 @@ Node.js projects (run inside the project dir):
 | `projects/functional/playwright-demo` | `npx playwright install` once, then `npx playwright test` (`--project=chromium\|firefox\|webkit`, `npm run test:a11y`, `npm run test:visual`, `npm run test:api`) |
 | `projects/functional/api-testing-demo` | start `npm run server` (json-server :3001) then `npm test`; `npm run validate` (collection/env schema); root shortcuts `npm run test:api`, `npm run validate:api` |
 | `projects/platform/microservice-testing-platform` | `npm run test:unit\|contract\|integration\|e2e\|observability`; integration needs `docker compose up -d` (Redis :6379) |
-| `projects/functional/iwsva-cypress-e2e` | `npm test` (single spec) · `npm run test:all`; needs IWSVA at :8443 |
+| `projects/functional/iwsva-cypress-e2e` | `npm ci` · `npm run test:ci` (offline Chrome smoke, no IWSVA) · `npm test` / `npm run test:all` (full E2E; requires IWSVA :8443, credentials, SSH, network) |
 | `ai-lab/vibe-testing-demo` | `npm ci && npx playwright install chromium`; `npm run lint && npm run typecheck && npm run test:coverage`; `npm test` (7 generated) · `npm run test:mutant`; `node scripts/check-assertions.mjs tests/generated/v1 tests/generated/v2` |
 | `infra/cicd-demo` | Terraform / Helm / ArgoCD — see `infra/cicd-demo/CLAUDE.md` |
 
