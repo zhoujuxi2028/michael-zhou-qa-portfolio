@@ -1,0 +1,42 @@
+name: IWSVA Cypress E2E CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "projects/functional/iwsva-cypress-e2e/**"
+      - ".github/workflows/iwsva-cypress-e2e-ci.yml"
+      - ".github/actions/setup-node-project/**"
+  pull_request:
+    branches: [main]
+    paths:
+      - "projects/functional/iwsva-cypress-e2e/**"
+      - ".github/workflows/iwsva-cypress-e2e-ci.yml"
+      - ".github/actions/setup-node-project/**"
+  workflow_dispatch:
+
+concurrency:
+  group: iwsva-cypress-e2e-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  unit-tests:
+    name: IWSVA Cypress E2E / Offline Smoke Test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: ./.github/actions/setup-node-project
+        with:
+          node-version: "22"
+          working-directory: projects/functional/iwsva-cypress-e2e
+          cache-dependency-path: projects/functional/iwsva-cypress-e2e/package-lock.json
+
+      - name: Run offline Cypress smoke test
+        working-directory: projects/functional/iwsva-cypress-e2e
+        run: npm run test:ci
