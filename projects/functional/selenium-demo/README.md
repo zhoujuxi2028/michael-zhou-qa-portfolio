@@ -2,9 +2,9 @@
 
 > **IWSVA System Updates Verification - Production-Ready Edition**
 
-[![Python](https://img.shields.io/badge/Python-3.8+-blue.svg)](https://www.python.org/)
-[![Selenium](https://img.shields.io/badge/Selenium-4.16.0-green.svg)](https://www.selenium.dev/)
-[![Pytest](https://img.shields.io/badge/Pytest-7.4.3-orange.svg)](https://pytest.org/)
+[![Python](https://img.shields.io/badge/Python-3.11+-blue.svg)](https://www.python.org/)
+[![Selenium](https://img.shields.io/badge/Selenium-4.55.0-green.svg)](https://www.selenium.dev/)
+[![Pytest](https://img.shields.io/badge/Pytest-9.2.0-orange.svg)](https://pytest.org/)
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 ---
@@ -204,26 +204,22 @@ selenium-tests/
 
 ### 1. Prerequisites
 
-- **Python 3.8+** installed
-- **Chrome/Firefox** browser installed
-- **IWSVA server** accessible
-- **SSH access** to IWSVA (for backend verification)
+- **Python 3.11+** installed
+- **Chrome** installed for local browser tests; CI runs headless Chrome
+- **IWSVA server and SSH access** are required only for full UI/backend tests, not the offline smoke test
 
 ### 2. Installation
 
 ```bash
-# Clone repository
-cd selenium-tests
+cd projects/functional/selenium-demo
+python3 -m venv .venv
+source .venv/bin/activate
 
-# Activate virtual environment (create at repo root: python3 -m venv venv)
-source ../venv/bin/activate
-
-# Install dependencies
 pip install -r requirements.txt
 
-# Configure environment
+# Configure credentials only when running tests against IWSVA
 cp .env.example .env
-# Edit .env with your credentials and server details
+# Edit .env with your IWSVA credentials and server details
 ```
 
 ### 3. Configuration
@@ -334,7 +330,10 @@ TestConfig.validate_config()
 ### Basic Execution
 
 ```bash
-# Run all tests
+# Run the offline CI smoke test (does not require IWSVA)
+HEADLESS=true pytest tests/smoke/test_webdriver_smoke.py -m smoke -v
+
+# Run the full suite only when IWSVA, credentials, and network are available
 pytest
 
 # Run with verbose output
@@ -564,49 +563,12 @@ driver.find_element(By.ID, 'kernel_version').text
 
 ## 🔄 CI/CD Integration
 
-### GitHub Actions Example
+仓库中的 `Selenium Demo CI` 工作流（`.github/workflows/selenium-demo-ci.yml`）在 Selenium 项目目录或工作流文件变更时运行：
 
-```yaml
-name: Selenium Tests
-
-on: [push, pull_request]
-
-jobs:
-  test:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v3
-
-      - name: Set up Python
-        uses: actions/setup-python@v4
-        with:
-          python-version: '3.9'
-
-      - name: Install dependencies
-        run: |
-          pip install -r requirements.txt
-
-      - name: Run tests
-        run: |
-          pytest tests/ -v --html=reports/report.html --alluredir=reports/allure-results
-        env:
-          BASE_URL: ${{ secrets.BASE_URL }}
-          USERNAME: ${{ secrets.USERNAME }}
-          PASSWORD: ${{ secrets.PASSWORD }}
-
-      - name: Upload Allure results
-        uses: actions/upload-artifact@v3
-        with:
-          name: allure-results
-          path: reports/allure-results
-
-      - name: Publish Allure report
-        uses: simple-elf/allure-report-action@master
-        if: always()
-        with:
-          allure_results: reports/allure-results
-          allure_report: allure-report
-```
+- Python 3.11 下安装 `requirements.txt`，运行 `black` / `flake8`。
+- 运行 `HEADLESS=true pytest tests/smoke/test_webdriver_smoke.py -m smoke -v`；测试只加载本地 data URI，不需 IWSVA 凭据。
+- 未配置 `CHROMEDRIVER_PATH` 时，`webdriver-manager` 可能需要联网下载与 Chrome 匹配的驱动。
+- 完整 UI/SSH 测试依赖真实 IWSVA、凭据、网络及浏览器环境，离线 CI 不会将其报告为已验证。
 
 ---
 

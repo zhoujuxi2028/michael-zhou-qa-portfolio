@@ -1,6 +1,6 @@
 # RCA-2026-12-27-PDEF-037：两项目 Handlebars 安全告警
 
-> **状态：** Fixing；PR CI、默认分支合并与 GitHub alert 状态待确认。
+> **状态：** PR #1160 已合并，20/20 CI checks 成功，20 条跟踪告警 fixed；PDEF-037 / Issue #1159 已关闭。
 > **关联：** PDEF-037 / DEF-025 / [Issue #1159](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/1159)
 
 ## 影响与复现
@@ -42,4 +42,4 @@ CI 工作流证据：API workflow 使用 Node 22 并运行 `npm ci` / `npm run v
 
 ## 遗留项
 
-在 PR CI 全绿、默认分支合并并确认 GitHub 中对应告警 fixed 前，PDEF-037 与 Issue #1159 保持开放。其他 non-Handlebars 的 npm audit / Dependabot 告警不属于本 RCA。
+PR #1160 已合并，API 与 CICD 项目的 critical audit 均为 0；GitHub Dependabot API 已确认 issue 跟踪的 20 条告警均为 fixed。其他 non-Handlebars 的 npm audit / Dependabot 告警不属于本 RCA。

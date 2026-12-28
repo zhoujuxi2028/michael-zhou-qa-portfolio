@@ -26,7 +26,7 @@
 
 | Defect ID | GitHub Issue | 标题摘要 | 项目 / 范围 | 严重度 | Blocking? | 发现日期 | 状态 | 关联 Waiver | 关联 RCA / Postmortem |
 |-----------|--------------|----------|-------------|--------|-----------|----------|------|-------------|------------------------|
-| PDEF-037 | [#1159](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/1159) | 两项目 lockfile 通过 `newman-reporter-htmlextra` / `postman-runtime` 固定了易受攻击的 Handlebars 4.7.7 / 4.7.8；原 issue 记录 20 条开放告警 | `api-testing-demo` + `cicd-demo` / dev dependencies | P0 | Yes | 2026-12-27 | Fixing | — | DEF-025 / [RCA](../postmortems/RCA-2026-12-27-PDEF-037-handlebars-security-alerts.md) |
+| PDEF-038 | [#1157](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/1157) | 跨目录 Dependabot 更新缺少 Selenium 项目级 CI；Selenium/IVI 依赖更新未合并，CI 路径映射与维护规则不完整 | `selenium-demo` + `ivi-integration-lab` / dependency governance + CI | P2 | No | 2026-12-27 | Fixing | — | DEF-026 |
 
 > 已存在的项目级活跃缺陷请见对应项目登记表（见第 6 节"项目级登记入口"）。
 >
@@ -50,6 +50,7 @@
 
 | Defect ID | GitHub Issue | 标题摘要 | 项目 / 范围 | 严重度 | 关闭日期 | 关闭方式 | 关联 Commit / PR |
 |-----------|--------------|----------|-------------|--------|----------|----------|-------------------|
+| PDEF-037 | [#1159](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/1159) | 两项目 lockfile 引入存在安全告警的 Handlebars 版本 | `api-testing-demo` + `cicd-demo` / dev dependencies | P0 | 2026-12-27 | 固定 Handlebars 4.7.10，20 项 CI 通过，20 条跟踪告警 fixed；DEF-025 | PR #1160 / [RCA](../postmortems/RCA-2026-12-27-PDEF-037-handlebars-security-alerts.md) |
 | PDEF-001 | N/A | `defect-register.md` 指向 `performance-testing-platform/docs/qa/defect-register.md` 的 Markdown 链接断链（真实路径为 `docs/qa/defects/register.md`），导致 `Repository Meta CI / lint` 在 PR #248（run #26346106861）报红 | 仓库级 / docs 治理 | P2 | 2026-05-23 | 修正链接 + 补充 RCA | PR (本次) / [RCA](../postmortems/RCA-2026-05-23-PDEF-001-broken-markdown-link.md) |
 | PDEF-002 | N/A | `cicd-demo-pr.yml` 的 `pr-gate` 汇总 job 继承 workflow 级 `defaults.run.working-directory: cicd-demo`，但该 job 不 checkout 仓库，导致 `An error occurred trying to start process '/usr/bin/bash' with working directory '.../cicd-demo'. No such file or directory`，在 PR #249（run #26346396345）`CICD Demo / PR Gate` 报红 | cicd-demo / CI | P2 | 2026-05-24 | 在 `pr-gate` job 内显式设置 `defaults.run.working-directory: .` 覆盖 workflow 级默认；补充 RCA | PR #249 / [RCA](../postmortems/RCA-2026-05-24-PDEF-002-cicd-pr-gate-working-dir.md) |
 | PDEF-003 | N/A | PR #262（`copilot/feat-add-pr-pipeline`）head commit `8d3d124` subject `docs(readme): align workflow table with cicd-demo PR/Deploy pipelines (#242)` 长度 76 > 72，`Commit Guard / Conventional Commits (subject rules)` 在 run #26380345263 / job #77648244381 报红；Cloud Agent 经 `report_progress` 提交时绕过 Husky `pre-push`，原本部署的 `scripts/check-commit-guard.sh` 防线失效 | 仓库级 / CI + 流程 | P2 | 2026-05-25 | 在根 `CLAUDE.md` Git Workflow 章节固化 Agent commit subject ≤ 72 字符与字符数自查规则；附 RCA。修复 commit 自身需仓库维护者 squash-merge 或本地 force-push（Agent 受 report_progress patch-id 去重限制无法重写） | PR #262 / [RCA](../postmortems/RCA-2026-05-25-PDEF-003-commit-subject-length.md) |
@@ -129,7 +130,8 @@
 
 | 日期 | 变更内容 | 操作人 |
 |------|----------|--------|
-| 2026-12-27 | 登记 PDEF-037 / DEF-025（Issue #1159）：两个项目通过 npm `overrides` 将 Handlebars 固定到 4.7.10；CI 与合并后告警状态仍待验证 | QA |
+| 2026-12-27 | 关闭 PDEF-037 / DEF-025（Issue #1159）：PR #1160 已合并，20 项 CI 通过，20 条跟踪告警 fixed | QA |
+| 2026-12-27 | 登记 PDEF-038 / DEF-026（Issue #1157）：补齐 Selenium 离线 smoke CI、Selenium/IVI 依赖核验与跨目录 Dependabot 维护规则 | QA |
 | 2026-12-18 | 关闭 Issue #1102（PDEF-036 遗留项）：`k8s/job-newman.yaml` 的 `postman-config` 由 emptyDir 占位改为挂载 `postman-collection` ConfigMap（内嵌 `postman/api-collection.json`）；新增 `scripts/tests/k8s-manifests.test.js` 并接入 `cicd-demo-pr.yml` | QA |
 | 2026-12-18 | 登记并关闭 PDEF-036：cicd-demo Helm chart newman Job 的 `postman-config` 使用 emptyDir 占位，真实 K3s 部署报 `api-collection.json` EISDIR；改为 ConfigMap 注入 chart 内嵌 collection，新增渲染回归测试并接入 PR 流水线（PR 待合并） | QA |
 | 2026-12-17 | 登记并关闭 PDEF-035：PR #1064 `scikit-learn 1.10.0`（`Requires-Python >=3.12`）在 diag-lab CI 3.11 安装失败；同类第 3 次（补记 #736 2026-09-28 创建 / 09-30 关闭未入册、#824 DEF-002 2026-11-03）；diag-lab workflow 三个 job 改读 `.python-version`（3.13）；新增模式追踪「CI Python 版本落后于依赖 `Requires-Python`」 | QA |
