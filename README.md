@@ -156,6 +156,7 @@ Test automation, performance testing, and DevOps demonstration projects.
 | `security-tests.yml` | security-testing-demo | Push/PR, weekly, manual | DVWA + Juice Shop + ZAP + dependency scan |
 | `k8s-ci.yml` | k8s-auto-testing-platform | Push/PR, manual | Code quality + unit tests + K8S integration |
 | `robot-framework-ci.yml` | robot-framework-demo | Push/PR | Pabot parallel + Selenium Grid + Rebot merge (9 tests) |
+| `iwsva-cypress-e2e-ci.yml` | iwsva-cypress-e2e | Push/PR, manual | Offline headless Chrome smoke test; no IWSVA required |
 | `sid-iam-ci.yml` | sid-iam-testing-platform | Push/PR, manual | Code quality + unit tests + integration (168 source-counted cases; CI output is runtime evidence) |
 | `performance-ci.yml` | performance-testing-platform | Push/PR | Lint → unit + integration tests → k6 + JMeter smoke gate |
 | `nightly-soak.yml` | performance-testing-platform | Nightly / weekly, manual | Performance / Nightly: soak-short daily + capacity weekly |
