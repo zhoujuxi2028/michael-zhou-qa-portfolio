@@ -47,7 +47,7 @@ Test automation, performance testing, and DevOps demonstration projects.
 | Project | Description | Tech Stack |
 |---------|-------------|------------|
 | [playwright-demo](./projects/functional/playwright-demo/) | Cross-Browser E2E Testing (38 tests) | Playwright, TypeScript, axe-core |
-| [selenium-demo](./projects/functional/selenium-demo/) | Browser Automation | Selenium, Python, Allure |
+| [selenium-demo](./projects/functional/selenium-demo/) | Browser Automation (offline headless smoke CI) | Selenium, Python 3.11+, Allure |
 | [robot-framework-demo](./projects/functional/robot-framework-demo/) | Parallel Testing (9 tests) | Robot Framework, Pabot, Selenium Grid, Rebot |
 | [iwsva-cypress-e2e](./projects/functional/iwsva-cypress-e2e/) | IWSVA E2E Testing (116 automated tests; 77 documented cases) | Cypress, JavaScript |
 | [api-testing-demo](./projects/functional/api-testing-demo/) | API Testing (316 assertions) | Newman, Postman, json-server |
@@ -158,6 +158,7 @@ Test automation, performance testing, and DevOps demonstration projects.
 | `robot-framework-ci.yml` | robot-framework-demo | Push/PR | Pabot parallel + Selenium Grid + Rebot merge (9 tests) |
 | `iwsva-cypress-e2e-ci.yml` | iwsva-cypress-e2e | Push/PR, manual | Offline headless Chrome smoke test; no IWSVA required |
 | `sid-iam-ci.yml` | sid-iam-testing-platform | Push/PR, manual | Code quality + unit tests + integration (168 source-counted cases; CI output is runtime evidence) |
+| `selenium-demo-ci.yml` | selenium-demo | Push/PR | Lint + offline headless Chrome smoke test (no IWSVA required) |
 | `performance-ci.yml` | performance-testing-platform | Push/PR | Lint → unit + integration tests → k6 + JMeter smoke gate |
 | `nightly-soak.yml` | performance-testing-platform | Nightly / weekly, manual | Performance / Nightly: soak-short daily + capacity weekly |
 | `ai-testing-ci.yml` | ai-testing-platform | Push/PR, manual | AI Testing CI: code quality + unit tests (223 run, 25 LLM deselected) + coverage gates (total ≥ 85%, RAG/Vision ≥ 80%) |

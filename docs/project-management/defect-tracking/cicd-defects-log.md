@@ -4,4 +4,5 @@
 
 | DEF ID | PDEF ID | Issue | 发现日期 | 项目 / 范围 | 问题与当前处置 | 状态 |
 |--------|---------|-------|----------|-------------|----------------|------|
-| DEF-025 | [PDEF-037](defect-register.md#2-活跃缺陷登记表active-defects) | [#1159](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/1159) | 2026-12-27 | `api-testing-demo` + `cicd-demo` / npm dev dependencies | `newman-reporter-htmlextra` 与 `postman-runtime` 的锁定版本引入 Handlebars 4.7.7 / 4.7.8；两项目增加 `overrides.handlebars = 4.7.10`，待 Node 20/22 CI、合并及 GitHub alert 状态核验。详见 [RCA](../postmortems/RCA-2026-12-27-PDEF-037-handlebars-security-alerts.md)。 | Fixing |
+| DEF-025 | [PDEF-037](defect-register.md) | [#1159](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/1159) | 2026-12-27 | `api-testing-demo` + `cicd-demo` / npm dev dependencies | 两个项目通过 `overrides.handlebars = 4.7.10` 修复；PR #1160 已合并，20/20 CI checks 通过，20 条跟踪告警均已确认 fixed，Issue #1159 已关闭。详见 [RCA](../postmortems/RCA-2026-12-27-PDEF-037-handlebars-security-alerts.md)。 | Closed |
+| DEF-026 | [PDEF-038](defect-register.md#2-活跃缺陷登记表active-defects) | [#1157](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/1157) | 2026-12-27 | `selenium-demo` + `ivi-integration-lab` / Dependabot + CI | Selenium/IVI 的独立依赖更新需分别验证；新增 Selenium 离线 headless smoke CI，并记录跨目录 Dependabot 目录→workflow 映射、分组策略和合并门禁。PR 与各项目 CI 结果待补。 | Fixing |

@@ -1,0 +1,51 @@
+name: Selenium Demo CI
+
+on:
+  push:
+    paths:
+      - "projects/functional/selenium-demo/**"
+      - ".github/workflows/selenium-demo-ci.yml"
+  pull_request:
+    paths:
+      - "projects/functional/selenium-demo/**"
+      - ".github/workflows/selenium-demo-ci.yml"
+
+concurrency:
+  group: selenium-demo-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: projects/functional/selenium-demo
+
+jobs:
+  unit-tests:
+    name: Selenium Demo / Python 3.11
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: projects/functional/selenium-demo/requirements.txt
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Lint
+        run: |
+          black --check src/ tests/
+          flake8 src/ tests/ --max-line-length=120
+
+      - name: Offline WebDriver smoke tests
+        env:
+          HEADLESS: "true"
+        run: pytest tests/smoke/test_webdriver_smoke.py -m smoke -v

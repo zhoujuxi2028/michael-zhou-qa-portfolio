@@ -174,6 +174,8 @@ python3 -m venv venv && source venv/bin/activate
 
 ### Dependabot PR 处理规则（防 PDEF-007 复发）
 
+跨目录 Dependabot 分组范围、各项目 CI 映射与缺失检查的阻断规则见 [Dependabot 维护指南](docs/process/dependabot-maintenance.md)。
+
 Dependabot PR CI 报红时，按以下流程排查，**不要直接关闭**：
 
 | 步骤 | 操作 |
@@ -210,6 +212,7 @@ All workflows are in root `.github/workflows/` (GitHub ignores subdirectory work
 | `api-testing-ci.yml` | api-testing-demo | Validate collections → Newman tests (316 assertions) |
 | `microservice-ci.yml` | microservice-testing-platform | Microservice Testing CI: code quality + unit/contract/integration/e2e/observability tests (138 tests) |
 | `robot-framework-ci.yml` | robot-framework-demo | Robot Framework / Pabot parallel + Selenium Grid + Rebot merge (9 tests) |
+| `selenium-demo-ci.yml` | selenium-demo | Selenium Demo CI: lint + offline headless Chrome smoke test (no IWSVA required) |
 | `iwsva-cypress-e2e-ci.yml` | iwsva-cypress-e2e | IWSVA Cypress E2E CI: offline Chrome smoke test (no IWSVA required) |
 | `cicd-demo-pr.yml` | cicd-demo | PR Gate: lint + unit/contract tests + Docker build + quick security scan |
 | `cicd-demo-deploy.yml` | cicd-demo | Deploy Pipeline: Helm package + SBOM + Newman image push to ACR → staging (auto) → smoke test → production (manual approval) |

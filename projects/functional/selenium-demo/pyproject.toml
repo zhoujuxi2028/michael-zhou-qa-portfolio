@@ -7,7 +7,7 @@ name = "iwsva-selenium-tests"
 version = "1.0.0"
 description = "Enterprise Selenium test automation framework for IWSVA"
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.11"
 license = {text = "MIT"}
 authors = [
     {name = "QA Automation Team"}
@@ -43,7 +43,7 @@ where = ["src"]
 # ==================== Black Configuration ====================
 [tool.black]
 line-length = 100
-target-version = ["py39", "py310", "py311"]
+target-version = ["py311"]
 include = '\.pyi?$'
 extend-exclude = '''
 /(
@@ -58,7 +58,7 @@ extend-exclude = '''
 # ==================== Ruff Configuration ====================
 [tool.ruff]
 line-length = 100
-target-version = "py39"
+target-version = "py311"
 exclude = [
     ".git",
     "__pycache__",

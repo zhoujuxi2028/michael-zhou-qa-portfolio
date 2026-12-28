@@ -35,6 +35,7 @@ docs/
 | 查看服务级别协议 | [SLA.md](SLA.md) |
 | 查看事故升级矩阵 | [INCIDENT-ESCALATION.md](INCIDENT-ESCALATION.md) |
 | 查看 5 阶段开发流程 | [dev-process-checklist.md](dev-process-checklist.md) |
+| 查看 Dependabot 跨目录更新与 CI 验证 | [process/dependabot-maintenance.md](process/dependabot-maintenance.md) |
 | 查看提交规范 | [GIT-COMMIT-CONVENTION.md](GIT-COMMIT-CONVENTION.md) |
 | 查看计划模板 | [plan-template.md](plan-template.md) |
 | 查看环境/操作指南 | [process/](process/) |

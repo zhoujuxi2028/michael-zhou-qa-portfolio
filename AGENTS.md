@@ -61,7 +61,7 @@ Python projects (run inside the project dir, venv activated):
 | `projects/multimedia/av-testing-demo` | `pytest -v` (19 tests; bundled ffmpeg via `imageio-ffmpeg`) |
 | `projects/quality/static-analysis-coverage-lab` | `bash scripts/gate.sh [--level A]` · `bash scripts/analyze.sh` · `bash scripts/cover.sh full\|partial` · `bash scripts/verify-linux.sh` (CI-equivalent) · `python3 -m unittest discover -s tests -p 'test_*.py'` |
 | `projects/platform/sid-iam-testing-platform` | `pytest tests/ -v` (mock services, no real SID env) |
-| `projects/functional/selenium-demo` | `pytest tests/ -v`; black/flake8; needs browser + IWSVA env |
+| `projects/functional/selenium-demo` | `black --check src/ tests/` · `flake8 src/ tests/ --max-line-length=120` · `HEADLESS=true pytest tests/smoke/test_webdriver_smoke.py -m smoke -v` (headless Chrome, no IWSVA); full UI/SSH tests require IWSVA credentials/network |
 | `projects/functional/robot-framework-demo` | `docker-compose up -d` (Selenium Grid :4444), then `bash scripts/run_pabot.sh`; Rebot merges reports |
 
 Single test:
