@@ -26,7 +26,6 @@
 
 | Defect ID | GitHub Issue | 标题摘要 | 项目 / 范围 | 严重度 | Blocking? | 发现日期 | 状态 | 关联 Waiver | 关联 RCA / Postmortem |
 |-----------|--------------|----------|-------------|--------|-----------|----------|------|-------------|------------------------|
-| PDEF-038 | [#1157](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/1157) | 跨目录 Dependabot 更新缺少 Selenium 项目级 CI；Selenium/IVI 依赖更新未合并，CI 路径映射与维护规则不完整 | `selenium-demo` + `ivi-integration-lab` / dependency governance + CI | P2 | No | 2026-12-27 | Fixing | — | DEF-026 |
 
 > 已存在的项目级活跃缺陷请见对应项目登记表（见第 6 节"项目级登记入口"）。
 >
@@ -50,6 +49,7 @@
 
 | Defect ID | GitHub Issue | 标题摘要 | 项目 / 范围 | 严重度 | 关闭日期 | 关闭方式 | 关联 Commit / PR |
 |-----------|--------------|----------|-------------|--------|----------|----------|-------------------|
+| PDEF-038 | [#1157](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/1157) | 跨目录 Dependabot 更新缺少 Selenium CI 与项目验证 | `selenium-demo` + `ivi-integration-lab` / dependency governance + CI | P2 | 2026-12-28 | 补齐 Selenium CI、依赖更新及跨目录验证规则；DEF-026 | PR #1162 |
 | PDEF-037 | [#1159](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/1159) | 两项目 lockfile 引入存在安全告警的 Handlebars 版本 | `api-testing-demo` + `cicd-demo` / dev dependencies | P0 | 2026-12-27 | 固定 Handlebars 4.7.10，20 项 CI 通过，20 条跟踪告警 fixed；DEF-025 | PR #1160 / [RCA](../postmortems/RCA-2026-12-27-PDEF-037-handlebars-security-alerts.md) |
 | PDEF-001 | N/A | `defect-register.md` 指向 `performance-testing-platform/docs/qa/defect-register.md` 的 Markdown 链接断链（真实路径为 `docs/qa/defects/register.md`），导致 `Repository Meta CI / lint` 在 PR #248（run #26346106861）报红 | 仓库级 / docs 治理 | P2 | 2026-05-23 | 修正链接 + 补充 RCA | PR (本次) / [RCA](../postmortems/RCA-2026-05-23-PDEF-001-broken-markdown-link.md) |
 | PDEF-002 | N/A | `cicd-demo-pr.yml` 的 `pr-gate` 汇总 job 继承 workflow 级 `defaults.run.working-directory: cicd-demo`，但该 job 不 checkout 仓库，导致 `An error occurred trying to start process '/usr/bin/bash' with working directory '.../cicd-demo'. No such file or directory`，在 PR #249（run #26346396345）`CICD Demo / PR Gate` 报红 | cicd-demo / CI | P2 | 2026-05-24 | 在 `pr-gate` job 内显式设置 `defaults.run.working-directory: .` 覆盖 workflow 级默认；补充 RCA | PR #249 / [RCA](../postmortems/RCA-2026-05-24-PDEF-002-cicd-pr-gate-working-dir.md) |
@@ -130,6 +130,7 @@
 
 | 日期 | 变更内容 | 操作人 |
 |------|----------|--------|
+| 2026-12-28 | 关闭 PDEF-038 / DEF-026（Issue #1157）：PR #1162 已合并，Selenium 与 IVI CI 通过 | QA |
 | 2026-12-27 | 关闭 PDEF-037 / DEF-025（Issue #1159）：PR #1160 已合并，20 项 CI 通过，20 条跟踪告警 fixed | QA |
 | 2026-12-27 | 登记 PDEF-038 / DEF-026（Issue #1157）：补齐 Selenium 离线 smoke CI、Selenium/IVI 依赖核验与跨目录 Dependabot 维护规则 | QA |
 | 2026-12-18 | 关闭 Issue #1102（PDEF-036 遗留项）：`k8s/job-newman.yaml` 的 `postman-config` 由 emptyDir 占位改为挂载 `postman-collection` ConfigMap（内嵌 `postman/api-collection.json`）；新增 `scripts/tests/k8s-manifests.test.js` 并接入 `cicd-demo-pr.yml` | QA |
