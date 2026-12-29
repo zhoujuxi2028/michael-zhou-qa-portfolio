@@ -26,7 +26,6 @@
 
 | Defect ID | GitHub Issue | 标题摘要 | 项目 / 范围 | 严重度 | Blocking? | 发现日期 | 状态 | 关联 Waiver | 关联 RCA / Postmortem |
 |-----------|--------------|----------|-------------|--------|-----------|----------|------|-------------|------------------------|
-| PDEF-041 | [#1171](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/1171) | 六项目依赖安全告警（含 DEF-029） | functional / platform / infra | P1 | Yes | 2026-12-29 | Fixing | 无 | [修复记录](../../superpowers/plans/2026-12-29-dependency-alerts.md) |
 
 > 已存在的项目级活跃缺陷请见对应项目登记表（见第 6 节"项目级登记入口"）。
 >
@@ -50,6 +49,7 @@
 
 | Defect ID | GitHub Issue | 标题摘要 | 项目 / 范围 | 严重度 | 关闭日期 | 关闭方式 | 关联 Commit / PR |
 |-----------|--------------|----------|-------------|--------|----------|----------|-------------------|
+| PDEF-041 | [#1171](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/1171) | 六项目依赖安全告警（含 DEF-029） | functional / platform / infra | P1 | 2026-12-29 | DEF-029 六项目依赖治理，合并后原告警 36/36 均 fixed、仓库 open 告警 0；兼容措施由 [#1172](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/1172) 跟踪 | [PR #1173](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/pull/1173) `826e2b28` / [修复记录](../../superpowers/plans/2026-12-29-dependency-alerts.md) |
 | PDEF-040 | [#1169](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/1169) | Newman 间接依赖 node-forge 固定在受影响版本 | API Testing + CI/CD Demo | P0 | 2026-12-29 | DEF-028，定向升级至 1.6.0，目标告警归零，移除覆盖由 [#1167](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/1167) 跟踪 | [PR #1168](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/pull/1168) `d91f1fed` / [RCA](../postmortems/RCA-2026-12-29-PDEF-040-node-forge.md) |
 | PDEF-039 | [#1165](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/1165) | 公网耗时波动影响 Newman 功能回归 | cicd-demo / Newman | P1 | 2026-12-29 | DEF-027 本地回归与真实冒烟分离，合并后 staging 18/18，未豁免 | [PR #1164](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/pull/1164) `fd025b0c` / [RCA](../postmortems/RCA-2026-12-29-PDEF-039-newman-flaky-test.md) |
 | PDEF-038 | [#1157](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/1157) | 跨目录 Dependabot 更新缺少 Selenium CI 与项目验证 | `selenium-demo` + `ivi-integration-lab` / dependency governance + CI | P2 | 2026-12-28 | 补齐 Selenium CI、依赖更新及跨目录验证规则；DEF-026 | PR #1162 |
@@ -133,6 +133,7 @@
 
 | 日期 | 变更内容 | 操作人 |
 |------|----------|--------|
+| 2026-12-29 | 验证并关闭 PDEF-041 / DEF-029。[PR #1173](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/pull/1173) 已合并，原告警 36/36 均 fixed、仓库 open 告警 0；兼容措施跟踪 [#1172](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/1172) 保持开放 | QA |
 | 2026-12-29 | 登记 PDEF-041 / DEF-029，治理 36 条告警，跟踪兼容措施退出条件 | QA |
 | 2026-12-29 | 补录并关闭 PDEF-040 / DEF-028，[#1169](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/1169) 已完成。临时覆盖跟踪 [#1167](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/1167) 保持开放 | QA |
 | 2026-12-29 | PDEF-039 / DEF-027 验证后关闭。[PR #1164](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/pull/1164) 已合并，21 项检查通过，[#1165](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/1165) 已补录并完成 | QA |
