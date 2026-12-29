@@ -1,6 +1,6 @@
 # P0 两个 Newman 项目的 node-forge 修复设计
 
-第二阶段待评审。基线为 63d540e6，目标为两个 npm 锁文件关联的 44 条告警（18 High、14 Medium、12 Low）。合并后以 GitHub 按路径和包名复查为准。
+2026-12-29 第三阶段返工。基线为 63d540e6，目标为两个 npm 锁文件关联的 44 条告警（18 High、14 Medium、12 Low）。合并后以 GitHub 按路径和包名复查为准。
 
 ## 依赖架构和选择
 
@@ -12,7 +12,7 @@
 {
   "overrides": {
     "handlebars": "4.7.10",
-    "postman-runtime": { "node-forge": "1.4.4" }
+    "postman-runtime": { "node-forge": "1.6.0" }
   }
 }
 ```
@@ -30,14 +30,14 @@
 
 | 检查 | 操作 | 通过条件 |
 |---|---|---|
-| 可复现安装 | 各项目 npm ci 后运行 npm ls node-forge --all | 均仅解析到 1.4.4，无 invalid |
+| 可复现安装 | 各项目 npm ci 后运行 npm ls node-forge --all | 均仅解析到 1.6.0，无 invalid |
 | API | npm run validate，使用临时 db.json 副本启动 3001 服务，运行 npm test | 校验通过，JSON 断言数大于零且无失败，HTML 可读 |
 | CI/CD | 创建 newman 输出目录并运行 npm run test:newman | 退出码为零，JUnit 有用例且无失败或错误，HTML 可读 |
 | 安全 | 比较两项目 npm audit --json 的前后结果，合并后复查 Dependabot | 目标告警归零，无新增告警，保留其他失败记录 |
 
 ## PoC 与风险评审
 
-临时副本使用 Node 26.15.0、npm 11.21.3。两个项目均通过 npm ci --ignore-scripts、npm ls 和 Newman 版本检查。逐字段比较确认两个锁文件都仅改变上述三项。用临时 RSA 密钥验证了 PKCS#8 读取和重新导出一致。集合未发现 ASAP 配置，该检查只覆盖密钥转换。CI 版本、生命周期脚本和完整集合仍待验证。
+原方案（1.4.4）的临时副本使用 Node 26.15.0、npm 11.21.3。两个项目均通过 npm ci --ignore-scripts、npm ls 和 Newman 版本检查。逐字段比较确认两个锁文件都仅改变上述三项。用临时 RSA 密钥验证了 PKCS#8 读取和重新导出一致。集合未发现 ASAP 配置，该检查只覆盖密钥转换。CI 版本、生命周期脚本和完整集合仍待验证。
 
 - 上游精确依赖被覆盖。每次升级 Newman 或 runtime 时复核，原生依赖满足修复要求后删除覆盖并重跑回归。出现兼容问题时成对回退受影响项目的清单与锁文件，重新登记风险。
 - 外部服务不可用时记录阻塞并重跑，不能判作通过。
@@ -47,4 +47,8 @@
 
 建议标题为 `fix: remove Newman node-forge override [expires: 2027-01-02]`，标签为 `workaround`、`P2`。合并前创建并关联 Issue，逾期升级为 P1。
 
-两个项目的 package.json 均限定 postman-runtime 下的 node-forge 为 1.4.4。上游仍固定 1.3.1，覆盖可能影响 ASAP 私钥解析，也会阻止自动采用后续修复。复核 Newman 发布版本，待其依赖树原生包含安全版本后，分别删除定向覆盖，保留 Handlebars 配置，重建锁文件。通过上述安装、集合回归和告警复查后关闭 Issue。
+两个项目的 package.json 均限定 postman-runtime 下的 node-forge 为 1.6.0。上游仍固定 1.3.1，覆盖可能影响 ASAP 私钥解析，也会阻止自动采用后续修复。复核 Newman 发布版本，待其依赖树原生包含安全版本后，分别删除定向覆盖，保留 Handlebars 配置，重建锁文件。通过上述安装、集合回归和告警复查后关闭 Issue。
+
+## 2026-12-29 返工依据
+
+首轮第四阶段审计发现 1.4.4 在每个项目仍命中 7 条公告，其中 2 条高危。改用 1.6.0 后，两个锁文件的 npm audit 均不再列出 node-forge。其他依赖仍有告警，整体审计仍返回 1。两份锁文件相对 c2978ccd 均只更新目标包的版本、下载地址和完整性摘要。外部服务响应时间与 TLS 连接在首轮不稳定，复测时保留原有 2 秒阈值和各轮结果。

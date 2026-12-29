@@ -66,7 +66,7 @@
   "overrides": {
     "handlebars": "4.7.10",
     "postman-runtime": {
-      "node-forge": "1.4.4"
+      "node-forge": "1.6.0"
     }
   }
 }
