@@ -43,9 +43,9 @@
 - 外部服务不可用时记录阻塞并重跑，不能判作通过。
 - 复核 Dockerfile.newman 后确认镜像独立使用 postman/newman:6-alpine。两个锁文件的验证结果不覆盖镜像，镜像依赖需单独核查。
 
-## 第三阶段风险跟踪与待发布 Issue
+## 临时覆盖跟踪与退出条件
 
-建议标题为 `fix: remove Newman node-forge override [expires: 2027-01-02]`，标签为 `workaround`、`P2`。合并前创建并关联 Issue，逾期升级为 P1。
+[Issue #1167](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/1167) 于 2026-12-29 创建，标签为 `workaround`、`P2`，到期日为 2027-01-03。逾期未解决则升级至 P1。引入覆盖的 PR 合并时保留工单，移除覆盖并验证后再关闭。
 
 两个项目的 package.json 均限定 postman-runtime 下的 node-forge 为 1.6.0。上游仍固定 1.3.1，覆盖可能影响 ASAP 私钥解析，也会阻止自动采用后续修复。复核 Newman 发布版本，待其依赖树原生包含安全版本后，分别删除定向覆盖，保留 Handlebars 配置，重建锁文件。通过上述安装、集合回归和告警复查后关闭 Issue。
 
