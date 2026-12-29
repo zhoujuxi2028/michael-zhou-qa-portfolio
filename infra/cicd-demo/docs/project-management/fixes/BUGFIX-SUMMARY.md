@@ -132,4 +132,4 @@ Node 20.20.0，Newman 6.2.3。未改断言和环境文件，未自动重试。
 | 隔离副本去掉用户 email | npm 返回 1，JUnit 记录 First user has required properties 失败 |
 | npm run test:newman:external | 单轮 18/18，GET /users 为 1967 ms，仅代表当次结果 |
 
-预防措施为将本地入口与负向验证接入 PR，部署仍执行真实冒烟。共享工作流接入及远程失败传播尚未验证。项目问题无需调整仓库通用流程。
+预防措施为将本地入口与负向验证接入 PR，部署仍执行真实冒烟。PR 工作流执行本地集合与异常用例，部署使用外部入口。远程验证与关闭状态见[缺陷主表](../../../../../docs/project-management/defect-tracking/defect-register.md)。项目问题无需调整仓库通用流程。

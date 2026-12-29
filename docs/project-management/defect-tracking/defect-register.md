@@ -26,7 +26,7 @@
 
 | Defect ID | GitHub Issue | 标题摘要 | 项目 / 范围 | 严重度 | Blocking? | 发现日期 | 状态 | 关联 Waiver | 关联 RCA / Postmortem |
 |-----------|--------------|----------|-------------|--------|-----------|----------|------|-------------|------------------------|
-| PDEF-039 | 待关联 | 外部响应时间波动导致 Newman 回归间歇失败 | cicd-demo / 部署冒烟 | P1 | Yes（受影响的回归验收） | 2026-12-29 | Triaged | 无 | [复现与需求](../../../infra/cicd-demo/docs/project-management/requirements/REQUIREMENTS.md)，RCA 待补 |
+| PDEF-039 | 待关联 | 外部响应时间波动导致 Newman 回归间歇失败 | cicd-demo / 部署冒烟 | P1 | Yes（受影响的回归验收） | 2026-12-29 | Fixing | 无 | [复现与需求](../../../infra/cicd-demo/docs/project-management/requirements/REQUIREMENTS.md)，[RCA](../postmortems/RCA-2026-12-29-PDEF-039-newman-flaky-test.md) |
 
 > 已存在的项目级活跃缺陷请见对应项目登记表（见第 6 节"项目级登记入口"）。
 >
@@ -131,6 +131,7 @@
 
 | 日期 | 变更内容 | 操作人 |
 |------|----------|--------|
+| 2026-12-29 | PDEF-039 / DEF-027 转为 Fixing，提交 `20c7a798` 完成本地隔离，补充 RCA 和工作流验证要求 | QA |
 | 2026-12-29 | 登记 PDEF-039 / DEF-027，跟踪 Newman 首请求耗时波动 | QA |
 | 2026-12-28 | 关闭 PDEF-038 / DEF-026（Issue #1157）：PR #1162 已合并，Selenium 与 IVI CI 通过 | QA |
 | 2026-12-27 | 关闭 PDEF-037 / DEF-025（Issue #1159）：PR #1160 已合并，20 项 CI 通过，20 条跟踪告警 fixed | QA |

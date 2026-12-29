@@ -71,7 +71,9 @@ jobs:
           set -euo pipefail
           mkdir -p dist
           helm package helm/qa-portfolio --destination dist
-          CHART_FILE=$(ls dist/qa-portfolio-*.tgz | head -n1)
+          charts=(dist/qa-portfolio-*.tgz)
+          CHART_FILE=${charts[0]}
+          test -f "$CHART_FILE"
           CHART_VERSION=$(basename "$CHART_FILE" .tgz | sed 's/qa-portfolio-//')
           echo "chart_file=$(basename "$CHART_FILE")" >> "$GITHUB_OUTPUT"
           echo "chart_version=$CHART_VERSION" >> "$GITHUB_OUTPUT"
@@ -216,17 +218,12 @@ jobs:
 
       - name: Run Newman smoke test
         working-directory: infra/cicd-demo
-        shell: bash
-        run: |
-          set -euo pipefail
-          echo "🔍 [staging] Running Newman smoke test against external API..."
-          npx --no-install newman run postman/api-collection.json \
-            -e postman/environment.json \
-            --iteration-count 1 \
-            --timeout-request 10000 \
-            -r cli,junit \
-            --reporter-junit-export newman/smoke-junit.xml
-          echo "✅ [staging] Smoke test passed."
+        run: npm run test:newman:external
+
+      - name: Preserve staging JUnit report name
+        if: always()
+        working-directory: infra/cicd-demo
+        run: cp newman/external/junit.xml newman/smoke-junit.xml
 
       - name: Upload smoke test results
         if: always()
@@ -234,7 +231,7 @@ jobs:
         with:
           name: staging-smoke-results
           path: infra/cicd-demo/newman/smoke-junit.xml
-          if-no-files-found: ignore
+          if-no-files-found: error
           retention-days: 14
 
   # ---------------------------------------------------------------------------
