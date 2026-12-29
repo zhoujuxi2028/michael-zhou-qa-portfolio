@@ -26,7 +26,6 @@
 
 | Defect ID | GitHub Issue | 标题摘要 | 项目 / 范围 | 严重度 | Blocking? | 发现日期 | 状态 | 关联 Waiver | 关联 RCA / Postmortem |
 |-----------|--------------|----------|-------------|--------|-----------|----------|------|-------------|------------------------|
-| PDEF-039 | 待关联 | 外部响应时间波动导致 Newman 回归间歇失败 | cicd-demo / 部署冒烟 | P1 | Yes（受影响的回归验收） | 2026-12-29 | Fixing | 无 | [复现与需求](../../../infra/cicd-demo/docs/project-management/requirements/REQUIREMENTS.md)，[RCA](../postmortems/RCA-2026-12-29-PDEF-039-newman-flaky-test.md) |
 
 > 已存在的项目级活跃缺陷请见对应项目登记表（见第 6 节"项目级登记入口"）。
 >
@@ -50,6 +49,7 @@
 
 | Defect ID | GitHub Issue | 标题摘要 | 项目 / 范围 | 严重度 | 关闭日期 | 关闭方式 | 关联 Commit / PR |
 |-----------|--------------|----------|-------------|--------|----------|----------|-------------------|
+| PDEF-039 | [#1165](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/1165) | 公网耗时波动影响 Newman 功能回归 | cicd-demo / Newman | P1 | 2026-12-29 | DEF-027 本地回归与真实冒烟分离，合并后 staging 18/18，未豁免 | [PR #1164](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/pull/1164) `fd025b0c` / [RCA](../postmortems/RCA-2026-12-29-PDEF-039-newman-flaky-test.md) |
 | PDEF-038 | [#1157](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/1157) | 跨目录 Dependabot 更新缺少 Selenium CI 与项目验证 | `selenium-demo` + `ivi-integration-lab` / dependency governance + CI | P2 | 2026-12-28 | 补齐 Selenium CI、依赖更新及跨目录验证规则；DEF-026 | PR #1162 |
 | PDEF-037 | [#1159](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/1159) | 两项目 lockfile 引入存在安全告警的 Handlebars 版本 | `api-testing-demo` + `cicd-demo` / dev dependencies | P0 | 2026-12-27 | 固定 Handlebars 4.7.10，20 项 CI 通过，20 条跟踪告警 fixed；DEF-025 | PR #1160 / [RCA](../postmortems/RCA-2026-12-27-PDEF-037-handlebars-security-alerts.md) |
 | PDEF-001 | N/A | `defect-register.md` 指向 `performance-testing-platform/docs/qa/defect-register.md` 的 Markdown 链接断链（真实路径为 `docs/qa/defects/register.md`），导致 `Repository Meta CI / lint` 在 PR #248（run #26346106861）报红 | 仓库级 / docs 治理 | P2 | 2026-05-23 | 修正链接 + 补充 RCA | PR (本次) / [RCA](../postmortems/RCA-2026-05-23-PDEF-001-broken-markdown-link.md) |
@@ -131,6 +131,7 @@
 
 | 日期 | 变更内容 | 操作人 |
 |------|----------|--------|
+| 2026-12-29 | PDEF-039 / DEF-027 验证后关闭。[PR #1164](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/pull/1164) 已合并，21 项检查通过，[#1165](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/1165) 已补录并完成 | QA |
 | 2026-12-29 | PDEF-039 / DEF-027 转为 Fixing，提交 `20c7a798` 完成本地隔离，补充 RCA 和工作流验证要求 | QA |
 | 2026-12-29 | 登记 PDEF-039 / DEF-027，跟踪 Newman 首请求耗时波动 | QA |
 | 2026-12-28 | 关闭 PDEF-038 / DEF-026（Issue #1157）：PR #1162 已合并，Selenium 与 IVI CI 通过 | QA |

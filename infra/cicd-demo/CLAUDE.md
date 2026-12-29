@@ -26,8 +26,8 @@ npm test
 - Docker / K8S 相关变更优先保持脚本和 README 一致
 
 ## GitHub Actions（根目录 `.github/workflows/`）
-- `cicd-demo-pr.yml` — PR Gate（lint + unit/contract tests + Docker build + 快速安全扫描）
-- `cicd-demo-deploy.yml` — Deploy Pipeline（Helm package + SBOM + Newman 镜像推送 ACR → staging auto + smoke test → production 手动审批）
+- `cicd-demo-pr.yml` — PR Gate（lint + 本地 Newman 回归及异常验证 + Docker build + 快速安全扫描）
+- `cicd-demo-deploy.yml` — Deploy Pipeline（Helm package + SBOM + Newman 镜像推送 ACR → staging auto + Newman 外部冒烟 → production 手动审批）
 - `cicd-demo-terraform.yml` — Terraform CI（fmt-check + validate + Trivy IaC + tf-gate）
 - `docker-tests.yml` — Nightly Docker 全量回归
 - `security-scan.yml` — 深度安全扫描（Trivy fs/Docker/IaC + npm audit → SARIF）

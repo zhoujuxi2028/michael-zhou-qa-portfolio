@@ -113,7 +113,7 @@ ls cypress/videos/*.mp4 | wc -l  # ✅ 应该是 2
 
 ## PDEF-039 / DEF-027 · Newman 执行入口分离
 
-2026-12-29，第三阶段项目内开发自测。关联[缺陷记录](BUG-LIST.md)和[验收标准](../requirements/REQUIREMENTS.md)。
+2026-12-29 已关闭。[PR #1164](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/pull/1164) 合并后 staging 外部冒烟 18/18，详见[关闭记录](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/1165#issuecomment-8177026468)。关联[缺陷记录](BUG-LIST.md)和[验收标准](../requirements/REQUIREMENTS.md)。
 
 ### 根因与漏出阶段
 

@@ -28,7 +28,7 @@
 | NFR-CICD-002 | 安全 | Trivy SARIF → GitHub Security |
 | NFR-CICD-003 | 恢复 | ArgoCD 自愈功能 |
 
-## PDEF-039 · Newman 回归稳定性（P1，待评审）
+## PDEF-039 · Newman 回归稳定性（P1，已关闭）
 
 作为发布负责人，我需要区分接口行为回归和外部服务波动，以便在离线环境验证功能，并在真实服务异常时获得可追查的失败报告。
 
@@ -44,7 +44,7 @@
 
 第二轮仅耗时断言失败。集合依赖 JSONPlaceholder，首个请求必须低于 2000 ms。部署工作流的 10000 ms 请求超时与该断言相互独立。PR 工作流只静态检查集合，部署冒烟实际执行集合。尚无证据将延迟归因于 DNS、TLS、服务端或依赖升级。
 
-### 拟议验收标准
+### 验收标准
 
 | ID | 场景 | 验收条件 |
 |---|---|---|
@@ -53,13 +53,13 @@
 | STAB-03 | 外部冒烟 | 保留真实目标、2000 ms 严格上限和部署失败传播。慢响应与连接错误分别可识别，外部异常不会改变独立功能回归结果。 |
 | STAB-04 | 结果追溯 | 独立保存各入口的目标、耗时、失败明细和退出状态。保留本地 HTML 与 JUnit、部署 JUnit，失败也上传可用报告。 |
 
-现有集合使用 baseUrl 变量，可在 Node 20 与 Newman 环境验证不同目标。具体实现与新增依赖留待设计评审。范围限 FR-CICD-010、011，不调整 Cypress、依赖安全修复或部署放行策略。见[风险记录](../risks.md)。
+现有集合使用 baseUrl 变量，可在 Node 20 与 Newman 环境验证不同目标。实现复用 Node 内置模块和现有依赖。范围限 FR-CICD-010、011，不调整 Cypress、依赖安全修复或部署放行策略。见[风险记录](../risks.md)。
 
-### 分类与实施任务（第二阶段待评审）
+### 分类与实施任务（已完成）
 
-**Defect** 为 PDEF-039 / DEF-027，分类为 P1 测试稳定性缺陷。相同集合在功能响应符合预期时，公网耗时波动会改变功能回归结论。真实接口超时仍是有效的冒烟失败。GitHub Issue 用于跟踪同一缺陷，建议标签为 `proj:cicd`、`bug/test`、`P1`。下列 Task 均归属该缺陷，使用同一组验收证据。
+**Defect** 为 PDEF-039 / DEF-027，分类为 P1 测试稳定性缺陷。相同集合在功能响应符合预期时，公网耗时波动会改变功能回归结论。真实接口超时仍是有效的冒烟失败。关联工单 [#1165](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/1165) 已关闭，标签为 `proj:cicd`、`bug/test`、`P1`。下列 Task 均归属该缺陷，使用同一组验收证据。
 
-| Task | 第三阶段拟修改位置 | 交付与验证 |
+| Task | 实施位置 | 交付与验证 |
 |---|---|---|
 | T1 | scripts/tests/ | 先写目标隔离、异常响应与退出码检查，记录修复前失败 |
 | T2 | scripts/newman-mock.js | 实现[响应契约](../../architecture/ARCHITECTURE.md)和独立生命周期 |
@@ -67,9 +67,4 @@
 | T4 | cicd-demo-pr.yml、cicd-demo-deploy.yml、项目 README | 接入回归与冒烟，记录命令变化，核对根 README 和 CLAUDE 工作流索引，执行同步检查 |
 | T5 | [测试计划](../../qa/test-plan.md)、缺陷记录 | 第四阶段复验并提交结果，关闭前补充 RCA |
 
-拟用的本地环境覆盖示例，端口取自已就绪的监听器。
-
-```js
-const baseUrl = `http://127.0.0.1:${server.address().port}`
-const envVar = [{ key: 'baseUrl', value: baseUrl, enabled: true }]
-```
+环境覆盖与目标校验见[执行入口](../../../scripts/run-newman.js)。
