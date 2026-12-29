@@ -507,3 +507,10 @@ npm test                                        # All pass
 ```
 
 See [FAQ-GUIDE.md](docs/guides/FAQ-GUIDE.md) for 35+ Q&A with detailed answers.
+
+
+## Newman 安装兼容性
+
+运行 `npm ci` 时保留安装脚本。Newman 6.2.3 直接调用旧版 CSV 导出，postman-collection 4.4.0 使用 Faker 5 的接口。[安装脚本](scripts/newman-compat.cjs) 在本项目 node_modules 中调整这两个导入，使用 [Faker 适配器](scripts/faker-compat.cjs) 与 csv-parse 的命名导出。重复运行不会重复修改。上游版本或导入方式变化时需复核。禁用安装脚本会导致 Newman 无法启动。
+
+Faker 10.6.0 要求 Node 20.19+（20 系列）、22.13+（22 系列）或更高的受支持版本。生成数据的格式与旧版本可能不同。后续移除适配器由 [#1172](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/1172) 跟踪。

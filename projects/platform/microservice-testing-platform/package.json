@@ -39,5 +39,9 @@
     "ioredis": "^6.2.0",
     "prom-client": "^15.1.0",
     "winston": "^3.11.0"
+  },
+  "overrides": {
+    "glob": "14.0.6",
+    "minimatch": "11.0.30"
   }
 }
