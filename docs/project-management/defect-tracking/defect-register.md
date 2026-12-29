@@ -49,6 +49,7 @@
 
 | Defect ID | GitHub Issue | 标题摘要 | 项目 / 范围 | 严重度 | 关闭日期 | 关闭方式 | 关联 Commit / PR |
 |-----------|--------------|----------|-------------|--------|----------|----------|-------------------|
+| PDEF-040 | [#1169](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/1169) | Newman 间接依赖 node-forge 固定在受影响版本 | API Testing + CI/CD Demo | P0 | 2026-12-29 | DEF-028，定向升级至 1.6.0，目标告警归零，移除覆盖由 [#1167](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/1167) 跟踪 | [PR #1168](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/pull/1168) `d91f1fed` / [RCA](../postmortems/RCA-2026-12-29-PDEF-040-node-forge.md) |
 | PDEF-039 | [#1165](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/1165) | 公网耗时波动影响 Newman 功能回归 | cicd-demo / Newman | P1 | 2026-12-29 | DEF-027 本地回归与真实冒烟分离，合并后 staging 18/18，未豁免 | [PR #1164](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/pull/1164) `fd025b0c` / [RCA](../postmortems/RCA-2026-12-29-PDEF-039-newman-flaky-test.md) |
 | PDEF-038 | [#1157](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/1157) | 跨目录 Dependabot 更新缺少 Selenium CI 与项目验证 | `selenium-demo` + `ivi-integration-lab` / dependency governance + CI | P2 | 2026-12-28 | 补齐 Selenium CI、依赖更新及跨目录验证规则；DEF-026 | PR #1162 |
 | PDEF-037 | [#1159](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/1159) | 两项目 lockfile 引入存在安全告警的 Handlebars 版本 | `api-testing-demo` + `cicd-demo` / dev dependencies | P0 | 2026-12-27 | 固定 Handlebars 4.7.10，20 项 CI 通过，20 条跟踪告警 fixed；DEF-025 | PR #1160 / [RCA](../postmortems/RCA-2026-12-27-PDEF-037-handlebars-security-alerts.md) |
@@ -131,6 +132,7 @@
 
 | 日期 | 变更内容 | 操作人 |
 |------|----------|--------|
+| 2026-12-29 | 补录并关闭 PDEF-040 / DEF-028，[#1169](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/1169) 已完成。临时覆盖跟踪 [#1167](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/1167) 保持开放 | QA |
 | 2026-12-29 | PDEF-039 / DEF-027 验证后关闭。[PR #1164](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/pull/1164) 已合并，21 项检查通过，[#1165](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/1165) 已补录并完成 | QA |
 | 2026-12-29 | PDEF-039 / DEF-027 转为 Fixing，提交 `20c7a798` 完成本地隔离，补充 RCA 和工作流验证要求 | QA |
 | 2026-12-29 | 登记 PDEF-039 / DEF-027，跟踪 Newman 首请求耗时波动 | QA |

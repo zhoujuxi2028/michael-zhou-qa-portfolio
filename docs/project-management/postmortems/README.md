@@ -18,6 +18,7 @@
 | [RCA-2026-05-26-PDEF-005-rca-broken-links.md](RCA-2026-05-26-PDEF-005-rca-broken-links.md) | 专项 RCA | DEF-023 RCA 文件相对路径错误，含 Markdown 断链模式分析（Q2 第 3 次） |
 | [RCA-2026-12-27-PDEF-037-handlebars-security-alerts.md](RCA-2026-12-27-PDEF-037-handlebars-security-alerts.md) | 专项 RCA | #1159 两项目 Handlebars 依赖告警（修复与 CI/告警状态待收尾） |
 | [RCA-2026-12-29-PDEF-039-newman-flaky-test.md](RCA-2026-12-29-PDEF-039-newman-flaky-test.md) | 专项 RCA | PDEF-039 / DEF-027，Newman 本地回归与外部冒烟隔离 |
+| [RCA-2026-12-29-PDEF-040-node-forge.md](RCA-2026-12-29-PDEF-040-node-forge.md) | 专项 RCA | PDEF-040 / DEF-028，Newman 间接依赖安全修复与覆盖退出条件 |
 
 ## 2. 企业级归档与治理规则
 

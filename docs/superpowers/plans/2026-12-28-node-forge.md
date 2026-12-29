@@ -65,3 +65,7 @@
 每个项目 npm 的 node-forge 公告从 33 条降至 0，未发现新增公告。四次 npm audit 均返回 1，仍有其他包告警。GitHub 按清单计数，与 npm 统计口径不同。Node 20 仍低于 Cypress 和 lint-staged 的声明要求，本轮未运行 Cypress 或检查独立 Docker 镜像。
 
 外部冒烟首轮 17/18，GET /users 返回 200，2945 ms 超过原有 2000 ms 阈值，退出码 1。另一次独立对照中，main 1.3.1 为 768 ms，候选 1.6.0 为 850 ms，均 18/18。独立对照不覆盖首轮失败。当前样本无法归因于版本变化。保留原有部署阻断规则，合并后单独核验外部冒烟和两条路径的 GitHub 告警。
+
+## 第五阶段关闭
+
+2026-12-29，[PR #1168](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/pull/1168) 已合并，[#1169](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/1169) 已完成。详见[关闭证据](../../project-management/postmortems/RCA-2026-12-29-PDEF-040-node-forge.md)。[#1167](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/1167) 单独跟踪移除覆盖。
