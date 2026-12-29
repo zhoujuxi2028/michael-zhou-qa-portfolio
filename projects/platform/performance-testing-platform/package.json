@@ -89,5 +89,9 @@
       "eslint --fix",
       "prettier --write"
     ]
+  },
+  "overrides": {
+    "glob": "14.0.6",
+    "minimatch": "11.0.30"
   }
 }
