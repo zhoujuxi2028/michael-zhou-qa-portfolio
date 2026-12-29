@@ -26,6 +26,7 @@
 
 | Defect ID | GitHub Issue | 标题摘要 | 项目 / 范围 | 严重度 | Blocking? | 发现日期 | 状态 | 关联 Waiver | 关联 RCA / Postmortem |
 |-----------|--------------|----------|-------------|--------|-----------|----------|------|-------------|------------------------|
+| PDEF-041 | [#1171](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/1171) | 六项目依赖安全告警（含 DEF-029） | functional / platform / infra | P1 | Yes | 2026-12-29 | Fixing | 无 | [修复记录](../../superpowers/plans/2026-12-29-dependency-alerts.md) |
 
 > 已存在的项目级活跃缺陷请见对应项目登记表（见第 6 节"项目级登记入口"）。
 >
@@ -132,6 +133,7 @@
 
 | 日期 | 变更内容 | 操作人 |
 |------|----------|--------|
+| 2026-12-29 | 登记 PDEF-041 / DEF-029，治理 36 条告警，跟踪兼容措施退出条件 | QA |
 | 2026-12-29 | 补录并关闭 PDEF-040 / DEF-028，[#1169](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/1169) 已完成。临时覆盖跟踪 [#1167](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/1167) 保持开放 | QA |
 | 2026-12-29 | PDEF-039 / DEF-027 验证后关闭。[PR #1164](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/pull/1164) 已合并，21 项检查通过，[#1165](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/1165) 已补录并完成 | QA |
 | 2026-12-29 | PDEF-039 / DEF-027 转为 Fixing，提交 `20c7a798` 完成本地隔离，补充 RCA 和工作流验证要求 | QA |
