@@ -20,3 +20,10 @@ Newman 与 Postman SDK 精确锁定旧版本。直接升级 Faker 后，dynamic-
 ## 退出策略
 
 临时覆盖及适配器跟踪于 [#1172](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/1172)，2027-01-03 复查。每次上游升级都要尝试分项移除覆盖，复跑干净安装、审计、CSV 与动态变量、项目回归。若失败，回退相应项目的清单、锁文件和适配器并重开风险记录。原 node-forge 仍由 [#1167](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/1167) 跟踪，当前上游仍指定受影响版本。
+
+## 合并后验收
+
+- [PR #1173](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/pull/1173) 于 2026-12-29 合并（squash `826e2b28`）。
+- Dependabot 复核：仓库 open 告警 0；原告警 36/36 均转为 fixed（同次合并还使同批锁文件中另外 24 条告警 fixed，共 60 条），无新增告警。[#1171](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/1171) 关闭。
+- main 合并后工作流全部通过。CICD Demo / Deploy Pipeline 首次 Build & Push 因阿里云镜像仓库连接重置失败，重跑后通过。
+- [#1167](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/1167) 与 [#1172](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/1172) 保持开放。
