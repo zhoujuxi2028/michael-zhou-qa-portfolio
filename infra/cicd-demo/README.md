@@ -41,11 +41,16 @@ See [WBS.md](docs/project-management/WBS.md) for detailed task breakdown.
 ### Run Tests Locally
 
 ```bash
-cd cicd-demo
-npm install
+cd infra/cicd-demo
+npm ci
 npm test                         # Both Cypress + Newman
 npm run test:cypress:headed      # Interactive Cypress
+npm run test:newman              # 本地功能回归
+npm run test:newman:contracts    # 隔离与失败传播验证
+npm run test:newman:external     # 真实 JSONPlaceholder 冒烟
 ```
+
+安装依赖后，单独运行 `test:newman` 只访问临时回环服务，报告写入 `newman/report.html` 和 `newman/junit.xml`。外部冒烟报告写入 `newman/external/`。两者复用 7 个请求和 18 条断言，首个请求必须低于 2000 ms。Docker Compose 和部署冒烟继续访问外部服务。详见 [PDEF-039](docs/project-management/fixes/BUG-LIST.md)。
 
 ### Run in Docker
 

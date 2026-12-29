@@ -435,3 +435,35 @@ Multi-Prometheus:
 **Scalability**: Documented path to multi-region ✅
 **Documentation**: Comprehensive with rationale ✅
 
+
+## PDEF-039 · Newman 功能回归与外部冒烟分离（设计待评审）
+
+同一份 `postman/api-collection.json` 保留 7 个请求、18 条断言和严格小于 2000 ms 的首请求断言。两条路径分别回答“受控响应能否通过契约检查”和“外部接口现在是否可用”。本地耗时不能作为公网性能证据。
+
+| 入口 | 当前行为 | 设计目标 |
+|---|---|---|
+| 本地 npm run test:newman | 默认请求公网 | 启动本机 Mock，执行集合后清理，保留原 HTML 和 JUnit 路径 |
+| cicd-demo-pr.yml | 校验集合结构及断言数 | 保留静态校验，新增本地功能回归，失败时也上传报告 |
+| 本地 npm run test:newman:external | 暂无 | 显式访问 JSONPlaceholder，报告写入 newman/external/ |
+| cicd-demo-deploy.yml | staging 外部冒烟 | 与显式外部入口复用目标校验，保留 smoke-junit.xml、单次运行及失败阻断 |
+| Docker Compose | 容器内直接执行外部集合 | 保持外部集成用途，不计入离线验收 |
+
+### 执行边界
+
+1. 本地入口使用 Node 内置 HTTP 模块，仅监听 127.0.0.1，由系统分配端口。监听成功后复制环境到内存，覆盖 baseUrl，禁止修改原环境文件。启动失败立即退出，不能回退到集合默认公网地址。
+2. 外部入口校验环境中的 baseUrl 必须为 https://jsonplaceholder.typicode.com，不接受本地替代。保留 10000 ms 请求超时。两个入口在发送前检查集合的 URL 模板，禁用重定向，记录实际请求目标。各自独立运行，不能用本地结果替代部署结论。
+3. Newman 结束后核对请求数、断言数、失败和报告。启动异常、漏跑、断言失败、请求错误、报告缺失均返回非零。即使失败也清理监听器，保留可用报告和原始错误，不自动重试。
+
+### 本地响应契约
+
+| 路径与方法 | 预期响应 |
+|---|---|
+| GET /users | 200，非空 JSON 数组，首项含 id、name、username、email |
+| GET /users/1 | 200，返回同一用户，数字 id 为 1，邮箱格式有效 |
+| GET /posts | 200，固定文章数组 |
+| POST /posts | 201，解析请求体并回显 title、body、userId，分配 id |
+| PUT /posts/1 | 200，返回请求中的更新字段，禁止硬编码成功标题 |
+| DELETE /posts/1 | 200，空 JSON 对象 |
+| GET /users/99999 | 404，空 JSON 对象 |
+
+其他路由记录为意外请求并使运行失败，避免误命中预期的 404。每轮重新创建数据，写操作不跨轮持久化。详见[测试计划](../qa/test-plan.md)。

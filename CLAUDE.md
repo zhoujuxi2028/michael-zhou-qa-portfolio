@@ -214,8 +214,8 @@ All workflows are in root `.github/workflows/` (GitHub ignores subdirectory work
 | `robot-framework-ci.yml` | robot-framework-demo | Robot Framework / Pabot parallel + Selenium Grid + Rebot merge (9 tests) |
 | `selenium-demo-ci.yml` | selenium-demo | Selenium Demo CI: lint + offline headless Chrome smoke test (no IWSVA required) |
 | `iwsva-cypress-e2e-ci.yml` | iwsva-cypress-e2e | IWSVA Cypress E2E CI: offline Chrome smoke test (no IWSVA required) |
-| `cicd-demo-pr.yml` | cicd-demo | PR Gate: lint + unit/contract tests + Docker build + quick security scan |
-| `cicd-demo-deploy.yml` | cicd-demo | Deploy Pipeline: Helm package + SBOM + Newman image push to ACR → staging (auto) → smoke test → production (manual approval) |
+| `cicd-demo-pr.yml` | cicd-demo | PR Gate: lint + unit/contract tests + 本地 Newman 回归 + Docker build + quick security scan |
+| `cicd-demo-deploy.yml` | cicd-demo | Deploy Pipeline: Helm package + SBOM + Newman image push to ACR → staging (auto) → 外部 Newman 冒烟 → production (manual approval) |
 | `cicd-demo-terraform.yml` | cicd-demo | Terraform CI: fmt-check + validate + Trivy IaC security scan + tf-gate |
 | `k8s-ci.yml` | k8s-auto-testing-platform | K8S Testing CI: code quality, unit tests, integration |
 | `performance-ci.yml` | performance-testing-platform | Performance Testing CI: lint → unit + integration tests → k6 + JMeter smoke gate |

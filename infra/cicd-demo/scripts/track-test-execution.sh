@@ -50,17 +50,20 @@ echo ""
 # Run Newman tests and capture output
 echo "🔧 Running Newman API tests..."
 newman_start=$(date +%s)
-newman_output=$(npm run test:newman 2>&1 || true)
+newman_exit_code=0
+newman_output=$(npm run test:newman 2>&1) || newman_exit_code=$?
+if [ "$newman_exit_code" -ne 0 ]; then
+  printf '%s\n' "$newman_output" >&2
+fi
 newman_end=$(date +%s)
 newman_duration=$((newman_end - newman_start))
-newman_exit_code=$?
 
 # Parse Newman results
 newman_requests=$(echo "$newman_output" | grep -oP 'requests\s+│\s+\K\d+' | head -1 || echo "0")
 newman_assertions=$(echo "$newman_output" | grep -oP 'assertions\s+│\s+\K\d+' | head -1 || echo "0")
 newman_failed=$(echo "$newman_output" | grep -oP 'assertions\s+│\s+\d+\s+│\s+\K\d+' | head -1 || echo "0")
 
-echo "✅ Newman completed in ${newman_duration}s"
+echo "Newman completed in ${newman_duration}s (exit $newman_exit_code)"
 echo "   Requests: $newman_requests, Assertions: $newman_assertions, Failed: $newman_failed"
 echo ""
 

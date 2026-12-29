@@ -94,6 +94,23 @@ jobs:
             console.log('Collection OK: ' + c.items.count() + ' item(s)');
           "
 
+      - name: Run Newman regression on loopback
+        run: npm run test:newman
+
+      - name: Upload Newman regression reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: newman-local-regression
+          path: |
+            infra/cicd-demo/newman/report.html
+            infra/cicd-demo/newman/junit.xml
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Check Newman isolation and failure propagation
+        run: npm run test:newman:contracts
+
       - name: Setup Helm
         uses: azure/setup-helm@v5
         with:

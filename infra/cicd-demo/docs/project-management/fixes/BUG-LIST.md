@@ -289,3 +289,7 @@ ls cypress/videos/
 - ✅ `newman/api-report.html` 存在
 - ✅ `cypress/videos/` 有2个 .mp4 文件
 - ✅ 退出码 = 0
+
+## PDEF-039 / DEF-027 · Newman 功能回归受公网波动影响
+
+P1，开发自测中。详见[复现证据与验收条件](../requirements/REQUIREMENTS.md)、[测试计划](../../qa/test-plan.md)和[修复记录](BUGFIX-SUMMARY.md)。保留真实冒烟失败，独立判断功能回归。
