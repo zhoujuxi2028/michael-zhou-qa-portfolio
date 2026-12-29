@@ -436,11 +436,11 @@ Multi-Prometheus:
 **Documentation**: Comprehensive with rationale ✅
 
 
-## PDEF-039 · Newman 功能回归与外部冒烟分离（设计待评审）
+## PDEF-039 · Newman 功能回归与外部冒烟分离（已实施）
 
 同一份 `postman/api-collection.json` 保留 7 个请求、18 条断言和严格小于 2000 ms 的首请求断言。两条路径分别回答“受控响应能否通过契约检查”和“外部接口现在是否可用”。本地耗时不能作为公网性能证据。
 
-| 入口 | 当前行为 | 设计目标 |
+| 入口 | 修复前 | 修复后 |
 |---|---|---|
 | 本地 npm run test:newman | 默认请求公网 | 启动本机 Mock，执行集合后清理，保留原 HTML 和 JUnit 路径 |
 | cicd-demo-pr.yml | 校验集合结构及断言数 | 保留静态校验，新增本地功能回归，失败时也上传报告 |

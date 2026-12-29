@@ -292,4 +292,4 @@ ls cypress/videos/
 
 ## PDEF-039 / DEF-027 · Newman 功能回归受公网波动影响
 
-P1，开发自测中。详见[复现证据与验收条件](../requirements/REQUIREMENTS.md)、[测试计划](../../qa/test-plan.md)和[修复记录](BUGFIX-SUMMARY.md)。保留真实冒烟失败，独立判断功能回归。
+P1，2026-12-29 已关闭。[PR #1164](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/pull/1164) 已合并，[#1165](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/1165) 已完成。详见[复现证据与验收条件](../requirements/REQUIREMENTS.md)、[测试计划](../../qa/test-plan.md)和[修复记录](BUGFIX-SUMMARY.md)。保留真实冒烟失败，独立判断功能回归。

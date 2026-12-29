@@ -1,6 +1,6 @@
-# PDEF-039 测试计划（待执行）
+# PDEF-039 测试计划（已验证）
 
-覆盖[稳定性需求](../project-management/requirements/REQUIREMENTS.md)和[双入口设计](../architecture/ARCHITECTURE.md)。安装依赖后使用项目指定 Node 版本。第三阶段实现验证用例，第四阶段仅执行。
+覆盖[稳定性需求](../project-management/requirements/REQUIREMENTS.md)和[双入口设计](../architecture/ARCHITECTURE.md)。安装依赖后使用项目指定 Node 版本。执行结果见[修复总结](../project-management/fixes/BUGFIX-SUMMARY.md)及[合并后验证](../../../../docs/project-management/postmortems/RCA-2026-12-29-PDEF-039-newman-flaky-test.md)。
 
 | ID | 对应需求 | 操作与通过条件 |
 |---|---|---|
