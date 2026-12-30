@@ -20,8 +20,8 @@
 | kubeconfig / ArgoCD token 权限过大或泄露 | 集群被未授权操作，凭据出现在日志或 artifact | 使用最小权限专用凭据并存入 GitHub Secrets / Environment Secrets；禁止打印敏感内容；记录轮换步骤并在设计阶段确认权限边界。 |
 | production 审批未生效（当前 `protection_rules: []`） | 生产环境可能未经审批被部署，违反变更控制 | 部署前将 `production` Environment 配置 required reviewers，并用一次未审批场景验证不会产生生产变更。 |
 | ArgoCD 期望状态与镜像 tag 不一致 | 集群部署可变 `latest`，无法追溯提交或回滚到确定版本 | 部署时将 commit SHA 写入 ArgoCD 读取的期望状态，验证 ACR tag 与集群实际镜像一致；禁止仅依赖 `latest`。 |
-| ECS 2C4G 资源不足（ArgoCD + Cypress/Newman Job） | Pod OOM / Pending，staging 部署或验证不稳定 | 设计阶段评估资源 requests/limits，必要时默认关闭或缩减演示环境重量级 Job，并保留资源监控/验证证据。 |
-| 2C4G 实例到期、回收或预算变化 | 真实部署环境不可用，演示中断 | 确认实例有效期与月度预算；按 DEP-09 记录成本与资源清理方式。 |
+| ECS 2 vCPU / 约 1.6 GiB 资源不足（ArgoCD + Cypress/Newman Job） | Pod OOM / Pending，staging 部署或验证不稳定 | 设计阶段评估资源 requests/limits，必要时默认关闭或缩减演示环境重量级 Job，并保留资源监控/验证证据。 |
+| ECS 实例到期、回收或预算变化 | 真实部署环境不可用，演示中断 | 确认实例有效期与月度预算；按 DEP-09 记录成本与资源清理方式。 |
 | ECS 安全组或 Ingress 暴露过大面 | 集群管理端口或 ArgoCD UI 暴露到公网 | 仅开放必需端口并限制来源 IP；优先使用受限访问或 runner 内网/受控出口；部署验证不依赖开放全部端口。 |
 | GitHub → Codeup 镜像同步延迟或分叉 | ArgoCD 拉取旧版本，部署验证失败或误判 | 设计阶段确认同步机制与延迟；在部署后检查 ArgoCD revision 与目标 SHA，差异明确失败并记录。 |
 | 外部镜像仓库网络波动（ACR 登录连接重置） | 流水线偶发失败，误判为代码问题 | 区分网络失败与部署失败并记录原始日志；不在 CI 中吞错或伪装成功；必要时对登录步骤设置明确重试与诊断输出（设计阶段评审）。 |

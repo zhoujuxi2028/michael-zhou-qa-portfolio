@@ -75,7 +75,7 @@
 
 ### 评估结论
 
-方案可行，继续沿用 **ECS + K3s + ArgoCD + 阿里云 ACR**，不新增云产品。仓库内已有部分基础，剩余工作集中在部署流水线的真实闭环、部署后验证、环境审批门禁、凭据最小化和回滚文档；工作量中等，以 workflow、配置和文档为主，不新增应用代码。费用按 Issue 估算约 ¥20-50/月（ECS 2C4G）+ ACR 个人版免费，需仓库所有者确认现有实例仍在有效期与预算内。
+方案可行，继续沿用 **ECS + K3s + ArgoCD + 阿里云 ACR**，不新增云产品。仓库内已有部分基础，剩余工作集中在部署流水线的真实闭环、部署后验证、环境审批门禁、凭据最小化和回滚文档；工作量中等，以 workflow、配置和文档为主，不新增应用代码。费用按 Issue 估算约 ¥20-50/月（原计划 ECS 2C4G）+ ACR 个人版免费；现有实例实测为 2 vCPU / 约 1.6 GiB 可用内存（2 GiB 档），需仓库所有者确认现有实例仍在有效期与预算内、是否升配。
 
 ### 现状盘点（2026-12-30 核对仓库与 GitHub）
 
@@ -114,7 +114,7 @@
 | DEP-06 | 凭据最小权限：CI 访问集群/ArgoCD 使用专用最小权限凭据，仅存于 GitHub Secrets / Environment Secrets，不写入日志或工件；如必须使用 kubeconfig 需说明权限范围与轮换方式；ECS 安全组只开放必要端口 | P1 |
 | DEP-07 | 可观测与审计：部署摘要、GitHub Deployment 与失败工件记录 commit SHA、镜像 tag、环境、namespace、ArgoCD revision/sync 结果，可区分流水线失败、集群失败与外部依赖失败 | P1 |
 | DEP-08 | 文档与运维：更新部署拓扑、首次配置步骤、Secrets 清单与轮换、验证与回滚 runbook、成本与资源清理说明；workflow 变更同步更新根 README / CLAUDE 索引 | P2 |
-| DEP-09 | 资源与成本约束：复用现有 ECS 2C4G 与 ACR 个人版，不新增付费云产品；月度成本保持在现有预算范围内并记录确认结果 | P2 |
+| DEP-09 | 资源与成本约束：复用现有 ECS（2 vCPU / 2 GiB 档，约 1.6 GiB 可用内存）与 ACR 个人版，不新增付费云产品；月度成本保持在现有预算范围内并记录确认结果 | P2 |
 
 ### 验收标准
 
@@ -134,8 +134,8 @@
 
 - **本机工具**：已验证安装 `kubectl`、`helm`、`docker`、`argocd`、`terraform`；仓库内不包含 ECS/K3s 的实时访问凭据，环境状态与云端访问需所有者确认。
 - **GitHub 侧**：已有 ACR Secrets 与 `staging` / `production` Environments；还需为 production 配置 required reviewers，并补充部署/验证所需的最小权限凭据（具体方式在设计阶段确定）。
-- **外部依赖**：ECS 2C4G 上的 K3s/ArgoCD 正常运行；GitHub main 同步到 Codeup 镜像且 ArgoCD 可拉取；ACR 个人版镜像仓库可推送与拉取；GitHub runner 到集群/ArgoCD 的网络与安全组放行。
-- **技术风险**：2C4G 同时运行 ArgoCD 与 Cypress/Newman Job 可能资源紧张；镜像 tag 与 ArgoCD 期望状态存在双写；GitHub → Codeup 同步延迟；外部镜像仓库网络波动（2026-12-29 ACR 登录连接重置曾导致一次重跑）。详见[风险记录](../risks.md)。
+- **外部依赖**：ECS（2 vCPU / 约 1.6 GiB 可用内存）上的 K3s/ArgoCD 正常运行；GitHub main 同步到 Codeup 镜像且 ArgoCD 可拉取；ACR 个人版镜像仓库可推送与拉取；GitHub runner 到集群/ArgoCD 的网络与安全组放行。
+- **技术风险**：2 vCPU / 约 1.6 GiB 同时运行 ArgoCD 与 Cypress/Newman Job 资源紧张；镜像 tag 与 ArgoCD 期望状态存在双写；GitHub → Codeup 同步延迟；外部镜像仓库网络波动（2026-12-29 ACR 登录连接重置曾导致一次重跑）。详见[风险记录](../risks.md)。
 
 ### 待评审确认问题
 
@@ -144,4 +144,4 @@
 3. staging 部署后验证目标采用内部 `kubectl rollout`、ArgoCD health，还是需要公网/安全组放行 Ingress 地址？
 4. `production` Environment 的 required reviewers 设置为谁，是否由仓库所有者手动配置？
 5. ECS 预算与到期时间是否确认在 ¥20-50/月范围内？
-6. 2C4G 资源下是否允许在演示环境调整或关闭重量级 Cypress Job，具体方案留到设计阶段确认。
+6. 现有 2 vCPU / 约 1.6 GiB 资源下是否允许在演示环境调整或关闭重量级 Cypress Job，具体方案留到设计阶段确认。
