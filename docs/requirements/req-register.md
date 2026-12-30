@@ -35,7 +35,7 @@
 | PREQ-008 | — | 缺陷管理系统覆盖：台账 + Waiver 政策 + Flaky 分级 + 依赖风险 SLA | 仓库级 / QA 体系 | DEMO | P1 | 2026-05-26 | Verified | — |
 | PREQ-012 | [#431](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/431) | commit-guard.yml 无 path filter | 仓库级 / CI 规范 | NFR | P2 | 2026-07-13 | Refined | — |
 | PREQ-014 | [#433](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/433) | Dependabot 缺少 Python 生态（7 个 pip） | 仓库级 / 安全 | NFR | P1 | 2026-07-13 | Refined | — |
-| PREQ-016 | [#42](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/42) | Alibaba Cloud ECS + K3s 真实部署 | cicd-demo | FR | P2 | 2026-07-17 | Proposed | — |
+| PREQ-016 | [#42](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/42) | Alibaba Cloud ECS + K3s 真实部署 | cicd-demo | FR | P2 | 2026-07-17 | Refined | — |
 | PREQ-017 | [#18](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/18) | Mobile Testing Demo (Appium/Detox) | 新项目 | FR | P2 | 2026-07-17 | Proposed | — |
 | PREQ-018 | [#813](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/813) | 为 dependabot.yml 添加 groups 聚合配置，减少每周 PR 数量 | 仓库级 / 依赖管理 | NFR | P2 | 2026-11-02 | Proposed | — |
 | PREQ-019 | [#828](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/828) | 新建 sql-testing-demo：SQL + PL/pgSQL 测试，PostgreSQL + testcontainers | sql-testing-demo | FR | P1 | 2026-11-03 | In Development | — |
@@ -76,7 +76,7 @@
 
 | 项目 | 需求文档位置 | 当前活跃数 | 关联 RTM | 最近更新 |
 |------|------------|-----------|---------|---------|
-| cicd-demo | [REQUIREMENTS.md](../../infra/cicd-demo/docs/project-management/requirements/REQUIREMENTS.md) | — | — | 2026-07-17 |
+| cicd-demo | [REQUIREMENTS.md](../../infra/cicd-demo/docs/project-management/requirements/REQUIREMENTS.md) | 1 (PREQ-016 / DEP-01~09) | — | 2026-12-30 |
 | performance-testing-platform | [requirements.md](../../projects/platform/performance-testing-platform/docs/project-management/requirements.md) | — | — | 2026-07-17 |
 | api-testing-demo | [REQUIREMENTS.md](../../projects/functional/api-testing-demo/docs/project-management/REQUIREMENTS.md) | — | — | 2026-07-17 |
 | k8s-auto-testing-platform | [REQUIREMENTS.md](../../infra/k8s-auto-testing-platform/docs/project-management/requirements/REQUIREMENTS.md) | — | — | 2026-07-17 |
@@ -110,3 +110,4 @@
 | 2026-12-03 | 新增 | 录入 PREQ-022 (#984) static-analysis-coverage-lab（静态分析闭环 + MC/DC 覆盖率，最小骨架）；§6 项目入口新增一行 | Michael Zhou |
 | 2026-12-03 | 补充 | PREQ-022 扩展为完整测评工件：测试计划/用例/缺陷台账/RTM + 分级门禁与豁免治理（QUAL-REQ-006/007） | Michael Zhou |
 | 2026-12-03 | 关闭 | PREQ-022 随 PR #985 合并完成，Issue #984 关闭，行迁移至 §4 已关闭需求 | Michael Zhou |
+| 2026-12-30 | 细化 | PREQ-016 (#42) 进入 Stage 1 需求评审：补充 DEP-01~09 需求/AC、现状盘点、依赖与风险，状态 → Refined | QA |
