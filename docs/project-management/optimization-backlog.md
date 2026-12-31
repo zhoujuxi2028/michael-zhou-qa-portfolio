@@ -10,8 +10,9 @@
 |---------|------|------|------|----------|
 | AUDIT-2026-11-24 | 2026-11-24 | 3 路只读审计（CI workflows / 子项目代码 / 文档与卫生） | 约 70 项 | Batch A + D；其余转 Issue |
 | AUDIT-2026-12-06 | 2026-12-06 | AI-lab 三项目自测复查（测试有效性 / 覆盖率盲区 / 覆盖率门禁） | 3 项 | 登记 Batch F（OPT-059 ~ OPT-061） |
+| AUDIT-2027-01-01 | 2027-01-01 | 全量 workflow 只读巡检（31 文件 / 4817 行：触发 / paths / 超时 / 权限 / composite / action 版本 / 产物保留） | 4 项新 OPT + 11 项既有 OPT 剩余复核 | 登记 Batch G（OPT-062 ~ OPT-065）；跟踪 [#1178](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/1178) |
 
-批次分组：**A** 自动化失效 · **B** CI 加固/提速 · **C** 仓库卫生 · **D** 文档一致性 · **E** 文档可信度与展示 · **I** 大改动（仅开 Issue）
+批次分组：**A** 自动化失效 · **B** CI 加固/提速 · **C** 仓库卫生 · **D** 文档一致性 · **E** 文档可信度与展示 · **G** CI workflow 巡检 · **I** 大改动（仅开 Issue）
 
 ## Batch A — 自动化失效（PR #903 `a8080b78` 已合并）
 
@@ -109,6 +110,33 @@
 | OPT-060 | ai-testing-platform | `src/llm_evaluator/quality.py` 覆盖率 28.00%（25 行中 18 行未覆盖，12–68 行），`evaluate()` 只被 25 个 `llm` 用例覆盖，而 CI 用 `-m "not llm"` 排除它们（[quality.py](../../ai-lab/ai-testing-platform/src/llm_evaluator/quality.py)、[CI](../../.github/workflows/ai-testing-ci.yml)） | 用 mock 的 `GEval` / `AnswerRelevancyMetric` / `ContextualPrecisionMetric` 补离线单测：无 key、无 context、有 context、reason 传递、阈值字段 | `pytest -m "not llm"` 下 quality.py 覆盖率 ≥ 90%；总覆盖率保持 ≥ 85%；不联网、不需要 API key | Done（[#1017](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/pull/1017)） |
 | OPT-061 | llm-agent-tutorial | `requirements-dev.txt` 只有 pytest/ruff，没有 `pytest-cov`；CI 未运行 `--cov`。test-plan 中"离线 80% 行覆盖率"是一次性手工测量值，回归无门禁（[requirements-dev.txt](../../ai-lab/llm-agent-tutorial/requirements-dev.txt)、[CI](../../.github/workflows/llm-agent-tutorial-ci.yml)、[test-plan](../../ai-lab/llm-agent-tutorial/docs/qa/test-plan.md)） | 增加固定版本 `pytest-cov`；CI 运行 `python -m pytest --cov=mini_agent --cov-fail-under=80` | CI 输出覆盖率并在低于 80% 时红灯；本地一条命令可复现 | Done（[#1016](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/pull/1016)） |
 
+## Batch G — CI workflow 巡检（AUDIT-2027-01-01，[Issue #1178](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/1178)）
+
+新登记：
+
+| OPT | 优先级 | 问题与证据 | 修复建议 | 验收 | 状态 |
+|-----|--------|-----------|---------|------|------|
+| OPT-062 | P0 | `push` 挂工作分支 + `pull_request` 同时触发，且 `concurrency.group: xxx-${{ github.ref }}` 在 push（`refs/heads/*`）与 PR（`refs/pull/N/merge`）属不同组不互消 → 同一提交双跑：`ai-testing-ci.yml`、`sql-testing-demo-ci.yml`、`static-analysis-ci.yml`（注释自述去重，但 `feature/*`/`chore/*`/`test/*` 仍在）、`robot-framework-ci.yml`、`sid-iam-ci.yml`、`performance-ci.yml` | `push.branches` 收敛为 `[main]`，或 concurrency group 改用 `${{ github.event.pull_request.number || github.ref }}`（同 `repo-meta-ci.yml`） | PR 分支推送只产生 1 个 run | Issue |
+| OPT-063 | P0 | `push`/`pull_request` 无 `branches` 过滤，任意分支 push 均触发：`diag-log-triage-ci.yml`、`ivi-integration-ci.yml`、`selenium-demo-ci.yml`、`copilot-setup-steps.yml` | 补 `branches: [main]`（手动场景走 `workflow_dispatch`） | 非 main 分支 push 不触发 | Issue |
+| OPT-064 | P0 | `paths` 未含 workflow 自身（只改 CI 文件不触发验证），违背 `ci-workflow-verification-checklist.md`：`ai-testing-ci.yml`、`sql-testing-demo-ci.yml`（`repo-meta-ci.yml` 由 `.github/**` 覆盖） | 补 `.github/workflows/<自身文件>` | 单独改 workflow 文件触发自身 CI | Issue |
+| OPT-065 | P2 | `copilot-setup-steps.yml` `node-version: "20"` 与其它项目 22 不一致；无顶层 concurrency | 对齐 node 版本并补 concurrency | 配置一致 | Issue |
+
+既有 OPT 复核剩余项（2027-01-01 巡检确认仍未关闭，沿用原编号不重复登记）：
+
+| 既有 OPT | 剩余问题 | 位置 |
+|---------|---------|------|
+| OPT-014 | Node 18 已 EOL，仍用于 9+2+2 处与 composite 默认值 | `performance-ci.yml`、`microservice-ci.yml`、`nightly-soak.yml`、`setup-node-project/action.yml` |
+| OPT-016 | 第三方 action 仍 tag 引用 8 个 | `azure/setup-helm@v5`、`anchore/sbom-action@v0`、`docker/login-action@v4`、`docker/build-push-action@v7`、`hashicorp/setup-terraform@v4`、`EnricoMi/publish-unit-test-result-action@v2`、`helm/kind-action@v1`、`bats-core/bats-action@4.1.0` |
+| OPT-021 | 仍缺 `timeout-minutes` | `api-testing-ci.yml`（全部 job）、`k8s-ci.yml` build-status、`setup-labels.yml` |
+| OPT-022 | paths 缺 `.github/actions/**` | node：`api-testing-ci`、`microservice-ci`、`nightly-soak`、`performance-ci`、`playwright-ci`、`vibe-testing-ci`；python：`k8s-ci`、`llm-agent-integration` |
+| OPT-024 | 仍挂旧分支 `feature/performance-testing`（远端已无） | `performance-ci.yml` |
+| OPT-027 | 裸 `setup-node`（`cicd-demo-pr.yml` 同块 ×4） | `cicd-demo-pr.yml`、`cicd-demo-deploy.yml`、`security-scan.yml` |
+| OPT-028 | 裸 `setup-python` 未用 composite | `ai-testing-ci`、`av-testing-ci`、`diag-log-triage-ci`、`ivi-integration-ci`、`robot-framework-ci`、`selenium-demo-ci`、`sql-testing-demo-ci` |
+| OPT-029 | `rebot ... \|\| true` 掩盖合并失败 | `robot-framework-ci.yml` L124 |
+| OPT-032 | 权限过宽 | `setup-labels.yml`（`pull-requests: write` 用不到）、`docker-tests.yml`（顶层 `checks: write`/`pull-requests: write` 待复核 EnricoMi action 是否仍需） |
+| OPT-033 | 缺 `retention-days` | `ai-testing-ci`(1)、`microservice-ci`(1)、`performance-ci`(3/4)、`security-tests`(4)、`sid-iam-ci`(1) |
+| OPT-034 | composite 仍 `setup-node@v6`（workflow 已 `@v7`）、默认 node 18 | `.github/actions/setup-node-project/action.yml`（`selenium-demo` 无 CI 已由 `selenium-demo-ci.yml` 解决） |
+
 ## 变更日志
 
 | 日期 | 变更 |
@@ -124,3 +152,4 @@
 | 2026-12-06 | OPT-061 → Done（#1016）：llm-agent 增加 `pytest-cov` 与 CI ≥80% 覆盖率门禁，新增 3 个离线用例（35 passed，81.50%） |
 | 2026-12-06 | OPT-060 → Done（#1017）：ai-testing 用 mock 覆盖 `quality.py`（28.00% → 100%），新增 3 个离线用例（223 passed，总覆盖率 94.40%） |
 | 2026-12-06 | OPT-059 → Done（#1018）：vibe 为 7 条生成用例各配一个变异，`test:mutant` 验证每个变异只让目标用例失败；删除独立 `app/mutant`，改用 `scripts/mutants.mjs` 注入 |
+| 2027-01-01 | AUDIT-2027-01-01：全量 31 个 workflow 只读巡检；登记 Batch G（OPT-062 ~ OPT-065）并复核 OPT-014/016/021/022/024/027/028/029/032/033/034 剩余项；跟踪 [#1178](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/1178) |
