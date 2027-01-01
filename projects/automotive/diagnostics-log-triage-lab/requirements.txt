@@ -4,7 +4,7 @@ fastapi==0.170.1
 uvicorn==0.58.0
 httpx==0.29.0
 pydantic==2.14.4
-anthropic==2.22.0
+anthropic==2.25.0
 pytest==9.2.0
 pytest-cov==7.1.0
 black==26.12.0
