@@ -24,6 +24,8 @@
 
 ### PR-1 — 触发与并发（P0）：OPT-062 + OPT-024 + OPT-063 + OPT-064
 
+> 状态：Done（[#1181](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/pull/1181)）。10 文件已改；PR 分支 push 无 `push` 事件 run（仅 `pull_request`），PR 事件自动触发 10 个改动 workflow。
+
 - 10 文件：`ai-testing-ci`、`sql-testing-demo-ci`、`static-analysis-ci`、`robot-framework-ci`、`sid-iam-ci`、`performance-ci`、`diag-log-triage-ci`、`ivi-integration-ci`、`selenium-demo-ci`、`copilot-setup-steps`
 - 改动：
   - `push.branches` 统一收敛为 `[main]`（`performance-ci` 同时移除旧分支 `feature/performance-testing`，其 `pull_request.branches` 同步收敛）
