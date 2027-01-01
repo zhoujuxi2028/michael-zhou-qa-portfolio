@@ -6,11 +6,13 @@ on:
     paths:
       - 'projects/platform/performance-testing-platform/**'
       - '.github/workflows/performance-ci.yml'
+      - '.github/actions/**'
   pull_request:
     branches: [main]
     paths:
       - 'projects/platform/performance-testing-platform/**'
       - '.github/workflows/performance-ci.yml'
+      - '.github/actions/**'
   workflow_dispatch:
 
 concurrency:

@@ -6,11 +6,13 @@ on:
     paths:
       - 'projects/functional/api-testing-demo/**'
       - '.github/workflows/api-testing-ci.yml'
+      - '.github/actions/**'
   pull_request:
     branches: [main]
     paths:
       - 'projects/functional/api-testing-demo/**'
       - '.github/workflows/api-testing-ci.yml'
+      - '.github/actions/**'
   workflow_dispatch:
 
 concurrency:
@@ -28,6 +30,7 @@ jobs:
   validate:
     name: Validate Collections
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-node-project
@@ -41,6 +44,7 @@ jobs:
     name: API Tests (Newman)
     needs: validate
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-node-project

@@ -6,11 +6,13 @@ on:
     paths:
       - 'projects/platform/microservice-testing-platform/**'
       - '.github/workflows/microservice-ci.yml'
+      - '.github/actions/**'
   pull_request:
     branches: [main]
     paths:
       - 'projects/platform/microservice-testing-platform/**'
       - '.github/workflows/microservice-ci.yml'
+      - '.github/actions/**'
   workflow_dispatch:
 
 concurrency:

@@ -53,8 +53,8 @@
 | OPT | 问题 | 位置 |
 |-----|------|------|
 | OPT-020 | 5 个 job 无 `timeout-minutes` — **Done**（#935） | `security-tests.yml` |
-| OPT-021 | 无 `timeout-minutes` | `api-testing-ci.yml`、`k8s-ci.yml` build-status、`setup-labels.yml` |
-| OPT-022 | `paths:` 未含 `.github/actions/**`，composite 变更不触发 | api / k8s / microservice / playwright / perf / soak |
+| OPT-021 | 无 `timeout-minutes` — **Done**（[#1183](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/pull/1183)） | `api-testing-ci.yml`、`k8s-ci.yml` build-status、`setup-labels.yml` |
+| OPT-022 | `paths:` 未含 `.github/actions/**`，composite 变更不触发 — **Done**（[#1183](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/pull/1183)） | api / k8s / microservice / playwright / perf / soak |
 | OPT-023 | PR `paths:` 未含 workflow 自身 — **Done**（#929 k8s-ci、#935 security-scan） | `k8s-ci.yml`、`security-scan.yml` |
 | OPT-024 | 过期分支触发 `feature/performance-testing` — **Done**（[#1181](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/pull/1181)） | `performance-ci.yml` |
 | OPT-025 | Playwright 浏览器无缓存 | `playwright-ci.yml` |
@@ -127,8 +127,6 @@
 |---------|---------|------|
 | OPT-014 | Node 18 已 EOL，仍用于 9+2+2 处与 composite 默认值 | `performance-ci.yml`、`microservice-ci.yml`、`nightly-soak.yml`、`setup-node-project/action.yml` |
 | OPT-016 | 第三方 action 仍 tag 引用 8 个 | `azure/setup-helm@v5`、`anchore/sbom-action@v0`、`docker/login-action@v4`、`docker/build-push-action@v7`、`hashicorp/setup-terraform@v4`、`EnricoMi/publish-unit-test-result-action@v2`、`helm/kind-action@v1`、`bats-core/bats-action@4.1.0` |
-| OPT-021 | 仍缺 `timeout-minutes` | `api-testing-ci.yml`（全部 job）、`k8s-ci.yml` build-status、`setup-labels.yml` |
-| OPT-022 | paths 缺 `.github/actions/**`（有效 6 文件） | node：`api-testing-ci`、`microservice-ci`、`performance-ci`、`playwright-ci`、`vibe-testing-ci`；python：`k8s-ci`。~~`nightly-soak`、`llm-agent-integration`~~ 不适用：仅 schedule / workflow_dispatch 触发，无 push / PR、无 `paths:` |
 | OPT-027 | 裸 `setup-node`（`cicd-demo-pr.yml` 同块 ×4） | `cicd-demo-pr.yml`、`cicd-demo-deploy.yml`、`security-scan.yml` |
 | OPT-028 | 裸 `setup-python` 未用 composite | `ai-testing-ci`、`av-testing-ci`、`diag-log-triage-ci`、`ivi-integration-ci`、`robot-framework-ci`、`selenium-demo-ci`、`sql-testing-demo-ci` |
 | OPT-029 | `rebot ... \|\| true` 掩盖合并失败 | `robot-framework-ci.yml` L124 |
@@ -164,3 +162,4 @@
 | 2027-01-01 | AUDIT-2027-01-01：全量 31 个 workflow 只读巡检；登记 Batch G（OPT-062 ~ OPT-065）并复核 OPT-014/016/021/022/024/027/028/029/032/033/034 剩余项；跟踪 [#1178](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/1178) |
 | 2027-01-01 | Batch G 计划落盘：OPT-022 移出 `nightly-soak` / `llm-agent-integration`（均无 push/PR，不适用，有效 6 文件）；OPT-065 增补 `security-scan.yml`（对齐 `.nvmrc`）；新增实施分批 PR-1 ~ PR-4 + OPT-014 独立 PR（[实施计划](../design/plans/2027-01-01-workflow-audit-batch-g.md)） |
 | 2027-01-01 | Batch G PR-1 合并（[#1181](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/pull/1181)）：OPT-062 / 024 / 063 / 064 → Done（10 个 workflow：`push.branches` 收敛 `[main]`、补 `branches` 过滤与 3 个 `workflow_dispatch`、`paths` 补 workflow 自身） |
+| 2027-01-01 | Batch G PR-2 合并（[#1183](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/pull/1183)）：OPT-022 / 021 → Done（6 个 workflow paths 补 `.github/actions/**`；`api-testing-ci` 2 job、`k8s-ci` build-status、`setup-labels` 补 `timeout-minutes`） |

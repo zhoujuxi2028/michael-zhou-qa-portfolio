@@ -6,11 +6,13 @@ on:
     paths:
       - 'infra/k8s-auto-testing-platform/**'
       - '.github/workflows/k8s-ci.yml'
+      - '.github/actions/**'
   pull_request:
     branches: [main]
     paths:
       - 'infra/k8s-auto-testing-platform/**'
       - '.github/workflows/k8s-ci.yml'
+      - '.github/actions/**'
   workflow_dispatch:
     inputs:
       run_integration:
@@ -272,6 +274,7 @@ jobs:
   build-status:
     name: K8S Auto Testing / Build Status
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     needs: [code-quality, unit-tests]
     if: always()
     defaults:
