@@ -7,11 +7,13 @@ on:
     paths:
       - "projects/functional/selenium-demo/**"
       - ".github/workflows/selenium-demo-ci.yml"
+      - ".github/actions/**"
   pull_request:
     branches: [main]
     paths:
       - "projects/functional/selenium-demo/**"
       - ".github/workflows/selenium-demo-ci.yml"
+      - ".github/actions/**"
 
 concurrency:
   group: selenium-demo-ci-${{ github.ref }}
@@ -34,14 +36,10 @@ jobs:
       - uses: actions/checkout@v7
 
       - name: Set up Python 3.11
-        uses: actions/setup-python@v7
+        uses: ./.github/actions/setup-python-project
         with:
-          python-version: "3.11"
-          cache: pip
+          working-directory: projects/functional/selenium-demo
           cache-dependency-path: projects/functional/selenium-demo/requirements.txt
-
-      - name: Install dependencies
-        run: pip install -r requirements.txt
 
       - name: Lint
         run: |

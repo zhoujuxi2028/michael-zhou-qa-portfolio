@@ -46,6 +46,8 @@
 
 ### PR-3 — 一致性（P1）：OPT-028 + OPT-027 + OPT-034 + OPT-029 + OPT-032
 
+> 状态：Done（[#1184](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/pull/1184)）。13 文件已改；`setup-node-project` 新增 `node-version-file` 并升级 `setup-node@v7`；cicd-demo-pr（4 处）/ cicd-demo-deploy / security-scan（读 `.nvmrc`）转 setup-node composite；7 个 Python workflow（13 处）转 setup-python composite 并补 `.github/actions/**` paths；`robot-framework-ci` 删 `rebot || true`；`setup-labels` / `docker-tests` 权限收敛。
+
 - 顺序：先改 `.github/actions/setup-node-project/action.yml`（加 `node-version-file` 输入 + `setup-node@v6 → @v7`），再改调用方
 - OPT-028（7 文件转 `.github/actions/setup-python-project`）：`ai-testing-ci`、`av-testing-ci`、`diag-log-triage-ci`、`ivi-integration-ci`、`robot-framework-ci`、`selenium-demo-ci`、`sql-testing-demo-ci`；`av-testing-demo` 显式传 `python-version: '3.12'`（或补 `.python-version`），`ivi` 传 `matrix.python-version`
 - OPT-027：`cicd-demo-pr`（同块 ×4）、`cicd-demo-deploy`、`security-scan` 转 composite；`security-scan` 用 `node-version-file: infra/cicd-demo/.nvmrc`（一并覆盖 OPT-065 的 security-scan 部分）

@@ -7,11 +7,13 @@ on:
     paths:
       - 'projects/multimedia/av-testing-demo/**'
       - '.github/workflows/av-testing-ci.yml'
+      - '.github/actions/**'
   pull_request:
     branches: [main]
     paths:
       - 'projects/multimedia/av-testing-demo/**'
       - '.github/workflows/av-testing-ci.yml'
+      - '.github/actions/**'
 
 concurrency:
   group: av-testing-ci-${{ github.ref }}
@@ -31,11 +33,10 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: ./.github/actions/setup-python-project
         with:
           python-version: '3.12'
-          cache: pip
+          working-directory: projects/multimedia/av-testing-demo
           cache-dependency-path: projects/multimedia/av-testing-demo/requirements.txt
       # ffmpeg binary is bundled by imageio-ffmpeg; no system package needed
-      - run: pip install -r requirements.txt
       - run: pytest tests/ -v

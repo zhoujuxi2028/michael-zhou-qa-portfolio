@@ -6,11 +6,13 @@ on:
     paths:
       - 'projects/functional/robot-framework-demo/**'
       - '.github/workflows/robot-framework-ci.yml'
+      - '.github/actions/**'
   pull_request:
     branches: [main]
     paths:
       - 'projects/functional/robot-framework-demo/**'
       - '.github/workflows/robot-framework-ci.yml'
+      - '.github/actions/**'
   workflow_dispatch:
 
 concurrency:
@@ -35,16 +37,10 @@ jobs:
         run: docker compose up -d
 
       - name: Set up Python
-        uses: actions/setup-python@v7
+        uses: ./.github/actions/setup-python-project
         with:
-          python-version-file: projects/functional/robot-framework-demo/.python-version
-          cache: 'pip'
+          working-directory: projects/functional/robot-framework-demo
           cache-dependency-path: projects/functional/robot-framework-demo/requirements.txt
-
-      - name: Install dependencies
-        run: |
-          cd projects/functional/robot-framework-demo
-          pip install -r requirements.txt
 
       - name: Wait for Selenium Grid
         run: |
@@ -121,7 +117,7 @@ jobs:
           rebot --outputdir results/merged \
             --name "CI 并行测试合并报告" \
             --merge \
-            results/output.xml || true
+            results/output.xml
 
       - name: Upload test results
         if: always()

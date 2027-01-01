@@ -7,11 +7,13 @@ on:
     paths:
       - 'ai-lab/ai-testing-platform/**'
       - '.github/workflows/ai-testing-ci.yml'
+      - '.github/actions/**'
   pull_request:
     branches: [main]
     paths:
       - 'ai-lab/ai-testing-platform/**'
       - '.github/workflows/ai-testing-ci.yml'
+      - '.github/actions/**'
 
 concurrency:
   group: ai-testing-ci-${{ github.ref }}
@@ -32,12 +34,10 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: ./.github/actions/setup-python-project
         with:
-          python-version-file: ai-lab/ai-testing-platform/.python-version
-          cache: pip
+          working-directory: ai-lab/ai-testing-platform
           cache-dependency-path: ai-lab/ai-testing-platform/requirements.txt
-      - run: pip install -r requirements.txt
       - run: ruff format --check src/ tests/
       - run: isort --check-only src/ tests/
       - run: flake8 src/ tests/ --max-line-length=120 --extend-ignore=E203
@@ -50,12 +50,10 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: ./.github/actions/setup-python-project
         with:
-          python-version-file: ai-lab/ai-testing-platform/.python-version
-          cache: pip
+          working-directory: ai-lab/ai-testing-platform
           cache-dependency-path: ai-lab/ai-testing-platform/requirements.txt
-      - run: pip install -r requirements.txt
       - name: Run all tests with coverage (skip LLM-dependent)
         run: pytest tests/ -v -m "not llm" --cov=src --cov-report=xml --cov-report=term-missing --cov-fail-under=85
       - name: Upload coverage report
@@ -73,12 +71,10 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: ./.github/actions/setup-python-project
         with:
-          python-version-file: ai-lab/ai-testing-platform/.python-version
-          cache: pip
+          working-directory: ai-lab/ai-testing-platform
           cache-dependency-path: ai-lab/ai-testing-platform/requirements.txt
-      - run: pip install -r requirements.txt
       - name: TestCaseGenerator tests
         run: pytest tests/test_case_generator/ -v -m "generation" --tb=short
       - name: DefectPredictor tests

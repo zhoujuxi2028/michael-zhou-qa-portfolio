@@ -3,9 +3,13 @@ description: 统一安装 Node.js、配置 npm cache，并执行项目依赖安�
 
 inputs:
   node-version:
-    description: Node.js 版本
+    description: Node.js 版本（node-version-file 非空时忽略）
     required: false
     default: '18'
+  node-version-file:
+    description: Node.js 版本文件路径（如 .nvmrc；留空则使用 node-version）
+    required: false
+    default: ''
   cache-dependency-path:
     description: package-lock.json 路径
     required: true
@@ -18,9 +22,10 @@ runs:
   using: composite
   steps:
     - name: Set up Node.js
-      uses: actions/setup-node@v6
+      uses: actions/setup-node@v7
       with:
-        node-version: ${{ inputs.node-version }}
+        node-version: ${{ inputs.node-version-file == '' && inputs.node-version || '' }}
+        node-version-file: ${{ inputs.node-version-file }}
         cache: npm
         cache-dependency-path: ${{ inputs.cache-dependency-path }}
 

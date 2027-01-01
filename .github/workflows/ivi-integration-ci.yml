@@ -7,11 +7,13 @@ on:
     paths:
       - "projects/automotive/ivi-integration-lab/**"
       - ".github/workflows/ivi-integration-ci.yml"
+      - ".github/actions/**"
   pull_request:
     branches: [main]
     paths:
       - "projects/automotive/ivi-integration-lab/**"
       - ".github/workflows/ivi-integration-ci.yml"
+      - ".github/actions/**"
 
 concurrency:
   group: ivi-integration-ci-${{ github.ref }}
@@ -37,14 +39,11 @@ jobs:
       - uses: actions/checkout@v7
 
       - name: Set up Python ${{ matrix.python-version }}
-        uses: actions/setup-python@v7
+        uses: ./.github/actions/setup-python-project
         with:
           python-version: ${{ matrix.python-version }}
-          cache: pip
+          working-directory: projects/automotive/ivi-integration-lab
           cache-dependency-path: projects/automotive/ivi-integration-lab/requirements.txt
-
-      - name: Install dependencies
-        run: pip install -r requirements.txt
 
       - name: Lint
         run: |
