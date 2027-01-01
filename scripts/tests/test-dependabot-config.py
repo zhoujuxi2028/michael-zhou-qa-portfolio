@@ -102,18 +102,27 @@ class DependabotConfigTest(unittest.TestCase):
                 self.assertIn("directories", entries[0])
                 self.assertGreater(len(entries[0]["directories"]), 1)
 
-    def test_consolidated_groups_use_dependency_name(self):
-        missing = []
+    def test_routine_groups_batch_updates_without_dependency_name(self):
         for update in self.updates:
             ecosystem = update["package-ecosystem"]
             if ecosystem not in {"pip", "docker", "npm"}:
                 continue
             if ecosystem == "npm" and directories(update) == [PERFORMANCE]:
                 continue
-            for name in ("routine-updates", "major-updates"):
-                if update.get("groups", {}).get(name, {}).get("group-by") != "dependency-name":
-                    missing.append((ecosystem, directories(update), name))
-        self.assertFalse(missing, f"缺少 group-by: dependency-name: {missing}")
+            with self.subTest(ecosystem=ecosystem, directories=directories(update)):
+                routine_group = update.get("groups", {}).get("routine-updates", {})
+                self.assertIsNone(routine_group.get("group-by"))
+
+    def test_major_updates_remain_grouped_by_dependency_name(self):
+        for update in self.updates:
+            ecosystem = update["package-ecosystem"]
+            if ecosystem not in {"pip", "docker", "npm"}:
+                continue
+            if ecosystem == "npm" and directories(update) == [PERFORMANCE]:
+                continue
+            with self.subTest(ecosystem=ecosystem, directories=directories(update)):
+                major_group = update.get("groups", {}).get("major-updates", {})
+                self.assertEqual(major_group.get("group-by"), "dependency-name")
 
     def test_performance_ignore_is_isolated(self):
         npm = [update for update in self.updates if update["package-ecosystem"] == "npm"]

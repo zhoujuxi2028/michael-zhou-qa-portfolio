@@ -7,11 +7,11 @@
 | 生态 | 目录范围 | 分组与例外 |
 |------|----------|-------------|
 | GitHub Actions | 仓库根目录 | 按 routine（minor/patch）和 major 分组 |
-| npm | 根目录、CICD、Playwright、Microservice、API、IWSVA Cypress | routine / major 均按依赖名分组 |
+| npm | 根目录、CICD、Playwright、Microservice、API、IWSVA Cypress | routine 不按依赖名跨目录合并；major 按依赖名跨目录分组 |
 | npm | Performance Testing Platform | routine / major 分组；`better-sqlite3` 暂停 major 更新，见 DEF-024 |
 | Terraform | `infra/cicd-demo/terraform` | 按 routine（minor/patch）和 major 分组 |
-| Docker | CICD、K8S app、Microservice 的三个服务、Performance Testing Platform | routine / major 均按依赖名分组 |
-| pip | 下表中的 11 个独立目录 | routine / major 均按依赖名分组；当前无 pip 忽略规则 |
+| Docker | CICD、K8S app、Microservice 的三个服务、Performance Testing Platform | routine 不按依赖名跨目录合并；major 按依赖名跨目录分组 |
+| pip | 下表中的 11 个独立目录 | routine 不按依赖名跨目录合并；major 按依赖名跨目录分组；当前无 pip 忽略规则 |
 
 pip 更新目录与项目 CI 的映射如下。合并跨目录 Dependabot PR 前，必须核对每个改动目录对应的工作流均已运行并成功；不能以 PR 中任意一个绿色检查代表全部项目已验证。
 
