@@ -7,11 +7,13 @@ on:
     paths:
       - 'ai-lab/vibe-testing-demo/**'
       - '.github/workflows/vibe-testing-ci.yml'
+      - '.github/actions/**'
   pull_request:
     branches: [main]
     paths:
       - 'ai-lab/vibe-testing-demo/**'
       - '.github/workflows/vibe-testing-ci.yml'
+      - '.github/actions/**'
 
 concurrency:
   group: vibe-testing-ci-${{ github.ref }}

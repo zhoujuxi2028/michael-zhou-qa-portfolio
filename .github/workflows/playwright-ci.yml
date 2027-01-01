@@ -7,11 +7,13 @@ on:
     paths:
       - 'projects/functional/playwright-demo/**'
       - '.github/workflows/playwright-ci.yml'
+      - '.github/actions/**'
   pull_request:
     branches: [main]
     paths:
       - 'projects/functional/playwright-demo/**'
       - '.github/workflows/playwright-ci.yml'
+      - '.github/actions/**'
 
 concurrency:
   group: playwright-ci-${{ github.ref }}

@@ -11,6 +11,7 @@ jobs:
   create-proj-labels:
     runs-on: ubuntu-latest
     name: Create proj:xxx Labels
+    timeout-minutes: 5
     steps:
       - name: Create proj:xxx labels for all sub-projects
         uses: actions/github-script@v9
