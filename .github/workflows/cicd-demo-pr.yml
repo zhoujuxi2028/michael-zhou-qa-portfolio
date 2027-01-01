@@ -107,7 +107,7 @@ jobs:
         run: npm run test:newman:contracts
 
       - name: Setup Helm
-        uses: azure/setup-helm@v5
+        uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5
         with:
           version: v3.14.0
 
@@ -152,7 +152,7 @@ jobs:
           driver: docker
 
       - name: Build Newman Docker image (PR validation)
-        uses: docker/build-push-action@v7
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
         with:
           context: infra/cicd-demo
           file: infra/cicd-demo/Dockerfile.newman

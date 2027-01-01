@@ -186,7 +186,7 @@ jobs:
       # Step 6: Publish test results
       - name: Publish test results
         if: always()
-        uses: EnricoMi/publish-unit-test-result-action@v2
+        uses: EnricoMi/publish-unit-test-result-action@da5b7be67623cd59bbbd1a0ce4f022050a55605f # v2
         with:
           files: infra/cicd-demo/newman/junit.xml
           check_name: Docker Test Results

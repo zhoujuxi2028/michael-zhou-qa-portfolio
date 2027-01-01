@@ -77,6 +77,7 @@ jobs:
         with:
           name: coverage-report
           path: projects/platform/performance-testing-platform/coverage/
+          retention-days: 14
 
   integration-tests:
     name: Performance Testing / Integration Tests
@@ -108,7 +109,7 @@ jobs:
           working-directory: projects/platform/performance-testing-platform
           cache-dependency-path: projects/platform/performance-testing-platform/package-lock.json
       - name: Install bats-core
-        uses: bats-core/bats-action@4.1.0
+        uses: bats-core/bats-action@3566550e0f594451ac0f58fcbfdeca93aa29a45e # 4.1.0
         with:
           bats-version: 1.10.0
           support-path: ${{ runner.temp }}/bats-support
@@ -133,7 +134,7 @@ jobs:
           working-directory: projects/platform/performance-testing-platform
           cache-dependency-path: projects/platform/performance-testing-platform/package-lock.json
       - name: Install bats-core
-        uses: bats-core/bats-action@4.1.0
+        uses: bats-core/bats-action@3566550e0f594451ac0f58fcbfdeca93aa29a45e # 4.1.0
         with:
           bats-version: 1.10.0
       - name: Run integration BATS shell tests
@@ -219,6 +220,7 @@ jobs:
         with:
           name: jmeter-smoke-results
           path: projects/platform/performance-testing-platform/results/
+          retention-days: 14
 
   smoke-test:
     name: Performance Testing / k6 Smoke Tests
@@ -308,6 +310,7 @@ jobs:
           path: |
             projects/platform/performance-testing-platform/reports/baseline.json
             projects/platform/performance-testing-platform/reports/comparison-result.json
+          retention-days: 30
       - name: Comment baseline regression on PR (PERF-CI-BL-FR-002)
         # 仅在 PR 事件且 comparison-result.json 报告 WARNING/FAIL 时发布 sticky 评论。
         # marker: <!-- perf-baseline-comment --> (与 trend 评论解耦)
