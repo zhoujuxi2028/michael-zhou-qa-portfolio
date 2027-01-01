@@ -69,6 +69,7 @@ jobs:
         with:
           name: coverage-report
           path: projects/platform/microservice-testing-platform/coverage/
+          retention-days: 14
 
   gate:
     name: Microservice / Gate

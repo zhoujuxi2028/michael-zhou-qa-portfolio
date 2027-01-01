@@ -62,6 +62,7 @@ jobs:
         with:
           name: coverage-report
           path: ai-lab/ai-testing-platform/coverage.xml
+          retention-days: 14
 
   verify-by-module:
     runs-on: ubuntu-latest
