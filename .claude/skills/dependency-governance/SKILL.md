@@ -117,8 +117,15 @@ done
 2. **逐 PR 分类**：`gh pr view <N>` + `gh pr diff <N> --name-only`，读 from → to 判断 major / minor / patch；major breaking change 关闭并备注（先与用户确认）；涉及 native 依赖先按 `CLAUDE.md` 跑项目 `scripts/test-linux.sh` 预验证。
 3. **跨目录必过 workflow 核验**：按 `docs/process/dependabot-maintenance.md` 的目录 → workflow 映射，用 PR 的 `statusCheckRollup` 核对每个改动目录对应 workflow 均实际运行且 SUCCESS；`SKIPPED` 的 job 单独判断原因（如 k8s integration 仅手动 dispatch 触发）。缺检查不得以任意绿色检查代替。
 4. **action bump 特判**：确认 SHA-pin 保留且注释更新为 `@<sha> # vX`；`gh api repos/<owner>/<repo>/commits/<sha>` 核对新 SHA 存在；改动落在 PR CI 不执行的 job（deploy / nightly / dispatch-only）时，在结论中标注合并后验证方式（main push 自动触发或手动 dispatch）。
-5. **共享文件冲突组与合并顺序**：汇总被多个 PR 改动的同一文件（如 `package.json` 相邻依赖行、lockfile、`requirements.txt`）；同组逐个合并，每合一个后对组内其余 PR 评论 `@dependabot rebase`（异步，完成后确认分支父提交包含最新 main，见 PDEF-007），等 CI 重新全绿且 `mergeable=CLEAN` 再合下一个；不共享文件的 PR 可随时合并。
+5. **共享文件冲突组与合并顺序**：汇总被多个 PR 改动的同一文件（如 `package.json` 相邻依赖行、lockfile、`requirements.txt`）；同组逐个合并，每合一个后对组内其余 PR 评论 `@dependabot rebase`（异步，完成后确认分支父提交包含最新 main，见 PDEF-007）；约 2 分钟无响应改 `gh pr update-branch <N>` 并核验新 head 父提交包含最新 main。等新 head 的 CI 重新全绿且 `mergeable=CLEAN` 再合下一个；不共享文件的 PR 可随时合并。
 6. **合并与事后验证**：用户授权后 `gh pr merge <N> --squash --delete-branch`（仓库惯例）；同步 `main` 并观察 main 上对应 workflow run，按第 4 步对未覆盖项补验证。
+
+**阻断、自动关闭与断点续跑**：
+
+- **update-branch / rebase 冲突**：`gh pr update-branch <N>` 返回 `Cannot update PR branch due to conflicts` 时停止该 PR 的合并（不强行合并、不手改冲突掩盖），在输出表标记「阻塞」并记录冲突文件；同组其余 PR 与其他组 / 独立 PR 继续处理，单 PR 阻塞不阻断整批。
+- **合并前 head 复核**：`gh pr merge` 前确认当前 head 与已验证绿 checks 的 head 一致（rebase / update-branch 是异步的，Dependabot 迟到推送会使 head 变化）；不一致需等新 head 的 checks 全绿且 `CLEAN`，不得用旧 head 的绿色结论下结论。绿色判定以 commit 级 check-runs（`repos/<owner>/<repo>/commits/<sha>/check-runs`）为准，避免 statusCheckRollup 滞后展示旧提交结果。
+- **Dependabot 自动关闭**：PR 变为 `CLOSED` 且非本人操作时，查 timeline（`gh api repos/<owner>/<repo>/issues/<N>/timeline`）确认 actor 与留言（如 `no longer updatable, so this is no longer needed`）；关闭 ≠ 合并成功，该 bump 未应用，在输出表「未合并 / 未应用项」列标注并提示待下次 Dependabot 调度重建或人工补升。
+- **幂等续跑**：流程中途出错（脚本非零退出、冲突等）后，重新拉 `--state open` 快照续跑：已 MERGED 的核对 `mergeCommit` 后跳过；OPEN 的刷新 `mergeable`（GitHub 懒计算，刚变更后可能为 `UNKNOWN`）并核验当前 head 的 checks 再继续；已合并清单与断点写入输出表。
 
 `--prs` 模式输出表：
 
@@ -128,6 +135,7 @@ done
 | 影响目录 → 必过 workflow | 每个改动目录映射的 workflow 及检查结论（含 SKIPPED 说明） |
 | 建议 | 合并 / 合并后补验证 / 关闭（理由） |
 | 合并顺序 | 共享文件冲突组与组内顺序、需 rebase 的 PR |
+| 未合并 / 未应用项 | 阻塞（冲突 / CI 红）与被 Dependabot 自动关闭的 PR、原因与后续（续跑 / 待重建 / 人工补升） |
 | 事后验证 | PR CI 未覆盖项的合并后验证方式与结果 |
 
 ## 输出格式
@@ -154,3 +162,4 @@ done
 6. **仓库门禁**：不在 `main` 修改；PR 经 `scripts/create-pr.sh` 创建；subject ≤ 72 无结尾句号；文档跑 markdown link 检查；workflow 变更同步根 `README.md` / `CLAUDE.md`；原生依赖精确锁定并做 Linux 预验证。
 7. **保持两处 skill 同步**：修改本 skill 时同步更新 `.claude/skills/dependency-governance/SKILL.md` 与 `.qoder/skills/dependency-governance/SKILL.md`，并维护 `AGENTS.md` 与 `.qoder/README.md` 索引。
 8. **routine PR 必核全部必过 workflow**：每个改动目录按 `docs/process/dependabot-maintenance.md` 映射的 workflow 必须实际运行且 SUCCESS，`SKIPPED` / 缺失检查不得用其它绿色检查代替；action bump 须保留 SHA-pin，PR CI 未覆盖的 job 合并后补验证。
+9. **阻断不吞、关闭不等于成功**：单 PR 阻塞或 Dependabot 自动关闭不得被其他 PR 的合并掩盖——阻塞项保留并标记，被关闭的 bump 标注未应用；续跑与合并只依据当前 head 的绿色 checks 与 `mergeable=CLEAN`，不得沿用旧 head 或旧 run 的结论。
