@@ -43,7 +43,7 @@
 |-----|------|------|------|
 | OPT-014 | Node 18/20 → 22 LTS | 13 处 Node 18（perf / soak / microservice / composite 默认值）；cicd-demo `.nvmrc` 20；需先核对 `engines` | Planned |
 | OPT-015 | Python 工具链统一 | 统一 ruff + ruff format；拆 requirements-dev；`>=` 改 `==`（security / sql / robot）；4 个项目补 pyproject | Planned |
-| OPT-016 | Actions SHA pin | 第三方 action（trivy / sbom / EnricoMi / kind / zap / bats）固定 SHA；Dependabot github-actions 已存在；#935 已 pin trivy / zap / buildx，余 EnricoMi / sbom / helm / bats / build-push / terraform / kind | In progress |
+| OPT-016 | Actions SHA pin | 第三方 action（trivy / sbom / EnricoMi / kind / zap / bats）固定 SHA；Dependabot github-actions 已存在；#935 已 pin trivy / zap / buildx，余 EnricoMi / sbom / helm / bats / build-push / terraform / kind | Done（[#1195](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/pull/1195)） |
 | OPT-017 | 硬编码等待改条件等待 | iwsva Page Objects `cy.wait(ms)`；selenium / k8s chaos / sid-iam `time.sleep`；cicd-demo `commands.js` | Planned |
 | OPT-018 | Batch B 汇总 Issue | 子项 OPT-020 ~ OPT-034 | Planned |
 | OPT-019 | Batch C 汇总 Issue | 子项 OPT-035 ~ OPT-052 | Issue #949 |
@@ -65,7 +65,7 @@
 | OPT-030 | summary 下载 `continue-on-error` 静默空表 — **Done**（#935，缺报告改为 warning 行） | `security-tests.yml` |
 | OPT-031 | `npm audit` 重复执行且二次掩盖 — **Done**（#935，单次 JSON 运行并记录退出码） | `security-scan.yml` |
 | OPT-032 | 权限过宽 — **Done**（[#1184](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/pull/1184)，`pull-requests: write` 移出；`checks: write` 收敛到 `docker-tests` job） | `docker-tests.yml`、`setup-labels.yml` |
-| OPT-033 | 22/35 个 `upload-artifact` 无 `retention-days` | 多个 workflow |
+| OPT-033 | 22/35 个 `upload-artifact` 无 `retention-days` — **Done**（[#1195](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/pull/1195)，全库 36 处均已有） | 多个 workflow |
 | OPT-034 | composite 用 `setup-node@v6`，workflow 用 `@v7`；selenium-demo 无 CI — **Done**（[#1184](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/pull/1184)，默认 node 18 留 OPT-014） | `setup-node-project/action.yml`、`.github/workflows/` |
 
 ## Batch C — 仓库卫生（归属 OPT-019）
@@ -119,15 +119,13 @@
 | OPT-062 | P0 | `push` 挂工作分支 + `pull_request` 同时触发，且 `concurrency.group: xxx-${{ github.ref }}` 在 push（`refs/heads/*`）与 PR（`refs/pull/N/merge`）属不同组不互消 → 同一提交双跑：`ai-testing-ci.yml`、`sql-testing-demo-ci.yml`、`static-analysis-ci.yml`（注释自述去重，但 `feature/*`/`chore/*`/`test/*` 仍在）、`robot-framework-ci.yml`、`sid-iam-ci.yml`、`performance-ci.yml` | `push.branches` 收敛为 `[main]`，或 concurrency group 改用 `${{ github.event.pull_request.number || github.ref }}`（同 `repo-meta-ci.yml`） | PR 分支推送只产生 1 个 run | Done（[#1181](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/pull/1181)） |
 | OPT-063 | P0 | `push`/`pull_request` 无 `branches` 过滤，任意分支 push 均触发：`diag-log-triage-ci.yml`、`ivi-integration-ci.yml`、`selenium-demo-ci.yml`、`copilot-setup-steps.yml` | 补 `branches: [main]`（手动场景走 `workflow_dispatch`） | 非 main 分支 push 不触发 | Done（[#1181](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/pull/1181)） |
 | OPT-064 | P0 | `paths` 未含 workflow 自身（只改 CI 文件不触发验证），违背 `ci-workflow-verification-checklist.md`：`ai-testing-ci.yml`、`sql-testing-demo-ci.yml`（`repo-meta-ci.yml` 由 `.github/**` 覆盖） | 补 `.github/workflows/<自身文件>` | 单独改 workflow 文件触发自身 CI | Done（[#1181](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/pull/1181)） |
-| OPT-065 | P2 | `copilot-setup-steps.yml` `node-version: "20"` 与其它项目 22 不一致、无顶层 concurrency；`security-scan.yml` L63 硬编码 `node-version: '20'`（`infra/cicd-demo/.nvmrc` = 20.20.0，应读 `.nvmrc`；与 OPT-027 同处，转 composite 时一并解决） | `copilot-setup-steps` 对齐 node 版本并补 concurrency；`security-scan` 改用 `node-version-file` | 配置一致 | Issue（`security-scan` 部分随 [#1184](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/pull/1184) 完成，剩 `copilot-setup-steps` 归 PR-4） |
+| OPT-065 | P2 | `copilot-setup-steps.yml` `node-version: "20"` 与其它项目 22 不一致、无顶层 concurrency；`security-scan.yml` L63 硬编码 `node-version: '20'`（`infra/cicd-demo/.nvmrc` = 20.20.0，应读 `.nvmrc`；与 OPT-027 同处，转 composite 时一并解决） | `copilot-setup-steps` 对齐 node 版本并补 concurrency；`security-scan` 改用 `node-version-file` | 配置一致 | Done（[#1195](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/pull/1195)；`security-scan` 部分已随 [#1184](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/pull/1184) 完成） |
 
 既有 OPT 复核剩余项（2027-01-01 巡检确认仍未关闭，沿用原编号不重复登记）：
 
 | 既有 OPT | 剩余问题 | 位置 |
 |---------|---------|------|
 | OPT-014 | Node 18 已 EOL，仍用于 9+2+2 处与 composite 默认值 | `performance-ci.yml`、`microservice-ci.yml`、`nightly-soak.yml`、`setup-node-project/action.yml` |
-| OPT-016 | 第三方 action 仍 tag 引用 8 个 | `azure/setup-helm@v5`、`anchore/sbom-action@v0`、`docker/login-action@v4`、`docker/build-push-action@v7`、`hashicorp/setup-terraform@v4`、`EnricoMi/publish-unit-test-result-action@v2`、`helm/kind-action@v1`、`bats-core/bats-action@4.1.0` |
-| OPT-033 | 缺 `retention-days` | `ai-testing-ci`(1)、`microservice-ci`(1)、`performance-ci`(3/4)、`security-tests`(4)、`sid-iam-ci`(1) |
 
 实施分批（2027-01-01 确认，细节见 [Batch G 实施计划](../design/plans/2027-01-01-workflow-audit-batch-g.md)）：
 
@@ -159,3 +157,4 @@
 | 2027-01-01 | Batch G PR-1 合并（[#1181](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/pull/1181)）：OPT-062 / 024 / 063 / 064 → Done（10 个 workflow：`push.branches` 收敛 `[main]`、补 `branches` 过滤与 3 个 `workflow_dispatch`、`paths` 补 workflow 自身） |
 | 2027-01-01 | Batch G PR-2 合并（[#1183](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/pull/1183)）：OPT-022 / 021 → Done（6 个 workflow paths 补 `.github/actions/**`；`api-testing-ci` 2 job、`k8s-ci` build-status、`setup-labels` 补 `timeout-minutes`） |
 | 2027-01-01 | Batch G PR-3 合并（[#1184](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/pull/1184)）：OPT-028 / 027 / 034 / 029 / 032 → Done（13 文件：`setup-node-project` 加 `node-version-file` 输入并升级 `setup-node@v7`；cicd-demo-pr ×4 / deploy / security-scan 转 setup-node composite（security-scan 读 `.nvmrc`）；7 个 Python workflow 共 13 处转 setup-python composite 并补 `.github/actions/**` paths；删 robot `rebot \|\| true`；`setup-labels` 删 `pull-requests: write`、`docker-tests` 顶层权限收敛至 job 级 `checks: write`） |
+| 2027-01-01 | Batch G PR-4 合并（[#1195](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/pull/1195)）：OPT-016 / 033 / 065 → Done（11 文件：8 个第三方 action 固定 SHA（`azure/setup-helm`、`anchore/sbom-action`、`docker/login-action`、`docker/build-push-action`、`hashicorp/setup-terraform`、`EnricoMi/publish-unit-test-result-action`、`helm/kind-action`、`bats-core/bats-action`）；5 文件 10 处 `upload-artifact` 补 `retention-days`；`copilot-setup-steps` node 20→22 并补顶层 concurrency） |
