@@ -92,7 +92,7 @@ jobs:
       # 使用 Syft 生成 CycloneDX 格式的软件物料清单，用于供应链安全审计
       # -----------------------------------------------------------------------
       - name: Generate SBOM with Syft
-        uses: anchore/sbom-action@e22c389904149dbc22b58101806040fa8d37a610 # v0
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
         with:
           path: infra/cicd-demo
           format: cyclonedx-json
