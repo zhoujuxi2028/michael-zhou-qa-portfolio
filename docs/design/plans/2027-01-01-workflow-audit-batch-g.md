@@ -38,6 +38,8 @@
 
 ### PR-2 — 路径与超时（P0）：OPT-022（6 文件）+ OPT-021
 
+> 状态：Done（[#1183](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/pull/1183)）。7 文件已改；6 个 workflow paths 补 `.github/actions/**`；`api-testing-ci`（validate 10 / api-tests 15）、`k8s-ci` build-status（5）、`setup-labels`（5）补 `timeout-minutes`。
+
 - 6 文件 `paths` 补 `.github/actions/**`：`api-testing-ci`、`microservice-ci`、`performance-ci`、`playwright-ci`、`vibe-testing-ci`、`k8s-ci`
 - `timeout-minutes`：`api-testing-ci.yml`（全部 job）、`k8s-ci.yml` build-status、`setup-labels.yml`
 - 注意：与 PR-1 在 `performance-ci` 重叠加接口 → PR-1 合并后 rebase
