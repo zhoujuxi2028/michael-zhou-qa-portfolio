@@ -38,7 +38,6 @@ updates:
         update-types:
           - "minor"
           - "patch"
-        group-by: "dependency-name"
       major-updates:
         update-types:
           - "major"
@@ -106,7 +105,6 @@ updates:
         update-types:
           - "minor"
           - "patch"
-        group-by: "dependency-name"
       major-updates:
         update-types:
           - "major"
@@ -137,7 +135,6 @@ updates:
         update-types:
           - "minor"
           - "patch"
-        group-by: "dependency-name"
       major-updates:
         update-types:
           - "major"
