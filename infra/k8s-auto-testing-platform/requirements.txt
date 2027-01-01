@@ -26,7 +26,7 @@ uvicorn[standard]==0.58.0
 prometheus-client==0.27.0
 
 # Utilities
-python-dotenv==1.2.4
+python-dotenv==1.2.5
 click==8.5.1
 
 # Code Quality

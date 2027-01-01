@@ -3,9 +3,9 @@ description: 统一安装 Node.js、配置 npm cache，并执行项目依赖安�
 
 inputs:
   node-version:
-    description: Node.js 版本（node-version-file 非空时忽略）
+    description: Node.js 版本（node-version-file 非空时忽略；默认 22）
     required: false
-    default: '18'
+    default: '22'
   node-version-file:
     description: Node.js 版本文件路径（如 .nvmrc；留空则使用 node-version）
     required: false

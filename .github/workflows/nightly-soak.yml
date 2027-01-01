@@ -48,7 +48,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-node-project
         with:
-          node-version: '18'
+          node-version: '22'
           working-directory: projects/platform/performance-testing-platform
           cache-dependency-path: projects/platform/performance-testing-platform/package-lock.json
       - name: Install k6
@@ -104,7 +104,7 @@ jobs:
           } | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: ./.github/actions/setup-node-project
         with:
-          node-version: '18'
+          node-version: '22'
           working-directory: projects/platform/performance-testing-platform
           cache-dependency-path: projects/platform/performance-testing-platform/package-lock.json
       - name: Install k6

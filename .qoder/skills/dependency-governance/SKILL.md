@@ -1,14 +1,14 @@
 ---
 name: dependency-governance
-description: 治理本仓库（QA Portfolio）的 Dependabot 依赖安全告警与兼容覆盖到期项：拉取 Dependabot 告警、按原告警 ID 修复并验证、PR 合并后复查 fixed 状态、更新缺陷台账并关闭 issue，以及跟踪/清理 workaround 兼容覆盖。当用户说「处理依赖告警」「Dependabot 告警」「核对原告警」「合并后复查告警」「关闭 PDEF-041」「到期复查 #1172/#1167」，或贴出依赖告警 issue / PR 时使用。
+description: 治理本仓库（QA Portfolio）的 Dependabot 依赖更新：分诊开放的 routine 版本更新 PR（跨目录必过 workflow 核验、共享文件冲突组与合并顺序、action bump 事后验证），以及安全告警修复验证、合并后 fixed 复查、缺陷台账与 workaround 到期清理。当用户说「处理依赖告警」「Dependabot 告警」「核对原告警」「合并后复查告警」「关闭 PDEF-041」「到期复查 #1172/#1167」「分析 Dependabot PR」「哪些 PR 值得 merge」「合并 routine PR」，或贴出依赖告警 / 依赖更新 PR 时使用。
 user-invocable: true
-argument-hint: <issue 号|URL|--audit|--verify <issue/PR>|--expiry <issue>>
+argument-hint: <issue 号|URL|--audit|--verify <issue/PR>|--expiry <issue>|--prs>
 allowed-tools: Read, Grep, Glob, Bash, Write, Edit, TaskCreate, TaskUpdate
 ---
 
-# Dependency Governance — 依赖安全告警与兼容覆盖治理
+# Dependency Governance — 依赖安全告警、routine PR 分诊与兼容覆盖治理
 
-处理本仓库（`zhoujuxi2028/michael-zhou-qa-portfolio`）的 Dependabot 依赖告警与临时覆盖到期项。与 `/bugfix` 分工：本 skill 管「告警快照 → 修复与验证 → 合并后原告警 ID 复核 → 缺陷台账与 issue 收口 → workaround 到期清理」；PR CI 失败交给 `/pr-triage`。
+处理本仓库（`zhoujuxi2028/michael-zhou-qa-portfolio`）的 Dependabot 依赖告警与临时覆盖到期项。与 `/bugfix` 分工：本 skill 管「告警快照 → 修复与验证 → 合并后原告警 ID 复核 → 缺陷台账与 issue 收口 → workaround 到期清理」；PR CI 失败交给 `/pr-triage`；`--prs` 模式管开放的 routine 版本更新 PR 分诊与合并（不涉及安全告警）。
 
 ## Usage
 
@@ -17,6 +17,7 @@ allowed-tools: Read, Grep, Glob, Bash, Write, Edit, TaskCreate, TaskUpdate
 /dependency-governance --audit                # 只审计当前 open/fixed 告警、活跃 workaround 与到期项
 /dependency-governance --verify #1171         # 合并后只做原告警 ID fixed 复查、台账与关闭
 /dependency-governance --expiry #1172         # 兼容覆盖到期复查（#1172 / #1167 类）
+/dependency-governance --prs                   # routine PR 分诊：跨目录 workflow 核验 → 冲突组与合并顺序 → 合并与事后验证
 ```
 
 ## 流程
@@ -108,9 +109,30 @@ done
   5. 上游仍未修复：在 issue 记录阻塞与复核结果，**不得回退到受影响版本**；已超期按 `docs/process/workaround-tracking.md` 升级为 P1 并提示用户，可设置到期前提醒（如环境支持定时任务）。
 - 每次上游升级或到期复查都记录日期、版本、审计结果与结论，避免「覆盖长期悬挂无人复核」。
 
+### 6. `--prs`：routine Dependabot PR 分诊与合并
+
+仅 `--prs` 模式使用；安全告警修复走 §1–§5。目录映射与合并规则以 `docs/process/dependabot-maintenance.md` 为 SSOT。
+
+1. **拉取快照**：`gh pr list --state open --limit 100 --json number,title,author,isDraft,mergeable,mergeStateStatus,headRefName,labels,reviewDecision,statusCheckRollup`；区分 `app/dependabot` 与人工 PR（人工 PR 转 `/pr-triage` 或人工评审，不按本流程机械合并）。
+2. **逐 PR 分类**：`gh pr view <N>` + `gh pr diff <N> --name-only`，读 from → to 判断 major / minor / patch；major breaking change 关闭并备注（先与用户确认）；涉及 native 依赖先按 `CLAUDE.md` 跑项目 `scripts/test-linux.sh` 预验证。
+3. **跨目录必过 workflow 核验**：按 `docs/process/dependabot-maintenance.md` 的目录 → workflow 映射，用 PR 的 `statusCheckRollup` 核对每个改动目录对应 workflow 均实际运行且 SUCCESS；`SKIPPED` 的 job 单独判断原因（如 k8s integration 仅手动 dispatch 触发）。缺检查不得以任意绿色检查代替。
+4. **action bump 特判**：确认 SHA-pin 保留且注释更新为 `@<sha> # vX`；`gh api repos/<owner>/<repo>/commits/<sha>` 核对新 SHA 存在；改动落在 PR CI 不执行的 job（deploy / nightly / dispatch-only）时，在结论中标注合并后验证方式（main push 自动触发或手动 dispatch）。
+5. **共享文件冲突组与合并顺序**：汇总被多个 PR 改动的同一文件（如 `package.json` 相邻依赖行、lockfile、`requirements.txt`）；同组逐个合并，每合一个后对组内其余 PR 评论 `@dependabot rebase`（异步，完成后确认分支父提交包含最新 main，见 PDEF-007），等 CI 重新全绿且 `mergeable=CLEAN` 再合下一个；不共享文件的 PR 可随时合并。
+6. **合并与事后验证**：用户授权后 `gh pr merge <N> --squash --delete-branch`（仓库惯例）；同步 `main` 并观察 main 上对应 workflow run，按第 4 步对未覆盖项补验证。
+
+`--prs` 模式输出表：
+
+| 项 | 内容 |
+|---|---|
+| PR | `#N` 更新内容（from → to，major/minor/patch）与作者 |
+| 影响目录 → 必过 workflow | 每个改动目录映射的 workflow 及检查结论（含 SKIPPED 说明） |
+| 建议 | 合并 / 合并后补验证 / 关闭（理由） |
+| 合并顺序 | 共享文件冲突组与组内顺序、需 rebase 的 PR |
+| 事后验证 | PR CI 未覆盖项的合并后验证方式与结果 |
+
 ## 输出格式
 
-结论用表格给出，结论必须附证据（命令输出 / API 字段 / PR 或 run 链接）：
+`--prs` 模式使用 §6 的输出表，其余模式用下表。结论必须附证据（命令输出 / API 字段 / PR 或 run 链接）：
 
 | 项 | 内容 |
 |---|---|
@@ -131,3 +153,4 @@ done
 5. **共享写操作先确认**：评论、合并、关闭 issue、force push 等，除非用户已明确授权处理该 issue / PR 全流程，否则先说明再执行。
 6. **仓库门禁**：不在 `main` 修改；PR 经 `scripts/create-pr.sh` 创建；subject ≤ 72 无结尾句号；文档跑 markdown link 检查；workflow 变更同步根 `README.md` / `CLAUDE.md`；原生依赖精确锁定并做 Linux 预验证。
 7. **保持两处 skill 同步**：修改本 skill 时同步更新 `.claude/skills/dependency-governance/SKILL.md` 与 `.qoder/skills/dependency-governance/SKILL.md`，并维护 `AGENTS.md` 与 `.qoder/README.md` 索引。
+8. **routine PR 必核全部必过 workflow**：每个改动目录按 `docs/process/dependabot-maintenance.md` 映射的 workflow 必须实际运行且 SUCCESS，`SKIPPED` / 缺失检查不得用其它绿色检查代替；action bump 须保留 SHA-pin，PR CI 未覆盖的 job 合并后补验证。

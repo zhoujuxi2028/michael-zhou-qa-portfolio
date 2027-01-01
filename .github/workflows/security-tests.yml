@@ -107,6 +107,7 @@ jobs:
           path: |
             projects/security/security-testing-demo/reports/test-report.html
             projects/security/security-testing-demo/reports/security-tests.xml
+          retention-days: 30
 
   juice-shop-tests:
     runs-on: ubuntu-latest
@@ -164,6 +165,7 @@ jobs:
           path: |
             projects/security/security-testing-demo/reports/juice-shop-report.html
             projects/security/security-testing-demo/reports/juice-shop-tests.xml
+          retention-days: 30
 
   zap-baseline-scan:
     runs-on: ubuntu-latest
@@ -210,6 +212,7 @@ jobs:
         with:
           name: zap-baseline-report
           path: report_html.html
+          retention-days: 30
 
   dependency-scan:
     runs-on: ubuntu-latest
@@ -258,6 +261,7 @@ jobs:
         with:
           name: dependency-scan-report
           path: projects/security/security-testing-demo/reports/dependency-scan.json
+          retention-days: 30
 
   summary:
     needs: [security-tests, juice-shop-tests, zap-baseline-scan, dependency-scan]

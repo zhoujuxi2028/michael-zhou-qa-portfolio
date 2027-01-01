@@ -418,7 +418,7 @@ executor: ramping-arrival-rate
 
 | 服务     | 镜像                   | 端口 | 用途                             |
 | -------- | ---------------------- | ---- | -------------------------------- |
-| api      | 自建 (node:18)         | 3000 | 目标 API (Cluster 模式)          |
+| api      | 自建 (node:26)         | 3000 | 目标 API (Cluster 模式)          |
 | influxdb | influxdb:1.8           | 8086 | k6 + JMeter 指标存储 (双 DB)     |
 | grafana  | grafana/grafana:10.2.0 | 3010 | 可视化 Dashboard (双引擎 + soak) |
 

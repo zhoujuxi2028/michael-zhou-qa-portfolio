@@ -196,7 +196,7 @@ Dependabot PR CI 报红时，按以下流程排查，**不要直接关闭**：
 | 步骤 | 操作 |
 |------|------|
 | 识别 native 依赖 | 检查 `package.json` 中是否含 `.node` binding 或 `node-pre-gyp` |
-| 本地 Linux 验证 | 运行 `bash scripts/test-linux.sh`（Docker + Ubuntu 24.04 + Node.js 18） |
+| 本地 Linux 验证 | 运行项目内 `bash scripts/test-linux.sh`（Docker + `node:22` 官方镜像；perf / microservice 各一份，可用 `NODE_VERSION` 覆盖） |
 | 版本固定 | native 依赖使用精确版本（无 `^`），例：`"better-sqlite3": "12.11.1"` |
 | CI 全绿才合并 | Dependabot native 包 PR 必须 **Performance Testing / Unit Tests** 全绿才能合并 |
 

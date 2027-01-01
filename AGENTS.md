@@ -88,7 +88,7 @@ bash scripts/check-workflow-doc-sync.sh /tmp/changed-files.txt   # when workflow
 - New pytest markers must be declared in `pytest.ini` (strict markers) or CI fails.
 - New deps must be added to `package.json` / `requirements.txt`; CI writes files — ensure dirs exist (`mkdir -p`).
 - k6 setup requests pollute thresholds — tag them (`tags: {name: 'setup'}`). Run `npm run jmeter:dryrun` before full JMeter tests.
-- Native deps (`better-sqlite3`, `bcrypt`, `sharp`, `canvas`): pin exact versions (no `^`); macOS green ≠ Linux safe — pre-validate with `bash projects/platform/performance-testing-platform/scripts/test-linux.sh`. Dependabot PR triage flow is in `CLAUDE.md`.
+- Native deps (`better-sqlite3`, `bcrypt`, `sharp`, `canvas`): pin exact versions (no `^`); macOS green ≠ Linux safe — pre-validate with `bash projects/platform/performance-testing-platform/scripts/test-linux.sh` or `bash projects/platform/microservice-testing-platform/scripts/test-linux.sh` (default `node:22` official image, override with `NODE_VERSION`). Dependabot PR triage flow is in `CLAUDE.md`.
 - Worktrees go to `~/.config/superpowers/worktrees/michael-zhou-qa-portfolio/`, not `.worktrees/` in-repo.
 
 ## Qoder assets
@@ -104,7 +104,7 @@ Project-level Qoder configuration lives in `.qoder/` (index: `.qoder/README.md`)
 | Skill | `.qoder/skills/pr-triage/SKILL.md` | `/pr-triage <PR 号\|URL> [--diagnose-only]` |
 | Subagent | `.claude/agents/pr-ci-triage.md` | pr-triage 的只读日志诊断子 agent |
 | Skill | `.qoder/skills/bugfix/SKILL.md` | `/bugfix <issue 号\|URL\|问题描述> [--repro-only\|--plan-only]` |
-| Skill | `.qoder/skills/dependency-governance/SKILL.md` | `/dependency-governance <issue 号\|URL\|--audit\|--verify\|--expiry>` |
+| Skill | `.qoder/skills/dependency-governance/SKILL.md` | `/dependency-governance <issue 号\|URL\|--audit\|--verify\|--expiry\|--prs>` |
 | Custom command | `.qoder/commands/check-pr-title.md` | `/check-pr-title "<title>"` |
 
 Qoder equivalent of `.claude/skills/phase-gate/SKILL.md`; keep both in sync when the 5-stage process changes.
