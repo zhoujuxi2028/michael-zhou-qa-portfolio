@@ -88,7 +88,7 @@ bash scripts/check-workflow-doc-sync.sh /tmp/changed-files.txt   # when workflow
 - New pytest markers must be declared in `pytest.ini` (strict markers) or CI fails.
 - New deps must be added to `package.json` / `requirements.txt`; CI writes files — ensure dirs exist (`mkdir -p`).
 - k6 setup requests pollute thresholds — tag them (`tags: {name: 'setup'}`). Run `npm run jmeter:dryrun` before full JMeter tests.
-- Native deps (`better-sqlite3`, `bcrypt`, `sharp`, `canvas`): pin exact versions (no `^`); macOS green ≠ Linux safe — pre-validate with `bash projects/platform/performance-testing-platform/scripts/test-linux.sh`. Dependabot PR triage flow is in `CLAUDE.md`.
+- Native deps (`better-sqlite3`, `bcrypt`, `sharp`, `canvas`): pin exact versions (no `^`); macOS green ≠ Linux safe — pre-validate with `bash projects/platform/performance-testing-platform/scripts/test-linux.sh` or `bash projects/platform/microservice-testing-platform/scripts/test-linux.sh` (default `node:22` official image, override with `NODE_VERSION`). Dependabot PR triage flow is in `CLAUDE.md`.
 - Worktrees go to `~/.config/superpowers/worktrees/michael-zhou-qa-portfolio/`, not `.worktrees/` in-repo.
 
 ## Qoder assets

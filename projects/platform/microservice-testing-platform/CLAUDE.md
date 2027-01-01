@@ -22,4 +22,5 @@ npm run test:all
 
 ## 注意事项
 - 服务端口主要使用 `3003-3005`，Redis 使用 `6379`
-- E2E / Docker 场景依赖 `docker compose`
+- E2E 场景依赖 `docker compose`
+- native 依赖（`better-sqlite3`）升级前先运行 `bash scripts/test-linux.sh`（Docker，默认 `node:22` 官方镜像）
