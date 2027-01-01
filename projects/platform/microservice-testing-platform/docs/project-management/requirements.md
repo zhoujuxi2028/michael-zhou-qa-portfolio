@@ -64,5 +64,5 @@
 - Redis 通过 Docker 运行
 
 ### 假设
-- 开发环境已安装 Node.js 18+、Docker
+- 开发环境已安装 Node.js 22+、Docker
 - 面试展示时可通过 Docker Compose 一键演示
