@@ -57,6 +57,8 @@
 
 ### PR-4 — 加固（P1 / P2）：OPT-016 + OPT-033 + OPT-065
 
+> 状态：Done（[#1195](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/pull/1195)）。11 文件已改；8 个第三方 action 固定 SHA 并注释版本号（6 文件）；5 文件 10 处 `upload-artifact` 补 `retention-days`（全库 36 处均已有）；`copilot-setup-steps` node 20→22 并补顶层 concurrency。
+
 - OPT-016：8 个第三方 action 查 SHA 并 pin，注释版本号（`@<sha> # vX.Y.Z`）：`azure/setup-helm`、`anchore/sbom-action`、`docker/login-action`、`docker/build-push-action`、`hashicorp/setup-terraform`、`EnricoMi/publish-unit-test-result-action`、`helm/kind-action`、`bats-core/bats-action`；`.github/dependabot.yml` 已有 `github-actions`（monthly）持续跟踪
 - OPT-033：补 `retention-days` 5 文件（`ai-testing-ci`、`microservice-ci`、`performance-ci`、`security-tests`、`sid-iam-ci`）
 - OPT-065 剩余：`copilot-setup-steps.yml` 对齐 node 版本 + 顶层 concurrency

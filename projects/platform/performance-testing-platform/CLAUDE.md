@@ -33,6 +33,7 @@ npm run k6:smoke
 - 集成测试有锁：`/tmp/integration-test.lock`；若异常残留可执行 `rm -rf /tmp/integration-test.lock`
 - 锁机制与排障说明见 `README.md`
 - JMeter 正式运行前优先执行 `npm run jmeter:dryrun`
+- native 依赖（`better-sqlite3`）升级前先运行 `bash scripts/test-linux.sh`（Docker，默认 `node:22` 官方镜像）
 - CI 相关改动不要用 `|| true` 或 `continue-on-error` 掩盖失败，详细规则见 `../docs/dev-process-checklist.md`
 - BATS 套件分两层（不再重复跑 npm/eslint）：
   - `stage4-selftest-fast.bats` — 静态/lock 契约，CI 关键路径阻塞 smoke
