@@ -7,11 +7,13 @@ on:
     paths:
       - "projects/database/sql-testing-demo/**"
       - ".github/workflows/sql-testing-demo-ci.yml"
+      - ".github/actions/**"
   pull_request:
     branches: [main]
     paths:
       - "projects/database/sql-testing-demo/**"
       - ".github/workflows/sql-testing-demo-ci.yml"
+      - ".github/actions/**"
 
 concurrency:
   group: sql-testing-demo-ci-${{ github.ref }}
@@ -30,12 +32,10 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: ./.github/actions/setup-python-project
         with:
-          python-version-file: projects/database/sql-testing-demo/.python-version
-          cache: pip
+          working-directory: projects/database/sql-testing-demo
           cache-dependency-path: projects/database/sql-testing-demo/requirements.txt
-      - run: pip install -r requirements.txt
       - run: ruff format --check src/ tests/
 
   unit-tests:
@@ -65,12 +65,10 @@ jobs:
       DB_PASSWORD: test
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: ./.github/actions/setup-python-project
         with:
-          python-version-file: projects/database/sql-testing-demo/.python-version
-          cache: pip
+          working-directory: projects/database/sql-testing-demo
           cache-dependency-path: projects/database/sql-testing-demo/requirements.txt
-      - run: pip install -r requirements.txt
       - run: >-
           pytest tests/unit/ -v
           -m "smoke or crud or queries or constraints or procedures"
@@ -102,12 +100,10 @@ jobs:
       DB_PASSWORD: test
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: ./.github/actions/setup-python-project
         with:
-          python-version-file: projects/database/sql-testing-demo/.python-version
-          cache: pip
+          working-directory: projects/database/sql-testing-demo
           cache-dependency-path: projects/database/sql-testing-demo/requirements.txt
-      - run: pip install -r requirements.txt
       - run: >-
           pytest tests/integration/ -v
           -m "transactions or performance or reports"

@@ -7,11 +7,13 @@ on:
     paths:
       - "projects/automotive/diagnostics-log-triage-lab/**"
       - ".github/workflows/diag-log-triage-ci.yml"
+      - ".github/actions/**"
   pull_request:
     branches: [main]
     paths:
       - "projects/automotive/diagnostics-log-triage-lab/**"
       - ".github/workflows/diag-log-triage-ci.yml"
+      - ".github/actions/**"
 
 concurrency:
   group: diag-log-triage-ci-${{ github.ref }}
@@ -36,14 +38,10 @@ jobs:
       - uses: actions/checkout@v7
 
       - name: Set up Python (.python-version)
-        uses: actions/setup-python@v7
+        uses: ./.github/actions/setup-python-project
         with:
-          python-version-file: projects/automotive/diagnostics-log-triage-lab/.python-version
-          cache: pip
+          working-directory: projects/automotive/diagnostics-log-triage-lab
           cache-dependency-path: projects/automotive/diagnostics-log-triage-lab/requirements.txt
-
-      - name: Install dependencies
-        run: pip install -r requirements.txt
 
       - name: Lint (black / isort / flake8 / ruff)
         run: make lint
@@ -56,14 +54,10 @@ jobs:
       - uses: actions/checkout@v7
 
       - name: Set up Python (.python-version)
-        uses: actions/setup-python@v7
+        uses: ./.github/actions/setup-python-project
         with:
-          python-version-file: projects/automotive/diagnostics-log-triage-lab/.python-version
-          cache: pip
+          working-directory: projects/automotive/diagnostics-log-triage-lab
           cache-dependency-path: projects/automotive/diagnostics-log-triage-lab/requirements.txt
-
-      - name: Install dependencies
-        run: pip install -r requirements.txt
 
       - name: Unit tests (coverage gate 85%)
         run: make test
@@ -77,14 +71,10 @@ jobs:
       - uses: actions/checkout@v7
 
       - name: Set up Python (.python-version)
-        uses: actions/setup-python@v7
+        uses: ./.github/actions/setup-python-project
         with:
-          python-version-file: projects/automotive/diagnostics-log-triage-lab/.python-version
-          cache: pip
+          working-directory: projects/automotive/diagnostics-log-triage-lab
           cache-dependency-path: projects/automotive/diagnostics-log-triage-lab/requirements.txt
-
-      - name: Install dependencies
-        run: pip install -r requirements.txt
 
       - name: Integration tests (eval thresholds + adversarial fixture)
         run: make integration

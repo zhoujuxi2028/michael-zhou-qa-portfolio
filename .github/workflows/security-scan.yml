@@ -19,11 +19,13 @@ on:
     paths:
       - 'infra/cicd-demo/**'
       - '.github/workflows/security-scan.yml'
+      - '.github/actions/**'
   pull_request:
     branches: [main]
     paths:
       - 'infra/cicd-demo/**'
       - '.github/workflows/security-scan.yml'
+      - '.github/actions/**'
   schedule:
     - cron: '0 3 * * *'
   workflow_dispatch:
@@ -58,14 +60,11 @@ jobs:
       # hash, so the cache invalidates when dependencies change. This reduces install
       # time from ~2 minutes to ~30 seconds on cache hits."
       - name: Setup Node.js
-        uses: actions/setup-node@v7
+        uses: ./.github/actions/setup-node-project
         with:
-          node-version: '20'
-          cache: 'npm'
-          cache-dependency-path: 'infra/cicd-demo/package-lock.json'
-
-      - name: Install dependencies
-        run: npm ci
+          node-version-file: infra/cicd-demo/.nvmrc
+          cache-dependency-path: infra/cicd-demo/package-lock.json
+          working-directory: infra/cicd-demo
 
       # Rationale:
       # "npm audit checks our dependencies against the npm security advisory database.
