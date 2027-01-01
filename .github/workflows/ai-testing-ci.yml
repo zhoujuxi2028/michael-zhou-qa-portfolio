@@ -3,11 +3,15 @@ name: AI Testing CI
 on:
   workflow_dispatch:
   push:
-    branches: [main, "feature/*", "copilot/*"]
-    paths: ['ai-lab/ai-testing-platform/**']
+    branches: [main]
+    paths:
+      - 'ai-lab/ai-testing-platform/**'
+      - '.github/workflows/ai-testing-ci.yml'
   pull_request:
     branches: [main]
-    paths: ['ai-lab/ai-testing-platform/**']
+    paths:
+      - 'ai-lab/ai-testing-platform/**'
+      - '.github/workflows/ai-testing-ci.yml'
 
 concurrency:
   group: ai-testing-ci-${{ github.ref }}

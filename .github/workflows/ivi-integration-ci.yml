@@ -1,11 +1,14 @@
 name: IVI Integration Lab CI
 
 on:
+  workflow_dispatch:
   push:
+    branches: [main]
     paths:
       - "projects/automotive/ivi-integration-lab/**"
       - ".github/workflows/ivi-integration-ci.yml"
   pull_request:
+    branches: [main]
     paths:
       - "projects/automotive/ivi-integration-lab/**"
       - ".github/workflows/ivi-integration-ci.yml"

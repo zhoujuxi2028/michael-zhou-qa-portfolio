@@ -56,7 +56,7 @@
 | OPT-021 | 无 `timeout-minutes` | `api-testing-ci.yml`、`k8s-ci.yml` build-status、`setup-labels.yml` |
 | OPT-022 | `paths:` 未含 `.github/actions/**`，composite 变更不触发 | api / k8s / microservice / playwright / perf / soak |
 | OPT-023 | PR `paths:` 未含 workflow 自身 — **Done**（#929 k8s-ci、#935 security-scan） | `k8s-ci.yml`、`security-scan.yml` |
-| OPT-024 | 过期分支触发 `feature/performance-testing` | `performance-ci.yml` |
+| OPT-024 | 过期分支触发 `feature/performance-testing` — **Done**（[#1181](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/pull/1181)） | `performance-ci.yml` |
 | OPT-025 | Playwright 浏览器无缓存 | `playwright-ci.yml` |
 | OPT-026 | Docker 构建无层缓存 | `security-scan.yml`、`docker-tests.yml` |
 | OPT-027 | setup 三步重复 5 次，未用 composite（需先加 `node-version-file` 输入） | `cicd-demo-pr.yml`、`cicd-demo-deploy.yml` |
@@ -116,9 +116,9 @@
 
 | OPT | 优先级 | 问题与证据 | 修复建议 | 验收 | 状态 |
 |-----|--------|-----------|---------|------|------|
-| OPT-062 | P0 | `push` 挂工作分支 + `pull_request` 同时触发，且 `concurrency.group: xxx-${{ github.ref }}` 在 push（`refs/heads/*`）与 PR（`refs/pull/N/merge`）属不同组不互消 → 同一提交双跑：`ai-testing-ci.yml`、`sql-testing-demo-ci.yml`、`static-analysis-ci.yml`（注释自述去重，但 `feature/*`/`chore/*`/`test/*` 仍在）、`robot-framework-ci.yml`、`sid-iam-ci.yml`、`performance-ci.yml` | `push.branches` 收敛为 `[main]`，或 concurrency group 改用 `${{ github.event.pull_request.number || github.ref }}`（同 `repo-meta-ci.yml`） | PR 分支推送只产生 1 个 run | Issue |
-| OPT-063 | P0 | `push`/`pull_request` 无 `branches` 过滤，任意分支 push 均触发：`diag-log-triage-ci.yml`、`ivi-integration-ci.yml`、`selenium-demo-ci.yml`、`copilot-setup-steps.yml` | 补 `branches: [main]`（手动场景走 `workflow_dispatch`） | 非 main 分支 push 不触发 | Issue |
-| OPT-064 | P0 | `paths` 未含 workflow 自身（只改 CI 文件不触发验证），违背 `ci-workflow-verification-checklist.md`：`ai-testing-ci.yml`、`sql-testing-demo-ci.yml`（`repo-meta-ci.yml` 由 `.github/**` 覆盖） | 补 `.github/workflows/<自身文件>` | 单独改 workflow 文件触发自身 CI | Issue |
+| OPT-062 | P0 | `push` 挂工作分支 + `pull_request` 同时触发，且 `concurrency.group: xxx-${{ github.ref }}` 在 push（`refs/heads/*`）与 PR（`refs/pull/N/merge`）属不同组不互消 → 同一提交双跑：`ai-testing-ci.yml`、`sql-testing-demo-ci.yml`、`static-analysis-ci.yml`（注释自述去重，但 `feature/*`/`chore/*`/`test/*` 仍在）、`robot-framework-ci.yml`、`sid-iam-ci.yml`、`performance-ci.yml` | `push.branches` 收敛为 `[main]`，或 concurrency group 改用 `${{ github.event.pull_request.number || github.ref }}`（同 `repo-meta-ci.yml`） | PR 分支推送只产生 1 个 run | Done（[#1181](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/pull/1181)） |
+| OPT-063 | P0 | `push`/`pull_request` 无 `branches` 过滤，任意分支 push 均触发：`diag-log-triage-ci.yml`、`ivi-integration-ci.yml`、`selenium-demo-ci.yml`、`copilot-setup-steps.yml` | 补 `branches: [main]`（手动场景走 `workflow_dispatch`） | 非 main 分支 push 不触发 | Done（[#1181](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/pull/1181)） |
+| OPT-064 | P0 | `paths` 未含 workflow 自身（只改 CI 文件不触发验证），违背 `ci-workflow-verification-checklist.md`：`ai-testing-ci.yml`、`sql-testing-demo-ci.yml`（`repo-meta-ci.yml` 由 `.github/**` 覆盖） | 补 `.github/workflows/<自身文件>` | 单独改 workflow 文件触发自身 CI | Done（[#1181](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/pull/1181)） |
 | OPT-065 | P2 | `copilot-setup-steps.yml` `node-version: "20"` 与其它项目 22 不一致、无顶层 concurrency；`security-scan.yml` L63 硬编码 `node-version: '20'`（`infra/cicd-demo/.nvmrc` = 20.20.0，应读 `.nvmrc`；与 OPT-027 同处，转 composite 时一并解决） | `copilot-setup-steps` 对齐 node 版本并补 concurrency；`security-scan` 改用 `node-version-file` | 配置一致 | Issue |
 
 既有 OPT 复核剩余项（2027-01-01 巡检确认仍未关闭，沿用原编号不重复登记）：
@@ -129,7 +129,6 @@
 | OPT-016 | 第三方 action 仍 tag 引用 8 个 | `azure/setup-helm@v5`、`anchore/sbom-action@v0`、`docker/login-action@v4`、`docker/build-push-action@v7`、`hashicorp/setup-terraform@v4`、`EnricoMi/publish-unit-test-result-action@v2`、`helm/kind-action@v1`、`bats-core/bats-action@4.1.0` |
 | OPT-021 | 仍缺 `timeout-minutes` | `api-testing-ci.yml`（全部 job）、`k8s-ci.yml` build-status、`setup-labels.yml` |
 | OPT-022 | paths 缺 `.github/actions/**`（有效 6 文件） | node：`api-testing-ci`、`microservice-ci`、`performance-ci`、`playwright-ci`、`vibe-testing-ci`；python：`k8s-ci`。~~`nightly-soak`、`llm-agent-integration`~~ 不适用：仅 schedule / workflow_dispatch 触发，无 push / PR、无 `paths:` |
-| OPT-024 | 仍挂旧分支 `feature/performance-testing`（远端已无） | `performance-ci.yml` |
 | OPT-027 | 裸 `setup-node`（`cicd-demo-pr.yml` 同块 ×4） | `cicd-demo-pr.yml`、`cicd-demo-deploy.yml`、`security-scan.yml` |
 | OPT-028 | 裸 `setup-python` 未用 composite | `ai-testing-ci`、`av-testing-ci`、`diag-log-triage-ci`、`ivi-integration-ci`、`robot-framework-ci`、`selenium-demo-ci`、`sql-testing-demo-ci` |
 | OPT-029 | `rebot ... \|\| true` 掩盖合并失败 | `robot-framework-ci.yml` L124 |
@@ -164,3 +163,4 @@
 | 2026-12-06 | OPT-059 → Done（#1018）：vibe 为 7 条生成用例各配一个变异，`test:mutant` 验证每个变异只让目标用例失败；删除独立 `app/mutant`，改用 `scripts/mutants.mjs` 注入 |
 | 2027-01-01 | AUDIT-2027-01-01：全量 31 个 workflow 只读巡检；登记 Batch G（OPT-062 ~ OPT-065）并复核 OPT-014/016/021/022/024/027/028/029/032/033/034 剩余项；跟踪 [#1178](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/1178) |
 | 2027-01-01 | Batch G 计划落盘：OPT-022 移出 `nightly-soak` / `llm-agent-integration`（均无 push/PR，不适用，有效 6 文件）；OPT-065 增补 `security-scan.yml`（对齐 `.nvmrc`）；新增实施分批 PR-1 ~ PR-4 + OPT-014 独立 PR（[实施计划](../design/plans/2027-01-01-workflow-audit-batch-g.md)） |
+| 2027-01-01 | Batch G PR-1 合并（[#1181](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/pull/1181)）：OPT-062 / 024 / 063 / 064 → Done（10 个 workflow：`push.branches` 收敛 `[main]`、补 `branches` 过滤与 3 个 `workflow_dispatch`、`paths` 补 workflow 自身） |

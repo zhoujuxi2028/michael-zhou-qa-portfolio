@@ -3,11 +3,15 @@ name: SQL Testing Demo CI
 on:
   workflow_dispatch:
   push:
-    branches: [main, "feat/*", "chore/*", "test/*"]
-    paths: ["projects/database/sql-testing-demo/**"]
+    branches: [main]
+    paths:
+      - "projects/database/sql-testing-demo/**"
+      - ".github/workflows/sql-testing-demo-ci.yml"
   pull_request:
     branches: [main]
-    paths: ["projects/database/sql-testing-demo/**"]
+    paths:
+      - "projects/database/sql-testing-demo/**"
+      - ".github/workflows/sql-testing-demo-ci.yml"
 
 concurrency:
   group: sql-testing-demo-ci-${{ github.ref }}

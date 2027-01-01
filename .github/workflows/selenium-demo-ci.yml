@@ -1,11 +1,14 @@
 name: Selenium Demo CI
 
 on:
+  workflow_dispatch:
   push:
+    branches: [main]
     paths:
       - "projects/functional/selenium-demo/**"
       - ".github/workflows/selenium-demo-ci.yml"
   pull_request:
+    branches: [main]
     paths:
       - "projects/functional/selenium-demo/**"
       - ".github/workflows/selenium-demo-ci.yml"
