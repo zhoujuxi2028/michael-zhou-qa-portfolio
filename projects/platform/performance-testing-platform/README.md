@@ -176,7 +176,7 @@ JMeter (多线程) ───────────→├─ Worker 3 ─┼─
 
 | 软件           | 最低版本 | 验证命令                 | 安装方式                               |
 | -------------- | -------- | ------------------------ | -------------------------------------- |
-| Node.js        | 18+      | `node -v`                | nodejs.org                             |
+| Node.js        | 22+      | `node -v`                | nodejs.org                             |
 | npm            | 9+       | `npm -v`                 | 随 Node.js                             |
 | k6             | 0.49+    | `k6 version`             | `brew install k6` (macOS)              |
 | JMeter         | 5.6+     | `jmeter --version`       | `brew install jmeter` (macOS, 可选)    |

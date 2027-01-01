@@ -62,6 +62,7 @@ jobs:
         with:
           name: coverage-report
           path: projects/platform/sid-iam-testing-platform/coverage.xml
+          retention-days: 14
 
   integration-tests:
     name: SID IAM / Integration Tests
