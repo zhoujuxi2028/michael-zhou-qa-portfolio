@@ -7,8 +7,8 @@ name: Static Analysis & Coverage Lab CI
 on:
   workflow_dispatch:
   push:
-    # fix/* 与 docs/* 由 pull_request 触发覆盖，不再重复挂 push（避免同一提交跑两次）
-    branches: [main, "feature/*", "chore/*", "test/*"]
+    # push 仅在 main 上验证合并结果；分支改动统一由 pull_request 触发，避免同一提交跑两次
+    branches: [main]
     paths:
       - "projects/quality/static-analysis-coverage-lab/**"
       - ".github/workflows/static-analysis-ci.yml"

@@ -2,12 +2,12 @@ name: Performance Testing CI
 
 on:
   push:
-    branches: [main, feature/performance-testing]
+    branches: [main]
     paths:
       - 'projects/platform/performance-testing-platform/**'
       - '.github/workflows/performance-ci.yml'
   pull_request:
-    branches: [main, feature/performance-testing]
+    branches: [main]
     paths:
       - 'projects/platform/performance-testing-platform/**'
       - '.github/workflows/performance-ci.yml'
