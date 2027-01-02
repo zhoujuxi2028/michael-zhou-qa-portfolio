@@ -69,7 +69,7 @@ deadline 后（未关闭）
 
 | Issue | Workaround 描述 | 位置 | 引入日期 | Deadline | 状态 |
 |-------|----------------|------|---------|----------|------|
-| [#1172](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/1172) | 五项目 `overrides` 与 Newman/Faker 兼容适配器（`scripts/*-compat.cjs` + postinstall）；2027-01-02 复查上游未修复，glob/minimatch 已升至 15.0.21 / 11.0.33 | `api-testing-demo`、`cicd-demo`（`overrides` + `scripts/*-compat.cjs`）、`iwsva-cypress-e2e`、microservice / performance（`overrides`） | 2026-12-29 | 2027-01-03 | 活跃（2027-01-02 复查：newman 6.2.3 / postman-collection 5.3.1 仍锁定旧链，阻塞保留） |
+| [#1172](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/1172) | 五项目 `overrides` 与 Newman/Faker 兼容适配器（`scripts/*-compat.cjs` + postinstall）；2027-01-02 复查上游未修复，glob/minimatch 已升至 15.0.21 / 11.0.33 | `api-testing-demo`、`cicd-demo`（`overrides` + `scripts/*-compat.cjs`）、`iwsva-cypress-e2e`、microservice / performance（`overrides`） | 2026-12-29 | 2027-01-03 | 活跃（2027-01-02 复查：newman 6.2.3 / postman-collection 5.3.1 仍锁定旧链，阻塞保留；glob/minimatch 覆盖经 PR #1212 升至 15.0.21 / 11.0.33） |
 | [#1167](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/1167) | Newman 间接依赖 `node-forge` 覆盖至 1.6.0（上游仍固定受影响版本） | `api-testing-demo`、`cicd-demo`（`overrides.postman-runtime.node-forge`） | 2026-12-29 | 2027-01-03 | 活跃（2027-01-02 复查：newman 6.2.3 仍锁定 postman-runtime 7.39.1，阻塞保留） |
 
 **历史 Workaround（已修复）：**
