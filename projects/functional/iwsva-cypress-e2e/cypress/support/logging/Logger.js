@@ -21,7 +21,7 @@ class Logger {
    */
   constructor(context, options = {}) {
     this.context = context
-    this.level = options.level || Cypress.env('LOG_LEVEL') || 'INFO'
+    this.level = options.level || Cypress.expose('LOG_LEVEL') || 'INFO'
     this.levels = {
       DEBUG: 0,
       INFO: 1,

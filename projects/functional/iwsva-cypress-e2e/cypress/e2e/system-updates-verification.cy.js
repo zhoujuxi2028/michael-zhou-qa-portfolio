@@ -58,7 +58,7 @@ describe('IWSVA System Updates Page Verification', { testIsolation: false }, () 
 
   // ==================== TEST CONFIGURATION ====================
 
-  const TARGET_KERNEL_VERSION = Cypress.env('targetKernelVersion') || '5.14.0-427.24.1.el9_4.x86_64'
+  const TARGET_KERNEL_VERSION = Cypress.expose('targetKernelVersion') || '5.14.0-427.24.1.el9_4.x86_64'
 
   // ==================== SUITE SETUP ====================
 
@@ -70,15 +70,14 @@ describe('IWSVA System Updates Page Verification', { testIsolation: false }, () 
     cy.log(`Target Kernel Version: ${TARGET_KERNEL_VERSION}`)
 
     // Validate credentials are configured
-    const username = Cypress.env('username')
-    const password = Cypress.env('password')
-
-    if (!username || !password) {
-      throw new Error(
-        'Credentials not found! Please create cypress.env.json with username and password. ' +
-        'Copy cypress.env.json.example and configure with actual credentials.'
-      )
-    }
+    cy.env(['username', 'password']).then(({ username, password }) => {
+      if (!username || !password) {
+        throw new Error(
+          'Credentials not found! Please create cypress.env.json with username and password. ' +
+          'Copy cypress.env.json.example and configure with actual credentials.'
+        )
+      }
+    })
 
     // Initialize Page Objects and Workflows
     basePage = new BasePage()

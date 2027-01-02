@@ -148,7 +148,7 @@ Test automation, performance testing, and DevOps demonstration projects.
 
 | Workflow | Project | Trigger | Purpose |
 |----------|---------|---------|---------|
-| `cicd-demo-pr.yml` | cicd-demo | PR to main (`cicd-demo/**`) | **PR Pipeline**: lint + unit/contract tests + 本地 Newman 回归 + Docker build + quick security scan + `pr-gate` 聚合 (< 5 min) |
+| `cicd-demo-pr.yml` | cicd-demo | PR to main (`cicd-demo/**`) | **PR Pipeline**: lint + Cypress UI + unit/contract tests + 本地 Newman 回归 + Docker build + quick security scan + `pr-gate` 聚合 |
 | `cicd-demo-deploy.yml` | cicd-demo | Push to main (`cicd-demo/**`), manual | **Deploy Pipeline**: Helm package + SBOM + Newman image push to ACR → staging (auto) → 外部 Newman 冒烟 → production (manual approval) |
 | `cicd-demo-terraform.yml` | cicd-demo | PR to main (`cicd-demo/terraform/**`) | **Terraform CI**: fmt-check + validate + Trivy IaC security scan + tf-gate |
 | `docker-tests.yml` | cicd-demo | Nightly, manual | Docker regression tests |
@@ -156,7 +156,7 @@ Test automation, performance testing, and DevOps demonstration projects.
 | `security-tests.yml` | security-testing-demo | Push/PR, weekly, manual | DVWA + Juice Shop + ZAP + dependency scan |
 | `k8s-ci.yml` | k8s-auto-testing-platform | Push/PR, manual | Code quality + unit tests + K8S integration |
 | `robot-framework-ci.yml` | robot-framework-demo | Push/PR | Pabot parallel + Selenium Grid + Rebot merge (9 tests) |
-| `iwsva-cypress-e2e-ci.yml` | iwsva-cypress-e2e | Push/PR, manual | Offline headless Chrome smoke test; no IWSVA required |
+| `iwsva-cypress-e2e-ci.yml` | iwsva-cypress-e2e | Push/PR, manual | 离线 Chrome smoke 和配置兼容测试；不需要 IWSVA |
 | `sid-iam-ci.yml` | sid-iam-testing-platform | Push/PR, manual | Code quality + unit tests + integration (168 source-counted cases; CI output is runtime evidence) |
 | `selenium-demo-ci.yml` | selenium-demo | Push/PR | Lint + offline headless Chrome smoke test (no IWSVA required) |
 | `performance-ci.yml` | performance-testing-platform | Push/PR | Lint → unit + integration tests → k6 + JMeter smoke gate |

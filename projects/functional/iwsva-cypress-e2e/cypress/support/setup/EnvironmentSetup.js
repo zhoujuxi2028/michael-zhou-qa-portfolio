@@ -36,41 +36,30 @@ class EnvironmentSetup {
     }
 
     // Check credentials
-    const username = Cypress.env('username')
-    const password = Cypress.env('password')
+    return cy.env(['username', 'password']).then(({ username, password }) => {
+      checks.credentials = Boolean(username && password)
+      cy.log(checks.credentials ? '✓ Credentials configured' : '✗ Credentials not configured')
 
-    if (username && password) {
-      checks.credentials = true
-      cy.log(`✓ Credentials configured for: ${username}`)
-    } else {
-      cy.log('✗ Credentials not configured')
-    }
-
-    // Check required directories exist
-    cy.task('verifyDirectories', TestConfig.paths).then(result => {
-      checks.directories = result.allExist
-      if (result.allExist) {
-        cy.log('✓ Required directories exist')
-      } else {
-        cy.log(`✗ Missing directories: ${result.missing.join(', ')}`)
-      }
+      return cy.task('verifyDirectories', TestConfig.paths).then(result => {
+        checks.directories = result.allExist
+        if (result.allExist) {
+          cy.log('✓ Required directories exist')
+        } else {
+          cy.log(`✗ Missing directories: ${result.missing.join(', ')}`)
+        }
+        return cy.task('checkAllServices')
+      }).then(result => {
+        checks.services = result.allRunning
+        if (result.allRunning) {
+          cy.log('✓ All services running')
+        } else {
+          cy.log(`! Some services not running: ${result.notRunning.join(', ')}`)
+        }
+        const passed = Object.values(checks).every(check => check === true)
+        cy.log(`Prerequisites check: ${passed ? 'PASSED' : 'FAILED'}`)
+        return cy.wrap({ passed, checks }, { log: false })
+      })
     })
-
-    // Check services running
-    cy.task('checkAllServices').then(result => {
-      checks.services = result.allRunning
-      if (result.allRunning) {
-        cy.log('✓ All services running')
-      } else {
-        cy.log(`! Some services not running: ${result.notRunning.join(', ')}`)
-      }
-    })
-
-    const allChecksPassed = Object.values(checks).every(check => check === true)
-
-    cy.log(`Prerequisites check: ${allChecksPassed ? 'PASSED' : 'FAILED'}`)
-
-    return cy.wrap({ passed: allChecksPassed, checks })
   }
 
   /**

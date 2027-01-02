@@ -21,6 +21,6 @@ npm run test:ci
 
 ## 注意事项
 - `cypress.env.json` 含环境凭据，只保留本地，不提交
-- `npm run test:ci` 运行不访问 IWSVA 的 headless Chrome smoke test。
-- `npm test` / `npm run test:all` 访问真实 IWSVA；完整 E2E 需要配置凭据、SSH 与网络。
-- GitHub Actions 的 `IWSVA Cypress E2E CI` 运行离线 smoke test，不能作为完整 IWSVA E2E 已通过的证据。
+- `npm run test:ci` 运行不访问 IWSVA 的 headless Chrome smoke 和配置兼容测试。
+- 真实 IWSVA E2E 的执行要求与验证边界见 [README.md](README.md#ci-验证边界)。
+- GitHub Actions 的 `IWSVA Cypress E2E CI` 运行离线 smoke 和配置兼容测试，不能作为完整 IWSVA E2E 已通过的证据。

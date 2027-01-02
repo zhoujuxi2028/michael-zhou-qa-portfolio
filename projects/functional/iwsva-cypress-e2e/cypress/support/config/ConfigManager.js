@@ -20,36 +20,31 @@ class ConfigManager {
 
   /**
    * Initialize configuration manager
-   * Loads configuration from Cypress.env() and fixtures
+   * Loads public configuration from Cypress.expose() and fixtures
    */
   static initialize() {
     if (this.initialized) {
       return
     }
 
-    // Load base configuration from Cypress.env()
+    // Load public configuration
     this.config = {
       // Environment
-      env: Cypress.env('ENV') || 'dev',
+      env: Cypress.expose('ENV') || 'dev',
 
       // IWSVA connection
-      baseUrl: Cypress.env('baseUrl') || 'https://10.206.201.9:8443',
-      username: Cypress.env('username'),
-      password: Cypress.env('password'),
+      baseUrl: Cypress.expose('baseUrl') || 'https://10.206.201.9:8443',
 
       // SSH configuration
       ssh: {
-        host: Cypress.env('sshHost') || Cypress.env('baseUrl')?.replace(/https?:\/\//, '').split(':')[0],
-        port: Cypress.env('sshPort') || 22,
-        user: Cypress.env('sshUser') || 'root',
-        password: Cypress.env('sshPassword'),
-        privateKeyPath: Cypress.env('sshPrivateKeyPath')
+        host: Cypress.expose('sshHost') || Cypress.expose('baseUrl')?.replace(/https?:\/\//, '').split(':')[0],
+        port: Cypress.expose('sshPort') || 22
       },
 
       // Logging configuration
       logging: {
-        level: Cypress.env('LOG_LEVEL') || 'INFO',
-        persistLogs: Cypress.env('PERSIST_LOGS') !== false
+        level: Cypress.expose('LOG_LEVEL') || 'INFO',
+        persistLogs: Cypress.expose('PERSIST_LOGS') !== false
       },
 
       // Timeouts
@@ -70,7 +65,7 @@ class ConfigManager {
       },
 
       // Component versions (can be overridden from env)
-      componentVersions: Cypress.env('componentVersions') || {}
+      componentVersions: Cypress.expose('componentVersions') || {}
     }
 
     this.initialized = true
@@ -172,22 +167,19 @@ class ConfigManager {
       this.initialize()
     }
 
-    const required = [
-      'baseUrl',
-      'username',
-      'password'
-    ]
-
-    const missing = required.filter(key => !this.get(key))
-
-    if (missing.length > 0) {
-      throw new Error(
-        `Missing required configuration: ${missing.join(', ')}. ` +
-        'Please ensure cypress.env.json is properly configured.'
-      )
-    }
-
-    return true
+    return cy.env(['username', 'password']).then(({ username, password }) => {
+      const missing = []
+      if (!this.get('baseUrl')) missing.push('baseUrl')
+      if (!username) missing.push('username')
+      if (!password) missing.push('password')
+      if (missing.length > 0) {
+        throw new Error(
+          `Missing required configuration: ${missing.join(', ')}. ` +
+          'Please ensure cypress.env.json is properly configured.'
+        )
+      }
+      return true
+    })
   }
 
   /**

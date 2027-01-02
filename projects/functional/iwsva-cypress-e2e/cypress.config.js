@@ -1,5 +1,6 @@
 const { defineConfig } = require('cypress')
 const registerTasks = require('./cypress/tasks')
+const exposePublicConfig = require('./cypress/public-config')
 
 
 module.exports = defineConfig({
@@ -17,6 +18,7 @@ module.exports = defineConfig({
 
     // Node.js 选项：忽略 SSL 证书验证错误
     setupNodeEvents(on, config) {
+      exposePublicConfig(config)
       // 设置环境变量以处理自签名证书
       process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0'
 

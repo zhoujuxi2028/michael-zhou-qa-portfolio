@@ -33,16 +33,13 @@ module.exports = defineConfig({
     reporter: 'spec',  // Simple built-in reporter (sufficient for demo)
 
     setupNodeEvents(on, config) {
-      // implement node event listeners here
+      config.expose = config.expose || {}
+      for (const key of ['apiUrl', 'siteUrl', 'environment']) {
+        if (config.expose[key] === undefined && config.env[key] !== undefined) {
+          config.expose[key] = config.env[key]
+        }
+      }
       return config
-    },
-
-    // Environment-specific settings
-    env: {
-      apiUrl: 'https://jsonplaceholder.typicode.com',
-      // Self-hosted UI target (docker compose service `test-site`, PDEF-021)
-      siteUrl: 'http://test-site',
-      environment: 'staging'
     },
 
     // Spec pattern

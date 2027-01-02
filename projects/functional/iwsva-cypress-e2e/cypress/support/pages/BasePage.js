@@ -35,40 +35,36 @@ class BasePage {
    * @param {string} password - Password (defaults to env variable)
    */
   login(username = null, password = null) {
-    const user = username || Cypress.env('username')
-    const pass = password || Cypress.env('password')
+    return cy.env(['username', 'password']).then((credentials) => {
+      const user = username || credentials.username
+      const pass = password || credentials.password
 
-    if (!user || !pass) {
-      throw new Error('Username and password must be provided or set in cypress.env.json')
-    }
+      if (!user || !pass) {
+        throw new Error('Username and password must be provided or set in cypress.env.json')
+      }
 
-    cy.log(`Logging in as: ${user}`)
+      cy.log('Logging in')
+      this.visit(TestConfig.urls.loginPage)
 
-    // Navigate to login page
-    this.visit(TestConfig.urls.loginPage)
+      cy.get(TestConstants.SELECTORS.login.usernameInput, { timeout: TestConfig.timeouts.elementVisible })
+        .first()
+        .should('be.visible')
+        .clear()
+        .type(user, { log: false })
 
-    // Enter credentials
-    cy.get(TestConstants.SELECTORS.login.usernameInput, { timeout: TestConfig.timeouts.elementVisible })
-      .first()  // Handle multiple matches
-      .should('be.visible')
-      .clear()
-      .type(user)
+      cy.get(TestConstants.SELECTORS.login.passwordInput)
+        .first()
+        .should('be.visible')
+        .clear()
+        .type(pass, { log: false })
 
-    cy.get(TestConstants.SELECTORS.login.passwordInput)
-      .first()  // Handle multiple matches
-      .should('be.visible')
-      .clear()
-      .type(pass, { log: false }) // Don't log password
+      cy.get(TestConstants.SELECTORS.login.loginButton)
+        .should('be.visible')
+        .click()
 
-    // Submit login
-    cy.get(TestConstants.SELECTORS.login.loginButton)
-      .should('be.visible')
-      .click()
-
-    // Wait for successful login (check for logged-in state)
-    cy.url().should('not.include', '/login.jsp', { timeout: TestConfig.timeouts.pageLoad })
-
-    cy.log('Login successful')
+      cy.url().should('not.include', '/login.jsp', { timeout: TestConfig.timeouts.pageLoad })
+      cy.log('Login successful')
+    })
   }
 
   /**

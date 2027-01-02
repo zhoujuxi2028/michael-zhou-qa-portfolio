@@ -33,10 +33,13 @@ jobs:
 
       - uses: ./.github/actions/setup-node-project
         with:
-          node-version: "22"
+          node-version-file: projects/functional/iwsva-cypress-e2e/.nvmrc
           working-directory: projects/functional/iwsva-cypress-e2e
           cache-dependency-path: projects/functional/iwsva-cypress-e2e/package-lock.json
 
       - name: Run offline Cypress smoke test
         working-directory: projects/functional/iwsva-cypress-e2e
-        run: npm run test:ci
+        run: |
+          npx cypress install
+          npx cypress verify
+          npm run test:ci

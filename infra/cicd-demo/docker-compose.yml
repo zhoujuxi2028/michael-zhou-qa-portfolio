@@ -32,7 +32,7 @@ services:
   # the official Cypress Docker image which includes Chrome, Firefox, and Edge pre-installed.
   # This eliminates 'works on my machine' issues by providing identical test environments."
   cypress:
-    image: cypress/included:13.6.0
+    image: cypress/included:16.7.0
     container_name: qa-cypress-demo
     working_dir: /e2e
 
@@ -59,16 +59,12 @@ services:
       - ./cypress/screenshots:/e2e/cypress/screenshots
       - ./cypress/videos:/e2e/cypress/videos
 
-      # Cache Cypress binary for faster subsequent runs
-      - cypress-cache:/root/.cache/Cypress
-
     # Command to run tests
     # Interview Talking Point:
     # "We run Cypress in headless mode with video recording enabled. The --browser chrome
     # flag specifies Chrome (included in the image). Tests run against jsonplaceholder
     # API which doesn't require any setup or authentication."
     command: >
-      npx cypress run
       --browser chrome
       --headless
       --config video=true
@@ -136,15 +132,6 @@ networks:
   test-network:
     driver: bridge
     name: qa-demo-network
-
-# Define volumes
-# Interview Talking Point:
-# "Named volumes persist data across container runs. The Cypress cache volume stores
-# the Cypress binary, avoiding re-downloads on subsequent runs. This saves ~200MB of
-# bandwidth and 1-2 minutes per run."
-volumes:
-  cypress-cache:
-    name: qa-cypress-demo-cache
 
 # =============================================================================
 # Usage Instructions
@@ -249,8 +236,7 @@ volumes:
 # 10. Clean-up Strategy:
 #     "The --exit-code-from flag is perfect for CI: it waits for the specified
 #     service to complete and returns its exit code. The -v flag on 'down' removes
-#     volumes for a clean slate. Without -v, the Cypress cache persists, speeding
-#     up subsequent runs."
+# volumes for a clean slate."
 #
 # 11. Custom Docker Images:
 #     "The Newman service uses a custom Dockerfile to add htmlextra reporter support.
