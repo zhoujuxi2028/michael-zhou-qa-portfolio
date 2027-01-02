@@ -82,7 +82,7 @@ git log --oneline origin/main -1
    - workflow：`bash scripts/check-workflow-doc-sync.sh <changed files>`，同步根 `README.md` / `CLAUDE.md` 登记；
    - 提交前：`bash scripts/check-commit-guard.sh --title "<PR 标题>"`。
 4. **严禁掩盖失败**：不写 `|| true`、`continue-on-error`，不跳过用例、不削弱断言、不以 `--collect-only` 作为最终命令。
-5. **提交与 PR**：Conventional Commits（subject ≤ 72、无结尾句号）；`bash scripts/create-pr.sh --title "<PR 标题>" --body-file <body.md>`（禁止 `--fill` / `--web` / `--editor`）；正文含 Summary + Test Plan + 关联 issue / OPT（需合并后复核再关的只写「跟踪于 #N」，不写 `Closes`）。
+5. **提交与 PR**：Conventional Commits（subject ≤ 72、无结尾句号）；`bash scripts/create-pr.sh --title "<PR 标题>" --body-file <body.md>`（禁止 `--fill` / `--web` / `--editor`）；正文含 Summary + Test Plan + 关联 issue / OPT（需合并后复核再关的只写「跟踪于 #N」，不写 `Closes`）。沙箱内 push 用 HTTPS：`git -c credential.helper='!gh auth git-credential' push https://github.com/<owner>/<repo>.git <branch>:refs/heads/<branch>`（SSH 会卡 host key）。
 
 ## 第 4 步：Loop 控制（Loop engineering）
 
@@ -90,7 +90,7 @@ git log --oneline origin/main -1
 2. **分类**：失败归因——代码/配置失败 → 修复；明确的基础设施瞬时失败（如镜像源连接重置）→ 记录原始日志与原因后重跑一次；既有失败模式 → 转 `/pr-triage`。
 3. **修复与记录**：最小修复后重跑受影响验证；每轮在 PR 评论或计划文档追加一行「轮次 / 失败摘要 / 修复 / 结果」。
 4. **限次升级**：同一失败连续 2 轮未解决、或循环满 3 轮 → 停止并升级人工，附已尝试证据；不得用无限重跑掩盖真实失败。
-5. **合并前复核**：确认当前 head == 验证过绿的 head 且 `mergeable=CLEAN`；共享写操作经用户授权后 `gh pr merge <N> --squash --delete-branch`。
+5. **合并前复核**：确认当前 head == 验证过绿的 head 且 `mergeable=CLEAN`；共享写操作经用户授权后 `gh pr merge <N> --squash`（沙箱内不带 `--delete-branch`，其隐式 SSH fetch 会挂起；远端分支随合并自动删除，合并后本地 `git branch -D <branch>` 并用 HTTPS refspec 同步 `main`）。
 6. **合并后复核**（PR CI 覆盖不到也要做）：读 merge SHA 对应 main workflow run 至完成；对 PR 不触发的 workflow（`cicd-demo-deploy.yml`、`nightly-soak.yml`、`docker-tests.yml`、`llm-agent-integration.yml`，以及 `k8s-ci.yml` 的 integration job）按 `docs/process/dependabot-maintenance.md` 的方式补验证（main push 触发或 `gh workflow run` dispatch，注意 `cicd-demo-deploy` 的生产审批会占住 concurrency，必要时 `skip_production=true`），记录 run 链接与结果。
 7. **断点续跑**：流程中途失败或中断后，回到第 0 步以落盘状态重新对账：已合并的核对 merge SHA 后跳过；开放 PR 从第 4 步续跑；不重做已完成改动。
 

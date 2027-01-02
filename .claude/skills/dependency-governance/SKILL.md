@@ -66,7 +66,7 @@ gh api --paginate "repos/$REPO/dependabot/alerts?state=open&per_page=100" --slur
 
 ### 3. 合并后复核 fixed 状态
 
-1. 同步并确认合并信息：`git fetch origin --prune`、`git log --oneline origin/main -N`，记录 squash merge commit SHA；检查 main 工作流 `gh run list --branch main --limit 20 --json workflowName,status,conclusion,headSha`，只认该 merge SHA 对应的 run。
+1. 同步并确认合并信息：`git fetch https://github.com/$REPO.git main:refs/remotes/origin/main`（沙箱内 SSH `git fetch origin` 会挂起）、`git log --oneline origin/main -N`，记录 squash merge commit SHA；检查 main 工作流 `gh run list --branch main --limit 20 --json workflowName,status,conclusion,headSha`，只认该 merge SHA 对应的 run。
 2. 工作流失败先读日志分类：
    - 代码/配置失败 → `/pr-triage` 处理，禁止用重跑掩盖；
    - 明确的基础设施瞬时失败（如镜像仓库连接重置）→ 记录原始日志与原因后 `gh run rerun <run-id> --failed`，并等重跑结果；
@@ -118,7 +118,7 @@ done
 3. **跨目录必过 workflow 核验**：按 `docs/process/dependabot-maintenance.md` 的目录 → workflow 映射，用 PR 的 `statusCheckRollup` 核对每个改动目录对应 workflow 均实际运行且 SUCCESS；`SKIPPED` 的 job 单独判断原因（如 k8s integration 仅手动 dispatch 触发）。缺检查不得以任意绿色检查代替。
 4. **action bump 特判**：确认 SHA-pin 保留且注释更新为 `@<sha> # vX`；`gh api repos/<owner>/<repo>/commits/<sha>` 核对新 SHA 存在；改动落在 PR CI 不执行的 job（deploy / nightly / dispatch-only）时，在结论中标注合并后验证方式（main push 自动触发或手动 dispatch）。
 5. **共享文件冲突组与合并顺序**：汇总被多个 PR 改动的同一文件（如 `package.json` 相邻依赖行、lockfile、`requirements.txt`）；同组逐个合并，每合一个后对组内其余 PR 评论 `@dependabot rebase`（异步，完成后确认分支父提交包含最新 main，见 PDEF-007）；约 2 分钟无响应改 `gh pr update-branch <N>` 并核验新 head 父提交包含最新 main。等新 head 的 CI 重新全绿且 `mergeable=CLEAN` 再合下一个；不共享文件的 PR 可随时合并。
-6. **合并与事后验证**：用户授权后 `gh pr merge <N> --squash --delete-branch`（仓库惯例）；同步 `main` 并观察 main 上对应 workflow run，按第 4 步对未覆盖项补验证。
+6. **合并与事后验证**：用户授权后 `gh pr merge <N> --squash`（沙箱内不带 `--delete-branch`，其隐式 SSH fetch 会挂起；远端分支自动删除，合并后本地 `git branch -D`）；用 HTTPS refspec 同步 `main` 并观察 main 上对应 workflow run，按第 4 步对未覆盖项补验证。
 
 **阻断、自动关闭与断点续跑**：
 
