@@ -65,6 +65,8 @@
 
 ### 独立 PR（最后，高风险）— OPT-014：Node 18 → 22
 
+> 状态：Done（[#1197](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/pull/1197)，merge `b9e0b834`，2027-01-02 收口）。13 文件已改：3 个 workflow 共 13 处 `node-version` 18→22、`setup-node-project` 默认值 22；`test-linux.sh` 参数化（`NODE_VERSION` 默认 22、完整 node 镜像、挂载仓库根）；新增 `microservice-testing-platform` Linux 验证脚本；Node 22 Linux 验证 perf 363 / microservice 138 用例全绿。
+
 - 前置 1：`test-linux.sh` 参数化/更新镜像（现写死 `node:18-slim`），验证 perf 平台
 - 前置 2：给 `microservice-testing-platform` 补等效 Linux 验证（native dep `better-sqlite3`，现无 test-linux.sh）
 - 范围：`performance-ci.yml`（9 处）、`microservice-ci.yml`（2 处）、`nightly-soak.yml`（2 处）、`setup-node-project` 默认值；Node 20 项（cicd `.nvmrc`、`copilot-setup-steps`、`security-scan`）是否同 PR 顺带升级另行确认
