@@ -33,4 +33,7 @@
 
 ## 合并后验收
 
-待 PR 合并并复核原告警 ID 228–233、235–238 均为 fixed 后补充。
+- [PR #1212](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/pull/1212) 于 2027-01-02 合并（squash `d1313e58`）。
+- Dependabot 复核（UTC 2027-01-02T12:38Z）：原告警 228–233、235–238 共 10/10 均转为 fixed（`fixed_at` 12:35:23Z / 12:35:24Z，晚于合并），无额外告警转 fixed，仓库 open 告警 0，无新增告警。
+- main 合并 SHA 对应工作流（API / Microservice / Performance / Repository Meta）均 success。
+- [#1211](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/1211) 由收口 PR 关闭；[#1172](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/1172) 与 [#1167](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/1167) 上游仍阻塞，保持开放。
