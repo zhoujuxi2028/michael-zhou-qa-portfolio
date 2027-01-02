@@ -40,6 +40,8 @@ AGENTS.md / CLAUDE.md（通用事实来源）
         │                                      → docs/project-management/defect-tracking/defect-register.md
         │                                        docs/project-management/defect-tracking/cicd-defects-log.md
         │                                        docs/process/workaround-tracking.md
+        ├── .qoder/skills/cypress-compatibility/SKILL.md
+        │                                      → Cypress 官方迁移指南、各项目 Cypress 与 CI 配置
         ├── .qoder/skills/issue-analysis/SKILL.md
         │                                      → docs/project-management/optimization-backlog.md
         │                                        docs/project-management/defect-tracking/defect-register.md
