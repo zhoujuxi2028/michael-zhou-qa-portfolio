@@ -26,6 +26,7 @@
 
 | Defect ID | GitHub Issue | 标题摘要 | 项目 / 范围 | 严重度 | Blocking? | 发现日期 | 状态 | 关联 Waiver | 关联 RCA / Postmortem |
 |-----------|--------------|----------|-------------|--------|-----------|----------|------|-------------|------------------------|
+| PDEF-043 | [#1211](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/1211) | `overrides.glob` 固定 14.0.6 过期引入 8 条 glob 告警；根与 api-testing-demo 锁文件 `js-yaml` 4.3.2 引入 2 条 High 告警（DEF-030） | microservice / performance / root + api-testing-demo / npm 依赖 | P1 | 否 | 2027-01-02 | Fixing | — | [修复记录](../../superpowers/plans/2027-01-02-dependency-expiry-1172.md) |
 
 > 已存在的项目级活跃缺陷请见对应项目登记表（见第 6 节"项目级登记入口"）。
 >
@@ -134,6 +135,7 @@
 
 | 日期 | 变更内容 | 操作人 |
 |------|----------|--------|
+| 2027-01-02 | 登记 PDEF-043 / DEF-030（[#1211](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/1211)）：#1172 到期前复查确认上游 Newman/Faker 链仍阻塞；修复 glob override（15.0.21 / minimatch 11.0.33）与根、api-testing-demo 锁文件 js-yaml 4.4.1 | QA |
 | 2027-01-02 | 登记并关闭 PDEF-042（[#1207](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/1207)）：`.husky/pre-push` perf 质量门控路径缺 `projects/platform/` 前缀导致永不触发；修复 hook 与 `pre-commit-hook-coverage.md` 路径，新增 bats 回归并接入 repo-meta-ci | QA |
 | 2026-12-29 | 验证并关闭 PDEF-041 / DEF-029。[PR #1173](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/pull/1173) 已合并，原告警 36/36 均 fixed、仓库 open 告警 0；兼容措施跟踪 [#1172](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/1172) 保持开放 | QA |
 | 2026-12-29 | 登记 PDEF-041 / DEF-029，治理 36 条告警，跟踪兼容措施退出条件 | QA |
