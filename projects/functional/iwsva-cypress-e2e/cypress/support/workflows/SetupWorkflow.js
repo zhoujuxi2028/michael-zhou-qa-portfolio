@@ -31,10 +31,7 @@ class SetupWorkflow {
   login(username = null, password = null) {
     cy.log('=== Setup: Login ===')
 
-    const user = username || Cypress.env('username')
-    const pass = password || Cypress.env('password')
-
-    this.basePage.login(user, pass)
+    this.basePage.login(username, password)
 
     cy.log('✓ Login complete')
   }
@@ -361,28 +358,30 @@ class SetupWorkflow {
     }
 
     // Check credentials configured
-    if (Cypress.env('username') && Cypress.env('password')) {
-      checks.credentials = true
-      cy.log('✓ Credentials configured')
-    } else {
-      cy.log('✗ Credentials not configured')
-    }
+    return cy.env(['username', 'password']).then(({ username, password }) => {
+      if (username && password) {
+        checks.credentials = true
+        cy.log('✓ Credentials configured')
+      } else {
+        cy.log('✗ Credentials not configured')
+      }
 
-    // Check update server (if accessible)
-    // This would require actual network check
-    checks.updateServer = true
-    cy.log('✓ Update server check skipped (assumed reachable)')
+      // Check update server (if accessible)
+      // This would require actual network check
+      checks.updateServer = true
+      cy.log('✓ Update server check skipped (assumed reachable)')
 
-    const allChecksPassed = Object.values(checks).every(check => check === true)
+      const allChecksPassed = Object.values(checks).every(check => check === true)
 
-    if (allChecksPassed) {
-      cy.log('✓ All prerequisites met')
-    } else {
-      cy.log('✗ Some prerequisites not met')
-      throw new Error('Test prerequisites not met')
-    }
+      if (allChecksPassed) {
+        cy.log('✓ All prerequisites met')
+      } else {
+        cy.log('✗ Some prerequisites not met')
+        throw new Error('Test prerequisites not met')
+      }
 
-    return cy.wrap(allChecksPassed)
+      return cy.wrap(allChecksPassed)
+    })
   }
 
   /**

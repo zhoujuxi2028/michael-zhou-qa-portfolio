@@ -46,7 +46,7 @@ cp cypress.env.json.example cypress.env.json
 # Install dependencies
 npm ci
 
-# Run main test (recommended)
+# 可选：运行真实 IWSVA 测试（需要目标环境和凭据）
 npm test
 
 # Run offline CI smoke test (does not require IWSVA)
@@ -188,7 +188,7 @@ End-to-end verification of the IWSVA System Updates page, including kernel versi
 
 ### `ci-offline-smoke.cy.js`
 
-Offline Cypress smoke test that exercises a browser assertion without navigating to IWSVA. Run it with `npm run test:ci`; its dedicated `cypress.ci.config.js` disables `baseUrl`, including any `CYPRESS_BASE_URL` override.
+离线浏览器 smoke 和配置兼容测试通过 `npm run test:ci` 运行，不访问 IWSVA。专用 `cypress.ci.config.js` 禁用 `baseUrl`，包括 `CYPRESS_BASE_URL` 覆盖。
 
 ### Helper Functions
 
@@ -275,7 +275,7 @@ cypress-tests/
 npm run cypress:open      # Open test interface
 npm run cypress:run       # Run headless
 npm test                  # Run main test
-npm run test:ci           # Offline smoke test; no IWSVA required
+npm run test:ci           # 离线 smoke 和配置兼容测试；不需要 IWSVA
 npm run test:firefox      # Run with Firefox
 npm run test:headed       # Run with visible browser
 npm run test:all          # Run all tests
@@ -283,7 +283,9 @@ npm run test:all          # Run all tests
 
 ## CI 验证边界
 
-`.github/workflows/iwsva-cypress-e2e-ci.yml` 在项目目录或 workflow 变更时运行 `npm run test:ci`。该门禁验证 Cypress/Chrome 可启动并执行断言，不访问 IWSVA；完整 UI/SSH E2E 仍需真实服务、凭据与网络。
+`.github/workflows/iwsva-cypress-e2e-ci.yml` 使用 Node 24，在项目目录或 workflow 变更时运行 `npm run test:ci`。该门禁覆盖离线 smoke、公开配置与假凭据登录，不访问 IWSVA。
+
+真实 IWSVA UI/SSH E2E 不作为本仓库日常开发或 PR 的必跑项；具备真实服务、凭据与网络时可手动运行 `npm test` 或 `npm run test:all`。未执行时须明确记录为未验证，离线测试通过不代表真实 E2E 通过。
 
 ---
 
@@ -296,7 +298,7 @@ npm run test:all          # Run all tests
 - `CYPRESS_BASE_URL=http://127.0.0.1:1 npm run test:ci`：修复前因服务不可达失败；使用离线配置后 1/1 通过。
 - `npm audit --json`：退出码 1；共 4 项其他依赖告警（1 moderate、3 high），critical 为 0；audit 结果中无 `cross-spawn` 告警。其他依赖告警不属于本 issue 的修复范围。
 
-GitHub Actions 使用 Node.js 22 执行 `npm ci` 与 `npm run test:ci`；该 CI 结果是标准安装与离线 smoke 的合并验证。上述离线检查不能替代依赖真实 IWSVA、凭据、SSH 和网络的完整 E2E。
+上述历史离线检查不能替代依赖真实 IWSVA、凭据、SSH 和网络的完整 E2E。
 
 ---
 
@@ -421,8 +423,8 @@ if (!credentials.username || !credentials.password) {
 1. ✅ **CSRF tokens are handled automatically** via frame navigation
 2. ✅ No explicit token extraction needed for our use case
 3. ✅ Code is simplified (108 lines vs 215 lines original)
-4. ✅ All tests passing consistently
-5. ✅ Target kernel version successfully verified
+4. 离线 CI 覆盖 smoke 和配置兼容测试
+5. 真实环境中的 kernel version 验证需单独执行
 6. ✅ **Secure credential management** via cypress.env.json (gitignored)
 7. ✅ No hardcoded passwords in test files
 
@@ -430,5 +432,5 @@ if (!credentials.username || !credentials.password) {
 
 **Last Updated**: 2026-01-20
 **Cypress Version**: 15.9.0
-**Test Status**: ✅ All Passing (2/2)
+**Test Status**: 真实 IWSVA E2E 为可选验证，结果以实际运行记录为准
 **CSRF Handling**: ✅ Automatic (URL-based, frame navigation)

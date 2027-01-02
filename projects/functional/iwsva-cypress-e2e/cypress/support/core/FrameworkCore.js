@@ -24,18 +24,13 @@ class FrameworkCore {
     this.logger.info('Initializing Enterprise Test Framework')
 
     // Validate configuration
-    try {
-      ConfigManager.validate()
+    return ConfigManager.validate().then(() => {
       this.logger.info('Configuration validated successfully')
-    } catch (error) {
-      this.logger.error('Configuration validation failed', error)
-      throw error
-    }
-
-    this.initialized = true
-    this.logger.info('Framework initialization complete', {
-      environment: ConfigManager.getEnvironment(),
-      baseUrl: ConfigManager.get('baseUrl')
+      this.initialized = true
+      this.logger.info('Framework initialization complete', {
+        environment: ConfigManager.getEnvironment(),
+        baseUrl: ConfigManager.get('baseUrl')
+      })
     })
   }
 

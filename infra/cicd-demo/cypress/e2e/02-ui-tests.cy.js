@@ -11,7 +11,7 @@
  * External example.com was dropped after it removed <h1> (PDEF-021, #859).
  */
 
-const siteUrl = Cypress.env('siteUrl')
+const siteUrl = Cypress.expose('siteUrl') || 'http://test-site'
 
 describe('UI Tests - Demo Site', () => {
 

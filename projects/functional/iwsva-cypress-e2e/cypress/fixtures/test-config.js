@@ -128,8 +128,8 @@ const TestConfig = {
 
     // Backend verification methods
     sshEnabled: true, // Use SSH for backend verification
-    sshHost: Cypress.env('sshHost') || '10.206.201.9',
-    sshPort: Cypress.env('sshPort') || 22,
+    sshHost: Cypress.expose('sshHost') || '10.206.201.9',
+    sshPort: Cypress.expose('sshPort') || 22,
 
     // Log verification
     logTailLines: 100, // Number of log lines to check
@@ -182,7 +182,6 @@ const TestConfig = {
 
     // Dashboard reporting
     dashboardEnabled: false, // Enable Cypress Dashboard
-    recordKey: Cypress.env('CYPRESS_RECORD_KEY'),
   },
 
   // ==================== PERFORMANCE ====================
@@ -206,7 +205,7 @@ const TestConfig = {
 
   environment: {
     // Current environment
-    env: Cypress.env('testEnv') || 'test',
+    env: Cypress.expose('testEnv') || 'test',
 
     // Environment-specific settings
     dev: {
@@ -214,7 +213,7 @@ const TestConfig = {
       strictMode: false,
     },
     test: {
-      baseUrl: Cypress.env('baseUrl') || 'https://10.206.201.9:8443',
+      baseUrl: Cypress.expose('baseUrl') || 'https://10.206.201.9:8443',
       strictMode: true,
     },
     staging: {
@@ -258,7 +257,7 @@ const TestConfig = {
 
   debug: {
     // Debug mode
-    enabled: Cypress.env('DEBUG') === 'true',
+    enabled: Cypress.expose('DEBUG') === 'true',
     verbose: false,
 
     // Logging
