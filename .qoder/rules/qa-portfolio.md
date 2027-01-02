@@ -16,6 +16,7 @@ Repository: Michael Zhou's QA portfolio. Each project is self-contained (own `pa
 ## Process & Quality
 
 - Follow the 5-stage process (`docs/dev-process-checklist.md`): requirements → design → development → testing → closing. Pause for human review after each stage; never auto-advance. Stage 4 does not write new tests.
+- Closing a planned item or optimization (OPT / plan batch) requires ledger write-back: `docs/project-management/optimization-backlog.md` status → `Done(#PR)` + changelog entry, plan doc status line, and issue checkbox/close verification per `/opt-delivery` step 5.
 - Never mask failures: no `|| true`, no `continue-on-error`, no `--collect-only` as the final test command. Confirm CI turns red on a real failure.
 - Any workaround must be tracked per `docs/process/workaround-tracking.md`.
 - New pytest markers must be declared in `pytest.ini`; new dependencies must be added to `package.json` / `requirements.txt`.

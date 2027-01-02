@@ -116,9 +116,10 @@
 - [ ] 最终风险确认 → `docs/project-management/risks.md`（遗留风险记录到 Issue）
 - [ ] 若修改 workflow，已同步 `README.md` + `CLAUDE.md` + branch protection required checks
 - [ ] PR merged → `gh pr merge`
-- [ ] Issue 已关闭 → `gh issue close <number>` 并附完成摘要（防止 #85 遗漏）
+- [ ] 计划项 / 优化项已回写台账与计划文档 → `docs/project-management/optimization-backlog.md`（状态 → `Done（#PR）`、变更日志追加）与 `docs/design/plans/` 对应状态行；按 `/opt-delivery` 第 5 步收口
+- [ ] Issue 已关闭 → `gh issue close <number>` 并附完成摘要（防止 #85 遗漏）；由 PR `Closes #N` 自动关闭的，`gh issue view <number> --json state,stateReason` 复核为 `CLOSED / COMPLETED`
 
-**评审要点：** 文档完整、root 文件三处已注册、Wiki 同步、遗留风险已记录、Issue 已关闭
+**评审要点：** 文档完整、root 文件三处已注册、Wiki 同步、遗留风险已记录、Issue 已关闭、计划项台账与变更日志已回写
 
 ---
 
@@ -223,6 +224,7 @@ Risk management is not owned by a single phase — **every phase must review ris
 - [ ] Wiki synced (if needed) → GitHub Wiki pages
 - [ ] Final risk confirmation → `docs/project-management/risks.md` (remaining risks recorded as Issues)
 - [ ] PR merged → `gh pr merge`
-- [ ] Issue closed → `gh issue close <number>` with completion summary (prevent #85 oversight)
+- [ ] Planned / optimization item written back to ledger & plan docs → `docs/project-management/optimization-backlog.md` (status → `Done(#PR)`, changelog entry) and plan doc status line; close out per `/opt-delivery` step 5
+- [ ] Issue closed → `gh issue close <number>` with completion summary (prevent #85 oversight); if auto-closed by PR `Closes #N`, re-verify `gh issue view <number> --json state,stateReason` shows `CLOSED / COMPLETED`
 
-**Review focus:** Documentation complete, root files registered in all three sections, Wiki synced, remaining risks recorded, Issue closed
+**Review focus:** Documentation complete, root files registered in all three sections, Wiki synced, remaining risks recorded, Issue closed, planned-item ledger and changelog written back

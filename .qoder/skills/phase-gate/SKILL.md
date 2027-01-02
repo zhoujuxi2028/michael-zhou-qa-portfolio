@@ -123,7 +123,8 @@ Detect project type from files:
 | 8 | Workflow docs synced (if `.github/workflows/*.yml` changed) | `bash scripts/check-workflow-doc-sync.sh <changed-files>` |
 | 9 | Wiki synced (if needed) | MANUAL |
 | 10 | Final risks confirmed; leftovers recorded as Issues | `docs/project-management/risks.md` |
-| 11 | PR merged (squash) and Issue closed | `gh pr view --json state`, `gh issue view <N> --json state` |
+| 11 | PR merged (squash) and Issue closed (re-verify `CLOSED / COMPLETED` after auto-close via `Closes #N`) | `gh pr view --json state`, `gh issue view <N> --json state,stateReason` |
+| 12 | Plan / optimization item written back to ledger & plan docs (status `Done(#PR)`, changelog) | `docs/project-management/optimization-backlog.md` + `docs/design/plans/` updated per `/opt-delivery` step 5 |
 
 ## Rules
 
