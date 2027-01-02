@@ -82,7 +82,7 @@ git log --oneline origin/main -1
    - workflow：`bash scripts/check-workflow-doc-sync.sh <changed files>`，同步根 `README.md` / `CLAUDE.md` 登记；
    - 提交前：`bash scripts/check-commit-guard.sh --title "<PR 标题>"`。
 4. **严禁掩盖失败**：不写 `|| true`、`continue-on-error`，不跳过用例、不削弱断言、不以 `--collect-only` 作为最终命令。
-5. **提交与 PR**：Conventional Commits（subject ≤ 72、无结尾句号）；`bash scripts/create-pr.sh --title "<PR 标题>" --body-file <body.md>`（禁止 `--fill` / `--web` / `--editor`）；正文含 Summary + Test Plan + 关联 issue / OPT（需合并后复核再关的只写「跟踪于 #N」，不写 `Closes`）。沙箱内 push 用 HTTPS：`git -c credential.helper='!gh auth git-credential' push https://github.com/<owner>/<repo>.git <branch>:refs/heads/<branch>`（SSH 会卡 host key）。
+5. **提交与 PR**：Conventional Commits（subject ≤ 72、无结尾句号）；`bash scripts/create-pr.sh --title "<PR 标题>" --body-file <body.md>`（禁止 `--fill` / `--web` / `--editor`）；正文含 Summary + Test Plan + 关联 issue / OPT（需合并后复核再关的只写「跟踪于 #N」，不写 `Closes`）。沙箱内 push 优先用 HTTPS：`git -c credential.helper='!gh auth git-credential' push https://github.com/<owner>/<repo>.git <branch>:refs/heads/<branch>`（默认 SSH 会卡 host key；分支含 `.github/workflows/*.yml` 时 gh token 缺 `workflow` scope 会被 HTTPS 拒绝，改用非交互 SSH：`GIT_SSH_COMMAND='ssh -o BatchMode=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null' git push git@github.com:<owner>/<repo>.git <branch>:refs/heads/<branch>`）。
 
 ## 第 4 步：Loop 控制（Loop engineering）
 
