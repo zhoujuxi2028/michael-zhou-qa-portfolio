@@ -4,7 +4,7 @@
 # 企业保护：
 #   A. 禁止直推 main / master / release/* （走 PR 合入）——可用 ALLOW_DIRECT_PUSH=1 应急绕过
 #
-# 触发条件：本次 push 中有 performance-testing-platform/ 下的文件变更
+# 触发条件：本次 push 中有 projects/platform/performance-testing-platform/ 下的文件变更
 # 门控检查（按顺序）：
 #   0. Commit Guard  — 本地模拟校验 commit subject 格式（DEF-022 复盘改进项）
 #   1. Lint          — npm run lint
@@ -51,7 +51,7 @@ while IFS=' ' read -r LOCAL_REF LOCAL_SHA REMOTE_REF REMOTE_SHA; do
     fi
     GUARD_HEAD="$LOCAL_SHA"
 
-    CHANGED=$(git diff --name-only "$RANGE" -- 'performance-testing-platform/' 2>/dev/null)
+    CHANGED=$(git diff --name-only "$RANGE" -- 'projects/platform/performance-testing-platform/' 2>/dev/null)
     if [ -n "$CHANGED" ]; then
         PERF_CHANGED=1
     fi
@@ -132,13 +132,13 @@ if [ -x "$SYNC_SCRIPT" ] && [ -n "$GUARD_HEAD" ] && [ -n "$GUARD_BASE" ]; then
     fi
 fi
 
-# 本次 push 未涉及 performance-testing-platform，跳过质量门控
+# 本次 push 未涉及 projects/platform/performance-testing-platform，跳过质量门控
 if [ "$PERF_CHANGED" -eq 0 ]; then
     exit 0
 fi
 
-# --- 进入 performance-testing-platform 目录 ---
-cd "$REPO_ROOT/performance-testing-platform" || exit 1
+# --- 进入 projects/platform/performance-testing-platform 目录 ---
+cd "$REPO_ROOT/projects/platform/performance-testing-platform" || exit 1
 
 echo ""
 echo "╔══════════════════════════════════════════════════════╗"

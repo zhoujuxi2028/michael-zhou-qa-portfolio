@@ -71,7 +71,7 @@ fi
 
 ### 2. Performance-testing-platform Lint-Staged 配置
 
-**文件:** `performance-testing-platform/package.json`
+**文件:** `projects/platform/performance-testing-platform/package.json`
 
 ```json
 {

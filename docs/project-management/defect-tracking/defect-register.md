@@ -49,6 +49,7 @@
 
 | Defect ID | GitHub Issue | 标题摘要 | 项目 / 范围 | 严重度 | 关闭日期 | 关闭方式 | 关联 Commit / PR |
 |-----------|--------------|----------|-------------|--------|----------|----------|-------------------|
+| PDEF-042 | [#1207](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/1207) | `.husky/pre-push` perf 质量门控按顶层 `performance-testing-platform/` 匹配变更（实际为 `projects/platform/performance-testing-platform/`），`PERF_CHANGED` 恒为 0、本地门控永不触发，`cd` 目录亦不存在；`docs/process/pre-commit-hook-coverage.md` L74 同样缺前缀 | 仓库级 / CI + 流程 | P2 | 2027-01-02 | 修正 `.husky/pre-push` 路径匹配与 `cd` 目录；新增 `scripts/tests/pre-push-hook.bats`（2 用例）并接入 repo-meta-ci bats；修正文档路径 | PR（本次） / [pre-push-hook.bats](../../../scripts/tests/pre-push-hook.bats) |
 | PDEF-041 | [#1171](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/1171) | 六项目依赖安全告警（含 DEF-029） | functional / platform / infra | P1 | 2026-12-29 | DEF-029 六项目依赖治理，合并后原告警 36/36 均 fixed、仓库 open 告警 0；兼容措施由 [#1172](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/1172) 跟踪 | [PR #1173](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/pull/1173) `826e2b28` / [修复记录](../../superpowers/plans/2026-12-29-dependency-alerts.md) |
 | PDEF-040 | [#1169](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/1169) | Newman 间接依赖 node-forge 固定在受影响版本 | API Testing + CI/CD Demo | P0 | 2026-12-29 | DEF-028，定向升级至 1.6.0，目标告警归零，移除覆盖由 [#1167](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/1167) 跟踪 | [PR #1168](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/pull/1168) `d91f1fed` / [RCA](../postmortems/RCA-2026-12-29-PDEF-040-node-forge.md) |
 | PDEF-039 | [#1165](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/1165) | 公网耗时波动影响 Newman 功能回归 | cicd-demo / Newman | P1 | 2026-12-29 | DEF-027 本地回归与真实冒烟分离，合并后 staging 18/18，未豁免 | [PR #1164](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/pull/1164) `fd025b0c` / [RCA](../postmortems/RCA-2026-12-29-PDEF-039-newman-flaky-test.md) |
@@ -133,6 +134,7 @@
 
 | 日期 | 变更内容 | 操作人 |
 |------|----------|--------|
+| 2027-01-02 | 登记并关闭 PDEF-042（[#1207](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/1207)）：`.husky/pre-push` perf 质量门控路径缺 `projects/platform/` 前缀导致永不触发；修复 hook 与 `pre-commit-hook-coverage.md` 路径，新增 bats 回归并接入 repo-meta-ci | QA |
 | 2026-12-29 | 验证并关闭 PDEF-041 / DEF-029。[PR #1173](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/pull/1173) 已合并，原告警 36/36 均 fixed、仓库 open 告警 0；兼容措施跟踪 [#1172](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/1172) 保持开放 | QA |
 | 2026-12-29 | 登记 PDEF-041 / DEF-029，治理 36 条告警，跟踪兼容措施退出条件 | QA |
 | 2026-12-29 | 补录并关闭 PDEF-040 / DEF-028，[#1169](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/1169) 已完成。临时覆盖跟踪 [#1167](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/issues/1167) 保持开放 | QA |
