@@ -41,7 +41,7 @@
 
 | OPT | 主题 | 要点 | 状态 |
 |-----|------|------|------|
-| OPT-014 | Node 18/20 → 22 LTS | 13 处 Node 18（perf / soak / microservice / composite 默认值）；cicd-demo `.nvmrc` 20；需先核对 `engines` | Planned |
+| OPT-014 | Node 18/20 → 22 LTS | 13 处 Node 18（perf / soak / microservice / composite 默认值）；cicd-demo `.nvmrc` 20；需先核对 `engines` | Done（[#1197](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/pull/1197)） |
 | OPT-015 | Python 工具链统一 | 统一 ruff + ruff format；拆 requirements-dev；`>=` 改 `==`（security / sql / robot）；4 个项目补 pyproject | Planned |
 | OPT-016 | Actions SHA pin | 第三方 action（trivy / sbom / EnricoMi / kind / zap / bats）固定 SHA；Dependabot github-actions 已存在；#935 已 pin trivy / zap / buildx，余 EnricoMi / sbom / helm / bats / build-push / terraform / kind | Done（[#1195](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/pull/1195)） |
 | OPT-017 | 硬编码等待改条件等待 | iwsva Page Objects `cy.wait(ms)`；selenium / k8s chaos / sid-iam `time.sleep`；cicd-demo `commands.js` | Planned |
@@ -123,9 +123,7 @@
 
 既有 OPT 复核剩余项（2027-01-01 巡检确认仍未关闭，沿用原编号不重复登记）：
 
-| 既有 OPT | 剩余问题 | 位置 |
-|---------|---------|------|
-| OPT-014 | Node 18 已 EOL，仍用于 9+2+2 处与 composite 默认值 | `performance-ci.yml`、`microservice-ci.yml`、`nightly-soak.yml`、`setup-node-project/action.yml` |
+无（OPT-014 已由 [#1197](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/pull/1197) 完成）。
 
 实施分批（2027-01-01 确认，细节见 [Batch G 实施计划](../design/plans/2027-01-01-workflow-audit-batch-g.md)）：
 
@@ -158,3 +156,4 @@
 | 2027-01-01 | Batch G PR-2 合并（[#1183](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/pull/1183)）：OPT-022 / 021 → Done（6 个 workflow paths 补 `.github/actions/**`；`api-testing-ci` 2 job、`k8s-ci` build-status、`setup-labels` 补 `timeout-minutes`） |
 | 2027-01-01 | Batch G PR-3 合并（[#1184](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/pull/1184)）：OPT-028 / 027 / 034 / 029 / 032 → Done（13 文件：`setup-node-project` 加 `node-version-file` 输入并升级 `setup-node@v7`；cicd-demo-pr ×4 / deploy / security-scan 转 setup-node composite（security-scan 读 `.nvmrc`）；7 个 Python workflow 共 13 处转 setup-python composite 并补 `.github/actions/**` paths；删 robot `rebot \|\| true`；`setup-labels` 删 `pull-requests: write`、`docker-tests` 顶层权限收敛至 job 级 `checks: write`） |
 | 2027-01-01 | Batch G PR-4 合并（[#1195](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/pull/1195)）：OPT-016 / 033 / 065 → Done（11 文件：8 个第三方 action 固定 SHA（`azure/setup-helm`、`anchore/sbom-action`、`docker/login-action`、`docker/build-push-action`、`hashicorp/setup-terraform`、`EnricoMi/publish-unit-test-result-action`、`helm/kind-action`、`bats-core/bats-action`）；5 文件 10 处 `upload-artifact` 补 `retention-days`；`copilot-setup-steps` node 20→22 并补顶层 concurrency） |
+| 2027-01-02 | Batch G 独立 PR 合并（[#1197](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio/pull/1197)，merge `b9e0b834`）：OPT-014 → Done（Node 18→22 LTS：`performance-ci` 9 处、`microservice-ci` 2 处、`nightly-soak` 2 处与 `setup-node-project` 默认值升级 22；`test-linux.sh` 参数化默认 node:22 并挂载仓库根，新增 `microservice-testing-platform` Linux 验证脚本；#1178 收口） |
