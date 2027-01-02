@@ -106,6 +106,8 @@ Project-level Qoder configuration lives in `.qoder/` (index: `.qoder/README.md`)
 | Skill | `.qoder/skills/bugfix/SKILL.md` | `/bugfix <issue 号\|URL\|问题描述> [--repro-only\|--plan-only]` |
 | Skill | `.qoder/skills/dependency-governance/SKILL.md` | `/dependency-governance <issue 号\|URL\|--audit\|--verify\|--expiry\|--prs>` |
 | Skill | `.qoder/skills/cypress-compatibility/SKILL.md` | `/cypress-compatibility <项目目录\|问题描述> [--diagnose-only]` |
+| Skill | `.qoder/skills/issue-analysis/SKILL.md` | `/issue-analysis <issue 号\|URL>` |
+| Skill | `.qoder/skills/opt-delivery/SKILL.md` | `/opt-delivery <OPT 编号\|issue 号\|URL> [--plan-only\|--close-out]` |
 | Custom command | `.qoder/commands/check-pr-title.md` | `/check-pr-title "<title>"` |
 
 Qoder equivalent of `.claude/skills/phase-gate/SKILL.md`; keep both in sync when the 5-stage process changes.

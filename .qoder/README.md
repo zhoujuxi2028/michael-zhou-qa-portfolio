@@ -14,6 +14,8 @@ Qoder 项目级配置索引。仓库通用规则仍以 [`../AGENTS.md`](../AGENT
 | 技能 (Skill) | [`skills/bugfix/SKILL.md`](skills/bugfix/SKILL.md) | `/bugfix <issue 号\|URL\|问题描述> [--repro-only\|--plan-only]` | `AGENTS.md`（项目测试命令）、`scripts/check-commit-guard.sh`、`scripts/create-pr.sh`、`docs/dev-process-checklist.md`、`docs/project-management/defect-tracking/defect-register.md`、`docs/project-management/postmortems/README.md` |
 | 技能 (Skill) | [`skills/dependency-governance/SKILL.md`](skills/dependency-governance/SKILL.md) | `/dependency-governance <issue 号\|URL\|--audit\|--verify\|--expiry\|--prs>` | `scripts/check-commit-guard.sh`、`scripts/create-pr.sh`、`docs/project-management/defect-tracking/defect-register.md`、`docs/project-management/defect-tracking/cicd-defects-log.md`、`docs/process/workaround-tracking.md`、`docs/process/dependabot-maintenance.md`、`CLAUDE.md`（Dependabot / native 依赖规则） |
 | 技能 (Skill) | [`skills/cypress-compatibility/SKILL.md`](skills/cypress-compatibility/SKILL.md) | `/cypress-compatibility <项目目录\|问题描述> [--diagnose-only]` | Cypress 官方迁移指南、各项目 Cypress 与 CI 配置 |
+| 技能 (Skill) | [`skills/issue-analysis/SKILL.md`](skills/issue-analysis/SKILL.md) | `/issue-analysis <issue 号\|URL>` | `docs/project-management/optimization-backlog.md`、`docs/project-management/defect-tracking/defect-register.md`、`docs/project-management/defect-tracking/cicd-defects-log.md`、`docs/design/plans/`、issue 正文与关联 PR |
+| 技能 (Skill) | [`skills/opt-delivery/SKILL.md`](skills/opt-delivery/SKILL.md) | `/opt-delivery <OPT 编号\|issue 号\|URL> [--plan-only\|--close-out]` | `docs/project-management/optimization-backlog.md`、`docs/design/plans/`、`docs/process/dependabot-maintenance.md`、`AGENTS.md`（native 依赖 / 项目测试命令）、`scripts/check-commit-guard.sh`、`scripts/create-pr.sh` |
 | 命令 (Command) | [`commands/check-pr-title.md`](commands/check-pr-title.md) | `/check-pr-title "<title>"` | `scripts/check-commit-guard.sh`、`scripts/create-pr.sh` |
 
 ## 关联关系
@@ -38,6 +40,12 @@ AGENTS.md / CLAUDE.md（通用事实来源）
         │                                      → docs/project-management/defect-tracking/defect-register.md
         │                                        docs/project-management/defect-tracking/cicd-defects-log.md
         │                                        docs/process/workaround-tracking.md
+        ├── .qoder/skills/issue-analysis/SKILL.md
+        │                                      → docs/project-management/optimization-backlog.md
+        │                                        docs/project-management/defect-tracking/defect-register.md
+        ├── .qoder/skills/opt-delivery/SKILL.md
+        │                                      → docs/project-management/optimization-backlog.md
+        │                                        docs/design/plans/
         └── .qoder/commands/check-pr-title.md  → scripts/check-commit-guard.sh --title
                                                   scripts/create-pr.sh
 ```
@@ -48,6 +56,8 @@ AGENTS.md / CLAUDE.md（通用事实来源）
 - `skills/bugfix/` 与 `.claude/skills/bugfix/SKILL.md` 正文保持一致（各保留自身元数据）；覆盖「issue / 报错 → 修复 PR → 回溯改进」四步闭环，与 `pr-triage`（已开 PR 的 CI 失败）互补。
 - `skills/dependency-governance/` 与 `.claude/skills/dependency-governance/SKILL.md` 正文保持一致（各保留自身元数据）；覆盖 Dependabot 告警快照 → 原告警 ID 修复验证 → 合并后 fixed 复核 → PDEF/DEF 台账与 issue 关闭 → workaround 到期清理，`--prs` 模式覆盖 routine 版本更新 PR 分诊（跨目录必过 workflow 核验 → 共享文件冲突组与合并顺序 → action bump 事后验证），与 `bugfix`（通用缺陷）和 `pr-triage`（PR CI 失败）互补。
 - `skills/cypress-compatibility/` 与 `.claude/skills/cypress-compatibility/SKILL.md` 保持一致，负责 Cypress 版本、配置和运行环境的兼容性诊断与迁移。
+- `skills/issue-analysis/` 与 `.claude/skills/issue-analysis/SKILL.md` 正文保持一致（各保留自身元数据）；只读分析 issue 可行性与进度（读 issue + 评论 + 关联 PR → 对照台账与 main 实际代码/配置核对 → 进度对账表 + 可行性/依赖/风险 + 缺口与下一步），默认只读、写操作前征询，与 `bugfix`（从 issue 出发修复）互补。
+- `skills/opt-delivery/` 与 `.claude/skills/opt-delivery/SKILL.md` 正文保持一致（各保留自身元数据）；端到端交付计划类优化项 / 独立 PR（OPT 编号 → 状态对账 → Context 简报 → 方案确认 → 实施与本地门禁 → CI / 合并后复核 Loop → 台账与 issue 收口），以 context / prompt / harness / loop engineering 为基线，与 `issue-analysis`（只读分析）和 `bugfix`（缺陷修复）互补。
 - `rules/dual-agent-demo.md` 虽为 `always_on`，但正文首行即声明仅对 `ai-lab/dual-agent-dev-review-demo/` 生效；其余项目仍以 `rules/qa-portfolio.md` 为准。
 - 索引入口：`AGENTS.md` 的 “Qoder assets” 小节指向本目录，便于未启用 Qoder 自动发现的 Agent 定位这些文件。
 - 门禁规则变更时按顺序同步：`docs/dev-process-checklist.md`（SSOT）→ `.claude/skills/phase-gate/SKILL.md` 与 `.qoder/skills/phase-gate/SKILL.md`（正文保持一致，保留各自元数据）→ `.qoder/rules/qa-portfolio.md`。
